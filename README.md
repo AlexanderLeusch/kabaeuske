@@ -12,6 +12,8 @@ Tischplanung für den Theaterkreis **-KABÄUSKE-** (Neuss-Reuschenberg): Gästel
 2. **Tische:** Bereiche (Parkett, Empore 1–3), Platzzahl und Merkmale (vorne, hinten, Empore, barrierefrei, Rand) je Tisch. Voreingestellt sind 18 Tische mit 136 Plätzen. Bitte an den echten Saal anpassen.
 3. **Saalplan:** automatische Verteilung, Darstellung wie im Zuschauerraum (Bühne, Parkett, drei Emporen). Gäste lassen sich per Drag & Drop verschieben und werden dabei fixiert. Danach Export als Excel (Tischplan, Gäste A–Z, Wunsch-Check) oder Druck (Tischplan, Einlassliste, Tischkarten).
 
+**Startseite und Neu starten:** Über „⌂ Startseite“ oder das Logo kommst du jederzeit zurück zum Start. Dort steht die aktuelle Planung mit „Weiter bearbeiten“. „⟲ Neu starten“ löscht nach einer Rückfrage Gästeliste, Tischplan, Fixierungen und geänderte Tische vollständig.
+
 ## Excel-Format
 
 | Spalte | Pflicht | Bedeutung |

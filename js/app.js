@@ -19,6 +19,7 @@
   let prefs = [];      // Auswertung je Gast (Index wie guests)
   let evalRes = null;
   let busy = false;
+  let homeMode = false; // Startseite trotz geladener Liste anzeigen
 
   /* ---------- Speichern ---------- */
   function save() {
@@ -69,7 +70,8 @@
   const hasPlan = () => state.guests.length && Object.keys(state.assign).length > 0;
 
   /* ---------- Navigation ---------- */
-  function show(view) {
+  function show(view, home = false) {
+    homeMode = home;
     $$('.step').forEach(b => b.classList.toggle('active', b.dataset.view === view));
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
     if (view === 'saal') {
@@ -78,9 +80,26 @@
     }
     if (view === 'tische') renderTables();
     if (view === 'gaeste') renderGuests();
-    history.replaceState(null, '', '#' + view);
+    history.replaceState(null, '', home ? location.pathname : '#' + view);
     window.scrollTo(0, 0);
   }
+  const goHome = () => { closeDrawer(); show('gaeste', true); };
+  $('#btn-home').addEventListener('click', goHome);
+  $('#btn-start').addEventListener('click', goHome);
+  $('#btn-resume').addEventListener('click', () => show(hasPlan() ? 'saal' : 'gaeste'));
+
+  function resetAll() {
+    if (state.guests.length && !confirm('Alles zurücksetzen?\n\nGästeliste, Tischplan, Fixierungen und geänderte Tische werden auf diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.\n\nTipp: Vorher über „Excel“ den Tischplan sichern.')) return;
+    localStorage.removeItem(STORE);
+    Object.assign(state, { guests: [], tables: P.defaultTables(), assign: {}, pins: {}, fileName: '', fileWarnings: [], info: [] });
+    $('#guest-search').value = '';
+    $('#only-warn').checked = $('#only-pref').checked = false;
+    reanalyze(); updateTopButtons();
+    goHome();
+    toast('Alles zurückgesetzt. Du kannst eine neue Gästeliste laden.');
+  }
+  $('#btn-reset').addEventListener('click', resetAll);
+  $('#btn-reset2').addEventListener('click', resetAll);
   $$('.step').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
   document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) show(g.dataset.goto); });
 
@@ -98,6 +117,7 @@
   function useWorkbook(wb, name) {
     const data = P.readWorkbook(wb, XLSX);
     if (!data.guests.length) { toast('In der Datei wurden keine Gäste gefunden.', 5000); return; }
+    homeMode = false;
     state.guests = data.guests;
     if (data.tablesFromFile) state.tables = data.tables;
     state.assign = {}; state.pins = {}; state.info = [];
@@ -139,9 +159,15 @@
 
   function renderGuests() {
     const has = state.guests.length > 0;
-    $('#intro').hidden = has;
-    $('#guest-panel').hidden = !has;
-    if (!has) return;
+    const intro = !has || homeMode;
+    $('#intro').hidden = !intro;
+    $('#guest-panel').hidden = intro;
+    $('#resume').hidden = !has;
+    if (has) {
+      const placed = Object.keys(state.assign).length;
+      $('#resume-text').textContent = `${state.fileName || 'Gästeliste'} · ${state.guests.length} Gäste` + (placed ? ' · Tischplan vorhanden' : '');
+    }
+    if (intro) return;
     $('#file-name').textContent = state.fileName ? '· ' + state.fileName : '';
     const groups = new Set(state.guests.map(g => g.gruppe).filter(Boolean));
     const withPref = prefs.filter(p => p.together.length || p.avoid.length || p.zones.length || p.table != null).length;
@@ -564,17 +590,12 @@
   }
   $('#btn-print').addEventListener('click', printPlan);
 
-  $('#btn-clear').addEventListener('click', () => {
-    if (!confirm('Alle auf diesem Gerät gespeicherten Gästedaten und den Tischplan löschen?')) return;
-    localStorage.removeItem(STORE);
-    location.hash = '';
-    location.reload();
-  });
+  $('#btn-clear').addEventListener('click', resetAll);
 
   /* ---------- Start ---------- */
   load();
   reanalyze();
   updateTopButtons();
-  const start = (location.hash || '#gaeste').slice(1);
-  show(['gaeste', 'tische', 'saal'].includes(start) ? start : 'gaeste');
+  const start = location.hash.slice(1);
+  if (['gaeste', 'tische', 'saal'].includes(start)) show(start); else show('gaeste', true);
 })();

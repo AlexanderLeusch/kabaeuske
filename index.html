@@ -10,18 +10,20 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
+    <button class="brand" id="btn-home" title="Zur Startseite">
       <span class="wordmark">-KABÄUSKE-</span>
       <span class="sub">Tischplaner</span>
-    </div>
+    </button>
     <nav class="steps" role="tablist">
       <button class="step active" data-view="gaeste" role="tab"><b>1</b> Gästeliste</button>
       <button class="step" data-view="tische" role="tab"><b>2</b> Tische</button>
       <button class="step" data-view="saal" role="tab"><b>3</b> Saalplan</button>
     </nav>
     <div class="top-actions">
-      <button class="btn ghost light" id="btn-export" disabled title="Tischplan als Excel speichern">⭳ Excel</button>
-      <button class="btn ghost light" id="btn-print" disabled title="Tischlisten und Einlassliste drucken">⎙ Drucken</button>
+      <button class="btn ghost light" id="btn-start" title="Zur Startseite">⌂<span class="lbl"> Startseite</span></button>
+      <button class="btn ghost light" id="btn-reset" title="Alles löschen und von vorne beginnen">⟲<span class="lbl"> Neu starten</span></button>
+      <button class="btn ghost light" id="btn-export" disabled title="Tischplan als Excel speichern">⭳<span class="lbl"> Excel</span></button>
+      <button class="btn ghost light" id="btn-print" disabled title="Tischlisten und Einlassliste drucken">⎙<span class="lbl"> Drucken</span></button>
     </div>
   </header>
 
@@ -44,6 +46,14 @@
           <strong>Excel-Datei hierher ziehen</strong>
           <span>oder klicken zum Auswählen</span>
         </label>
+        <div class="resume" id="resume" hidden>
+          <div>
+            <strong>Aktuelle Planung</strong>
+            <span id="resume-text"></span>
+          </div>
+          <button class="btn" id="btn-resume">Weiter bearbeiten →</button>
+          <button class="btn ghost" id="btn-reset2">Alles zurücksetzen</button>
+        </div>
         <div class="intro-actions">
           <button class="btn" id="btn-sample">Beispiel mit 132 Gästen laden</button>
           <a class="btn ghost" href="vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx" download>Leere Excel-Vorlage</a>
