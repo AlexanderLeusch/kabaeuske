@@ -38,8 +38,9 @@
     const rows = [...new Set(tables.map(t => t.bereich))].reverse();
     el('mini-room').innerHTML = rows.map(zone => {
       const buttons = tables.filter(t => t.bereich === zone).map(t => {
-        const used = inventory.taken.filter(x => x.startsWith(t.nr + '-')).length;
-        return '<button aria-label="Tisch '+t.nr+', '+(t.cap-used)+' frei" data-t="'+t.nr+'" aria-pressed="'+(table===t.nr)+'" '+(used===t.cap || !inventory.free ? 'disabled':'')+'>'+t.nr+'</button>';
+        const occupied = new Set(inventory.taken.filter(x => x.startsWith(t.nr + '-')).map(x => Number(x.split('-')[1])));
+        const used = occupied.size;
+        return '<button aria-label="Tisch '+t.nr+', '+(t.cap-used)+' frei" data-t="'+t.nr+'" aria-pressed="'+(table===t.nr)+'" '+(used===t.cap || !inventory.free ? 'disabled':'')+'>'+KabFurniture.tischSvg(t,occupied)+'</button>';
       }).join('');
       return '<div><span>'+zone+'</span>'+buttons+'</div>';
     }).join('');
@@ -47,9 +48,9 @@
     const cap = tables[table-1].cap;
     const chairs = Array.from({length:cap},(_,i) => {
       const n = i+1, full = !inventory.free || inventory.taken.includes(table+'-'+n);
-      return '<button aria-label="Platz '+n+'" data-seat="'+n+'" aria-pressed="'+(seat===n)+'" '+(full?'disabled':'')+'>'+n+'</button>';
+      return '<button aria-label="Platz '+n+'" data-seat="'+n+'" aria-pressed="'+(seat===n)+'" '+(full?'disabled':'')+'><svg viewBox="0 0 30 34" aria-hidden="true"><use href="#wood-chair" x="15" y="1"/></svg><b>'+n+'</b></button>';
     });
-    el('chairs').innerHTML = '<div>'+chairs.slice(0,3).join('')+'</div><div>'+chairs[3]+'<strong>Tisch '+table+'</strong>'+(cap===8?chairs[4]:'<span></span>')+'</div><div>'+chairs.slice(-3).join('')+'</div>';
+    el('chairs').innerHTML = '<div>'+chairs.slice(0,3).join('')+'</div><div>'+chairs[3]+'<strong>'+KabFurniture.tischSvg({nr:table,cap:0})+'</strong>'+(cap===8?chairs[4]:'<span></span>')+'</div><div>'+chairs.slice(-3).join('')+'</div>';
   }
   let revision = 0;
   async function refresh() {

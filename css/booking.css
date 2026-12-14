@@ -23,18 +23,34 @@
 .choices small { display:block; font-weight:normal; margin-top:3px; color:#73616c; }
 .choices input { accent-color:var(--lila); margin:0; width:17px; height:17px; flex:none; }
 #mini-room { background:#faf6f0; border-radius:12px 12px 0 0; padding:6px 12px; }
-#mini-room > div { position:relative; justify-content:center; padding:8px 0 8px 72px; gap:clamp(5px,2vw,32px); }
+#mini-room > div { position:relative; justify-content:center; padding:8px 0 8px 72px; gap:3%; }
 #mini-room > div + div { border-top:1px solid #eadfd7; }
 #mini-room span { position:absolute; left:0; font-size:.86rem; color:#715139; }
-#mini-room button, #chairs button { font:700 16px Lato,sans-serif; background:white; border:1px solid #b98cac; color:var(--lila-dunkel); border-radius:50%; width:42px; height:42px; padding:0; cursor:pointer; }
-#pick button:is(:hover,[aria-pressed=true]):enabled { background:var(--lila); color:white; border-color:var(--lila); box-shadow:0 2px 6px #46123e26; }
-#pick button:disabled { background:#e9e5e8; color:#847d84; border-color:transparent; cursor:default; text-decoration:line-through; }
+#pick button {
+  position:relative; border:1.5px solid transparent; padding:2px; cursor:pointer;
+  background:none; border-radius:12px; color:var(--lila-tief);
+}
+#pick button > * { pointer-events:none; }
+#mini-room button { width:16%; max-width:90px; flex:none; }
+#pick button:is(:hover,[aria-pressed=true]):enabled {
+  background:white; border-color:var(--lila); box-shadow:0 2px 6px #46123e26;
+}
+#pick button:disabled, #pick .taken { filter:grayscale(1); opacity:.5; cursor:default; }
+#pick .vacant { opacity:1; }
+#chairs { background:#faf6f0; border-radius:14px; padding:10px 0; }
+#chairs > div { justify-content:center; gap:4px; }
+#chairs strong { width:min(48%,186px); overflow:hidden; }
+#chairs strong svg { margin:-5% 0 -12%; }
+#chairs button, #chairs span { width:min(20%,68px); }
+#chairs button svg { width:100%; display:block; filter:drop-shadow(0 3px 2px #62320f26); }
+#chairs button b {
+  position:absolute; top:51%; left:50%; transform:translate(-50%,-50%); display:grid;
+  place-items:center; background:#fffaf2; border:1px solid #995822; border-radius:50%;
+  width:29px; height:29px; font:700 16px Lato,sans-serif;
+}
+#chairs button[aria-pressed=true] b { background:var(--lila); border-color:white; color:white; }
 #pick .stage { border-radius:0 0 12px 12px; height:36px; overflow:hidden; }
-#chairs > div { justify-content:center; margin:8px 0; }
-#chairs strong { display:grid; place-items:center; width:130px; height:60px; border-radius:50%; background:var(--lila-tief); color:white; }
-#chairs button { border-radius:10px; border-bottom-width:4px; }
-#chairs span { width:42px; }
-.ticket, #receipt { background:#f8f2f7; border-radius:12px; padding:18px; margin:0 0 20px; color:var(--lila-tief); }
+#receipt { background:#f8f2f7; border-radius:12px; padding:18px; margin:0 0 20px; color:var(--lila-tief); }
 .ticket p { border-top:1px dashed #ba94af; padding-top:12px; margin-bottom:0; }
 #submit-ticket { justify-content:center; width:100%; padding:13px; font-size:16px; }
 #receipt { background:linear-gradient(115deg,#35152f,#792e64); color:white; overflow-wrap:anywhere; }
@@ -61,9 +77,9 @@
   .top-actions #btn-start { display:none; }
   .choices { flex-direction:column; }
   #mini-room { padding:6px; }
-  #mini-room > div { padding-left:58px; gap:4px; }
-  #mini-room span { font-size:12px; }
-  #mini-room button { width:min(9vw,38px); height:min(9vw,38px); font-size:14px; }
+  #mini-room > div { padding:24px 0 5px; gap:1%; }
+  #mini-room span { top:4px; left:4px; font-size:12px; }
+  #mini-room button { width:19%; padding:0; border-radius:7px; }
   #view-buchung .intro-text { background-image:linear-gradient(90deg,#2c1029ed,#31172bb0),url(../images/zuschauerraum.png); }
   .venue { font-size:10px; }
   #performance { font-size:14px; padding:10px 4px; }
