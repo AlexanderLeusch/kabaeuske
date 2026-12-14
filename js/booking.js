@@ -1,28 +1,13 @@
 (() => {
   'use strict';
-  const base = 'https://kabaeuske-platzreservierung.alexander-leusch01.chatgpt.site';
+  const {request} = KabSeason;
   const el = id => document.getElementById(id);
   const event = el('performance');
   const tables = KabParse.defaultTables();
-  const dates = ['09-25','09-26','09-27','09-28','10-02','10-03','10-04','10-08','10-09','10-10','10-11','10-15','10-16','10-17','10-18'];
-  for (const day of dates) {
-    const key = '2026-' + day;
-    const d = new Date(key + 'T12:00:00');
-    const label = d.toLocaleDateString('de-DE',{ weekday:'short', day:'2-digit', month:'2-digit', year:'numeric' });
-    const suffix = {'09-25':' · Premiere','09-28':' · Seniorenvorstellung','10-18':' · Dernière'}[day] || '';
-    const time = day === '09-28' ? '14:30' : d.getDay() === 0 ? '17:00' : '20:00';
-    event.add(new Option(label + ' · ' + time + ' Uhr' + suffix, key));
-  }
-  let receiptURL, table = 1, seat = null, fixed = true, inventory = null, master = '', pending = null, sending = false;
+  let receiptURL, table = 1, seat = null, fixed = true, inventory = null, pending = null, sending = false;
   const message = text => { el('booking-error').textContent = text; };
   const date = () => event.selectedOptions[0].text;
-  async function request(path, options = {}) {
-    const response = await fetch(base + path + '?show=' + event.value, { ...options, signal:AbortSignal.timeout(15000) });
-    if (!response.ok) throw new Error(response.status);
-    return response.json();
-  }
   const post = data => request('/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
-  const list = key => request('/admin',{headers:{'X-Booking-Key':key}});
   function render() {
     const senior = event.value === '2026-09-28';
     el('pick').hidden = !fixed || senior;
@@ -130,84 +115,6 @@
     } catch { message('Stornierung fehlgeschlagen.'); }
   };
 
-  // Der Schlüssel verbleibt nur für diese Sitzung im Arbeitsspeicher.
-  const storeName = 'kabaeuske-tischplaner-v1';
-  async function protectedStorage(secret) {
-    const enc = new TextEncoder();
-    const hash = await crypto.subtle.digest('SHA-256',enc.encode(secret));
-    const key = await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['encrypt','decrypt']);
-    const slot = storeName+'-encrypted';
-    const saved = localStorage.getItem(slot);
-    let value = localStorage.getItem(storeName);
-    if (saved) {
-      const bytes = Uint8Array.from(atob(saved),c=>c.charCodeAt(0));
-      value = new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12)));
-    }
-    let queue = Promise.resolve();
-    const storage = {
-      getItem:()=>value,
-      setItem(_,text) {
-        value = text;
-        queue = queue.then(async () => {
-          const iv = crypto.getRandomValues(new Uint8Array(12));
-          const cipher = await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(text));
-          const bytes = new Uint8Array(12+cipher.byteLength);
-          bytes.set(iv); bytes.set(new Uint8Array(cipher),12);
-          localStorage.setItem(slot,btoa(Array.from(bytes,b=>String.fromCharCode(b)).join('')));
-          localStorage.removeItem(storeName);
-        }).catch(()=>alert('Plan konnte nicht gespeichert werden. Bitte als Excel sichern.'));
-      },
-      removeItem() {
-        value = null;
-        queue = queue.then(()=>{localStorage.removeItem(slot);localStorage.removeItem(storeName);});
-      },
-      flush:()=>queue
-    };
-    if (!saved && value) storage.setItem(storeName,value);
-    return storage;
-  }
-  el('login').onclick = () => el('access').showModal();
-  el('cancel-login').onclick = () => el('access').close();
-  el('access').onclose = () => { el('secret').value = ''; };
-  el('auth').onsubmit = async e => {
-    e.preventDefault();
-    const key = el('secret').value.trim();
-    el('auth-error').textContent = '';
-    const button = el('auth').querySelector('button');
-    button.disabled = true;
-    try {
-      await list(key);
-      const storage = await protectedStorage(key);
-      if (!el('access').open) return;
-      window.startPlanner(storage);
-      master = key;
-      el('access').close();
-      document.body.classList.remove('visitor');
-      el('manage').hidden = false;
-      // Auf geteilten Geräten den Zugriff nach Inaktivität beenden.
-      let timer;
-      const renew = () => {
-        clearTimeout(timer);
-        timer = setTimeout(()=>el('logout').click(), 15 * 60 * 1000);
-      };
-      for (const type of ['pointerdown','keydown','wheel']) document.addEventListener(type,renew,{passive:true});
-      renew();
-      window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-      el('logout').onclick = async () => {
-        await storage.flush();
-        history.replaceState(null,'',location.pathname+'#buchung');
-        location.reload();
-      };
-    } catch(err) {
-      el('auth-error').textContent = err.message === '403' ? 'Schlüssel ungültig.' : 'Zugang oder lokaler Speicher nicht verfügbar.';
-    } finally { button.disabled = false; }
-  };
-  el('import').onclick = async () => {
-    const selected = date();
-    try { window.importBookings(await list(master),selected); }
-    catch { message('Buchungsimport fehlgeschlagen.'); }
-  };
-  el('btn-home').addEventListener('click',()=>{ if (!master) window.scrollTo(0,0); });
   el('code').onkeydown = e => { if (e.key === 'Enter') {e.preventDefault(); el('undo').click();} };
   refresh();
 })();

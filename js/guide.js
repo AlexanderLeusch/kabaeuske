@@ -11,9 +11,9 @@
     ['Bestätigung sichern','Erst die Bestätigung sichert deine Buchung. Speichere sie direkt, denn der E-Mail-Versand ist noch nicht aktiv. Für eine Stornierung wählst du denselben Termin und gibst unter „Testreservierung stornieren“ den persönlichen Code ein.','<b>✓</b><span>Bestätigung</span>']
   ];
   const admin = [
-    ['Daten laden','Wähle unter „Buchung“ die Vorstellung und lade die Buchungen in die Gästeliste. Alternativ öffnest du unter „Gästeliste“ eine Excel-Datei. Ein Import ersetzt die lokale Planung. Sichere sie vorher über „Excel“.','<b>Excel</b><span>Gästeliste</span>'],
+    ['Daten laden','Wähle im Saalplan die Vorstellung und klicke auf „Laden & verteilen“. Freie Tickets werden automatisch zugeteilt. Alternativ öffnest du unter „Gästeliste“ eine Excel-Datei. Ein Import ersetzt die lokale Planung. Sichere sie vorher über „Excel“.','<b>Excel</b><span>Gästeliste</span>'],
     ['Saal vorbereiten','Prüfe die Namen, Gruppen und Sitzwünsche. Unter „Tische“ siehst du die Kapazitäten. Die Online-Reservierung verwendet immer den Standardsaal.','<b>18</b><span>Tische · 136 Plätze</span>'],
-    ['Gäste verteilen','Öffne „Saalplan“ und wähle „Automatisch verteilen“. Klicke auf einen Tisch, um seine Gäste zu sehen. Für Änderungen ziehst du einen Namen auf einen anderen Tisch oder öffnest die Gastdetails. Feste Reservierungen bleiben erhalten.','<div class="guide-table">'+KabFurniture.tischSvg({nr:8,cap:7})+'</div>'],
+    ['Gäste verteilen','Bei Bedarf kannst du über „Automatisch verteilen“ neu planen. Klicke auf einen Tisch, um seine Gäste zu sehen. Für Änderungen ziehst du einen Namen auf einen anderen Tisch oder öffnest die Gastdetails. Feste Reservierungen bleiben erhalten.','<div class="guide-table">'+KabFurniture.tischSvg({nr:8,cap:7})+'</div>'],
     ['Prüfen und ausgeben','Kontrolliere offene Wünsche, Konflikte und die Zahl der Gäste ohne Tisch. Die Planung ist eine lokale Kopie. Lade nach Buchungsschluss den aktuellen Stand, verteile die Plätze und exportiere oder drucke das Ergebnis. Melde dich anschließend ab.','<b>✓</b><span>Excel · Druck</span>']
   ];
   function draw(isAdmin) {
@@ -22,9 +22,9 @@
     panel.querySelector('.intro-text p').textContent = isAdmin ? 'Von der Gästeliste zum fertigen Saalplan.' : 'Von der Auswahl deiner Vorstellung bis zur Reservierungsbestätigung.';
     panel.querySelector('ol').innerHTML = items.map(([title,text,visual],i) =>
       `<li><div class="step-number">Schritt <b>${i+1}</b></div><div><h2>${title}</h2><p>${text}</p></div><div class="guide-visual" aria-hidden="true">${visual}</div></li>`).join('');
-    for (const button of panel.querySelectorAll('[data-guide]')) button.setAttribute('aria-pressed',String((button.dataset.guide==='master')===isAdmin));
   }
-  panel.querySelectorAll('[data-guide]').forEach(button=>button.onclick=()=>draw(button.dataset.guide==='master'));
+  draw(!booking);
+  if (!booking) return;
   function visitorView(guide) {
     if (!document.body.classList.contains('visitor')) return;
     booking.classList.toggle('active',!guide);
@@ -40,7 +40,6 @@
       visitorView(button===tab);
     });
   }
-  draw(false);
   window.addEventListener('hashchange',()=>visitorView(location.hash==='#anleitung'));
   visitorView(location.hash==='#anleitung');
 })();

@@ -1,0 +1,35 @@
+#access {
+  margin:auto; width:min(92%,660px); padding:0; overflow:hidden;
+  box-shadow:0 12px 50px #39122b14;
+}
+#access .intro-text { border-radius:0; padding:36px; background-size:cover; }
+#access h1 { font:normal clamp(38px,5vw,56px) Georgia,serif; color:white; margin:14px 0 6px; }
+#access p { margin:0; }
+#auth { padding:clamp(22px,4vw,36px); }
+#auth label { display:block; margin:22px 0 10px; }
+#auth button { width:100%; justify-content:center; padding:13px; font-size:16px; }
+#auth-error:not(:empty) { margin-bottom:14px; }
+.locked { min-height:100dvh; gap:20px; padding-top:20px; }
+.quick-plan {
+  display:flex; flex-wrap:wrap; align-items:end; column-gap:12px; padding:16px 20px;
+  margin-bottom:16px; background:white; border:1px solid var(--linie); border-radius:14px;
+}
+.quick-plan div { flex:1 1 270px; min-width:0; }
+.quick-plan label { font-weight:bold; color:var(--lila-tief); }
+.quick-plan #performance { margin:6px 0 0; height:44px; padding:8px; }
+.quick-plan .btn { min-height:44px; justify-content:center; }
+#plan-status { flex-basis:100%; margin:0; color:var(--lila-dunkel); }
+#plan-status:not(:empty) { margin-top:12px; }
+#current-plan { overflow-wrap:anywhere; }
+@media(max-width:720px) {
+  .quick-plan { padding:12px; column-gap:6px; }
+  .quick-plan div { flex-basis:100%; margin-bottom:8px; }
+  .quick-plan #performance { font-size:14px; }
+  .quick-plan .btn { flex:1; padding:6px; font-size:13px; white-space:normal; }
+  #access .intro-text { padding:24px; }
+}
+
+@media (max-width:540px) {
+  #view-saal #current-plan:not(:empty) { display:block; font-size:13px; }
+  #view-saal .panel-head h2 { flex:1; min-width:0; }
+}

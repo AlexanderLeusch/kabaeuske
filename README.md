@@ -2,7 +2,7 @@
 
 Tischplanung für den Theaterkreis **-KABÄUSKE-** (Neuss-Reuschenberg): Gästeliste als Excel hereinziehen. Das Tool erkennt Gruppen und Sitzwünsche und verteilt alle Gäste automatisch auf die Bistrotische im Saal.
 
-**Zur App:** https://alexanderleusch.github.io/kabaeuske/
+[Für Besucher · Reservierung](https://alexanderleusch.github.io/kabaeuske/) | [Für das Team · Tischplanung](https://alexanderleusch.github.io/kabaeuske/planer.html)
 
 [Regelbuch](RULES.md) · [Deutsche Projektanleitung](docs/WALKTHROUGH.md) · [Bebilderte Schritt-für-Schritt-Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung)
 
@@ -14,7 +14,7 @@ Tischplanung für den Theaterkreis **-KABÄUSKE-** (Neuss-Reuschenberg): Gästel
 
 Je Vorstellung stehen 136 Plätze zur Verfügung. Besucher wählen einen nummerierten Platz oder ein Ticket mit späterer Zuteilung. Die Bestätigung lässt sich als HTML speichern. Den persönlichen Stornocode vertraulich behandeln. Für eine Stornierung zuerst den gebuchten Termin wählen.
 
-Über **Masterzugang** den privaten Schlüssel eingeben. Im Reiter **Buchung** den Termin auswählen und die Buchungen in die Gästeliste laden. Dieser Import ersetzt nach Rückfrage den lokalen Plan. Im Saalplan **Automatisch verteilen** wählen. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
+Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html) mit dem Masterschlüssel anmelden. Im Saalplan die Vorstellung auswählen und **Laden & verteilen** drücken. Das übernimmt die Reservierungen und verteilt flexible Tickets automatisch. Bestehende Pläne werden erst nach Rückfrage ersetzt. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
 
 ## Betrieb und E-Mail
 
@@ -32,7 +32,7 @@ Der gemeinnützige Verein bietet ausschließlich kostenlose Reservierungen ohne 
 2. **Tische:** Bereiche (Parkett, Empore 1–3), Platzzahl und Merkmale (vorne, hinten, Empore, barrierefrei, Rand) je Tisch. Voreingestellt sind 18 Tische mit 136 Plätzen. Bitte an den echten Saal anpassen.
 3. **Saalplan:** automatische Verteilung, Darstellung wie im Zuschauerraum (Bühne, Parkett, drei Emporen). Gäste lassen sich per Drag & Drop verschieben und werden dabei fixiert. Danach Export als Excel (Tischplan, Gäste A–Z, Wunsch-Check) oder Druck (Tischplan, Einlassliste, Tischkarten).
 
-**Startseite und Neu starten:** Über „⌂ Startseite“ oder das Logo kommst du jederzeit zurück zum Start. Dort steht die aktuelle Planung mit „Weiter bearbeiten“. „⟲ Neu starten“ löscht nach einer Rückfrage Gästeliste, Tischplan, Fixierungen und geänderte Tische vollständig.
+**Startseite und Neu starten:** Das Logo öffnet den Saalplan. Über „⌂ Startseite“ erreichst du den Excel-Import. Dort steht die aktuelle Planung mit „Weiter bearbeiten“. „⟲ Neu starten“ löscht nach einer Rückfrage Gästeliste, Tischplan, Fixierungen und geänderte Tische vollständig.
 
 ## Excel-Format
 
@@ -54,7 +54,8 @@ Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert 
 ## Projektstruktur
 
 ```
-index.html                 Oberfläche
+index.html                 Öffentliche Reservierung
+planer.html                Interner Tischplaner
 css/style.css              Gestaltung (Lila wie kabaeuske.de, Saal wie der Zuschauerraum)
 js/parse.js                Excel einlesen, Präferenzen erkennen, Namen zuordnen
 js/allocate.js             Verteilung (gierige Startlösung + Simulated Annealing), Bewertung

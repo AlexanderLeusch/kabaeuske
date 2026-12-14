@@ -20,14 +20,14 @@ Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung f�
 
 ## 2. Als Master arbeiten
 
-Öffne **Masterzugang**, füge deinen persönlichen Schlüssel ein und melde dich an. Danach erscheinen Gästeliste, Tische, Saalplan sowie die Werkzeuge zum Exportieren und Drucken. Unter **Anleitung** kannst du jetzt zwischen Ticketbuchung und Tischplanung wechseln. Die Anmeldung endet beim Neuladen und nach 15 Minuten Inaktivität. Melde dich auf gemeinsam genutzten Geräten nach der Arbeit ab.
+Öffne den [separaten Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html), füge deinen persönlichen Schlüssel ein und melde dich an. Danach erscheinen Gästeliste, Tische, Saalplan sowie die Werkzeuge zum Exportieren und Drucken. Die Anleitung im Planer erklärt die Tischplanung. Die öffentliche Seite zeigt nur Reservierung und Besucheranleitung. Die Anmeldung endet beim Neuladen und nach 15 Minuten Inaktivität. Melde dich auf gemeinsam genutzten Geräten nach der Arbeit ab.
 
 ### Mit Onlinebuchungen starten
 
-1. Öffne **Buchung**, wähle die Vorstellung und klicke auf **Buchungen in Gästeliste laden**.
+1. Im **Saalplan** wählst du die Vorstellung und klickst auf **Laden & verteilen**. Bei einem leeren Termin bleibt der bisherige Plan erhalten.
 2. Prüfe vor dem Bestätigen, ob ein vorhandener Plan noch gebraucht wird. Sichere ihn über **Excel**. Der Import ersetzt die lokale Planung einschließlich Tischkonfiguration.
-3. Kontrolliere in der Gästeliste Termin, Anzahl und feste Plätze. Flexible Tickets haben zunächst keine Platznummer.
-4. Öffne **Saalplan** und klicke auf **Automatisch verteilen**. Feste Plätze bleiben erhalten. Prüfe nach dem Lauf insbesondere „Ohne Tisch“ und „Offene Wünsche“.
+3. Kontrolliere in der Gästeliste Termin, Anzahl und feste Plätze. Flexible Tickets werden beim Laden automatisch verteilt.
+4. Prüfe im **Saalplan** das Ergebnis. Mit **Automatisch verteilen** kannst du erneut rechnen lassen. Feste Plätze bleiben erhalten. Prüfe nach dem Lauf insbesondere „Ohne Tisch“ und „Offene Wünsche“.
 
 Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilung wird nicht an den Buchungsdienst zurückgeschrieben. Wenn weitere Buchungen eingehen, können Gäste online noch einen Stuhl wählen, den du lokal bereits einem flexiblen Ticket zugeordnet hast. Deshalb den endgültigen Plan erst nach Ende der Buchungsannahme aus dem neuesten Stand erstellen. Eine automatische Reservierungssperre zum Vorstellungsbeginn ist derzeit nicht eingerichtet.
 
@@ -80,7 +80,9 @@ GitHub Pages
 | Datei | Aufgabe |
 |---|---|
 | [index.html](../index.html) und [css](../css) | Reiter, Dialoge, responsive Darstellung und Druck |
-| [booking.js](../js/booking.js) | Termine, Buchungsformular, Verfügbarkeit, Masteranmeldung und verschlüsselter lokaler Speicher |
+| [booking.js](../js/booking.js) | Öffentliches Reservierungsformular und Verfügbarkeit |
+| [planer.html](../planer.html) und [planner.js](../js/planner.js) | Masteranmeldung, Import, automatische Verteilung und verschlüsselter lokaler Speicher |
+| [season.js](../js/season.js) | Gemeinsame Termine und Verbindung zum Reservierungsdienst |
 | [guide.js](../js/guide.js) | Öffentliche Anleitung und zusätzliche Schritte für die Verwaltung |
 | [furniture.js](../js/furniture.js) und [photo.js](../js/photo.js) | Gemeinsame SVG-Möbel und Umschaltung auf das Saalfoto |
 | [parse.js](../js/parse.js) | Standardtische, Excel-Einlesen, Namensabgleich und Wunschinterpretation |

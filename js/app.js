@@ -103,9 +103,9 @@ window.startPlanner = function (storage) {
     history.replaceState(null, '', home ? location.pathname : '#' + view);
     window.scrollTo(0, 0);
   }
-  const goHome = () => { closeDrawer(); show('gaeste', true); };
+  const goHome = () => { closeDrawer(); show('saal'); };
   $('#btn-home').addEventListener('click', goHome);
-  $('#btn-start').addEventListener('click', goHome);
+  $('#btn-start').addEventListener('click', () => show('gaeste', true));
   $('#btn-resume').addEventListener('click', () => show(hasPlan() ? 'saal' : 'gaeste'));
 
   function resetAll() {
@@ -124,7 +124,7 @@ window.startPlanner = function (storage) {
   document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) show(g.dataset.goto); });
 
   // Ein lokaler Schnappschuss. Änderungen im Plan werden nicht an die Buchungsseite gesendet.
-  window.importBookings = (rows, date) => {
+  window.importBookings = async (rows, date) => {
     if (busy) { toast('Bitte warte, bis die Verteilung abgeschlossen ist.'); return false; }
     if (!Array.isArray(rows) || !rows.length) { toast('Keine Buchungen zum Importieren.'); return false; }
     const tables = P.defaultTables(), guests = [], pins = {};
@@ -137,7 +137,7 @@ window.startPlanner = function (storage) {
         return false;
       }
       ids.add(id);
-      // Die Buchungs-ID erlaubt Stornierungen und gehört nicht in den lokalen Tischplan.
+      // Die temporäre Import-ID wird nur zur Prüfung auf doppelte Einträge verwendet.
       const localId = 'booking-' + ids.size;
       let reservedSeat = null;
       if (seat !== null) {
@@ -155,16 +155,17 @@ window.startPlanner = function (storage) {
       const nachname = parts.pop();
       guests.push({ id: localId, vorname: parts.join(' '), nachname, gruppe: '', praef: '', bemerkung: '', reservedSeat });
     }
-    if (!confirm(`${guests.length} Tickets in die lokale Planung übernehmen?\n\nDie bisherige Gästeliste, Tischkonfiguration und Verteilung werden ersetzt. ${seats.size} feste Plätze bleiben reserviert. Änderungen im Plan gelten nur auf diesem Gerät.`)) return false;
+    if ((state.guests.length || JSON.stringify(state.tables) !== JSON.stringify(P.defaultTables())) && !confirm(`${guests.length} Reservierungen für ${date} laden und verteilen?\n\nDie bisherige Gästeliste, Tischkonfiguration und Verteilung werden ersetzt. ${seats.size} feste Plätze bleiben reserviert. Änderungen im Plan gelten nur auf diesem Gerät.`)) return false;
     clearTimeout(prefTimer);
     const fileName = date ? `Buchungen · ${date}` : 'Buchungen';
     Object.assign(state, { guests, tables, pins, assign: { ...pins }, fileName, fileWarnings: [], info: [] });
     selectedId = Object.values(pins)[0] || null;
     $('#guest-search').value = '';
     $('#only-warn').checked = $('#only-pref').checked = false;
-    reanalyze(); save(); updateTopButtons(); show('gaeste');
-    const pending = guests.length - seats.size;
-    toast(pending ? `${pending} Tickets ohne Platz. Im Saalplan mit „Automatisch verteilen“ zuweisen.` : 'Alle reservierten Plätze übernommen.', 5000);
+    reanalyze(); save(); updateTopButtons(); show('saal');
+    if (guests.length > seats.size) await run();
+    else toast('Alle reservierten Plätze übernommen.');
+
     return true;
   };
 
@@ -448,6 +449,9 @@ window.startPlanner = function (storage) {
   }
 
   function renderSaal() {
+    $('#current-plan').textContent = state.fileName || 'Standardsaal';
+    $('#plan-status').textContent = '';
+
     const saal = $('#saal');
     const canRun = !!state.guests.length && !!state.tables.length;
     $('#btn-run').disabled = $('#btn-rerun').disabled = !canRun || busy;
@@ -734,7 +738,7 @@ window.startPlanner = function (storage) {
   updateTopButtons();
   function showFromHash() {
     const start = location.hash.slice(1);
-    if (['gaeste', 'tische', 'saal', 'buchung', 'anleitung'].includes(start)) show(start); else show('buchung');
+    if (['gaeste', 'tische', 'saal', 'anleitung'].includes(start)) show(start); else show('saal');
   }
   window.addEventListener('hashchange', showFromHash);
   showFromHash();

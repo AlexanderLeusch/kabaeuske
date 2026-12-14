@@ -1,6 +1,3 @@
-.visitor :is(.top-actions,#btn-clear), body:not(.visitor) #login { display:none; }
-.visitor .sub { font-size:0; }
-.visitor .sub::before { content:"Ticketbuchung"; font-size:13px; }
 .visitor .topbar { padding-inline:max(4vw,(100vw - 1120px)/2); }
 #view-buchung { max-width:1120px; margin:auto; font-size:16px; }
 #view-buchung .intro-text { padding:32px 4%; }
@@ -83,7 +80,6 @@
   #view-buchung .intro-text { background-image:linear-gradient(90deg,#2c1029ed,#31172bb0),url(../images/zuschauerraum.png); }
   .venue { font-size:10px; }
   #performance { font-size:14px; padding:10px 4px; }
-  #manage button { white-space:normal; }
 }
 #conditions { margin:20px 0; border-top:1px dashed var(--linie); padding-top:14px; }
 #conditions .book-line { margin-bottom:0; font-size:17px; }

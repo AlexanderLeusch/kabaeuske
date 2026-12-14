@@ -1,0 +1,94 @@
+(() => {
+  'use strict';
+  const el = id => document.getElementById(id);
+  const event = el('performance');
+  event.onchange = () => { el('plan-status').textContent = ''; };
+  const list = key => KabSeason.request('/admin',{headers:{'X-Booking-Key':key}});
+  // Der Schlüssel verbleibt nur für diese Sitzung im Arbeitsspeicher.
+  const storeName = 'kabaeuske-tischplaner-v1';
+  async function protectedStorage(secret) {
+    const enc = new TextEncoder();
+    const hash = await crypto.subtle.digest('SHA-256',enc.encode(secret));
+    const key = await crypto.subtle.importKey('raw',hash,'AES-GCM',false,['encrypt','decrypt']);
+    const slot = storeName+'-encrypted';
+    const saved = localStorage.getItem(slot);
+    let value = localStorage.getItem(storeName);
+    if (saved) {
+      const bytes = Uint8Array.from(atob(saved),c=>c.charCodeAt(0));
+      value = new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12)));
+    }
+    let queue = Promise.resolve();
+    const storage = {
+      getItem:()=>value,
+      setItem(_,text) {
+        value = text;
+        queue = queue.then(async () => {
+          const iv = crypto.getRandomValues(new Uint8Array(12));
+          const cipher = await crypto.subtle.encrypt({name:'AES-GCM',iv},key,enc.encode(text));
+          const bytes = new Uint8Array(12+cipher.byteLength);
+          bytes.set(iv); bytes.set(new Uint8Array(cipher),12);
+          localStorage.setItem(slot,btoa(Array.from(bytes,b=>String.fromCharCode(b)).join('')));
+          localStorage.removeItem(storeName);
+        }).catch(()=>alert('Plan konnte nicht gespeichert werden. Bitte als Excel sichern.'));
+      },
+      removeItem() {
+        value = null;
+        queue = queue.then(()=>{localStorage.removeItem(slot);localStorage.removeItem(storeName);});
+      },
+      flush:()=>queue
+    };
+    if (!saved && value) storage.setItem(storeName,value);
+    return storage;
+  }
+  el('auth').onsubmit = async e => {
+    e.preventDefault();
+    const key = el('secret').value.trim();
+    el('auth-error').textContent = '';
+    const button = el('auth').querySelector('button');
+    button.disabled = true;
+    try {
+      await list(key);
+      const storage = await protectedStorage(key);
+      window.startPlanner(storage);
+      el('secret').value = '';
+      el('access').hidden = true;
+      document.body.classList.remove('locked');
+      for (const element of document.querySelectorAll('main, .topbar, #btn-clear')) element.hidden = false;
+      el('import').onclick = async () => {
+        const status = el('plan-status');
+        const selected = event.selectedOptions[0].text;
+        event.disabled = el('import').disabled = true;
+        status.textContent = 'Reservierungen werden geladen …';
+        try {
+          const rows = await list(key);
+          status.textContent = '';
+          if (!rows.length) {
+            status.textContent = 'Für diesen Termin gibt es keine Reservierungen. Dein aktueller Plan bleibt erhalten.';
+            return;
+          }
+          await window.importBookings(rows, selected);
+        } catch {
+          status.textContent = 'Reservierungen konnten nicht verarbeitet werden. Bitte prüfe die Verbindung und versuche es erneut.';
+        } finally {
+          event.disabled = el('import').disabled = false;
+        }
+      };
+      // Auf geteilten Geräten den Zugriff nach Inaktivität beenden.
+      let timer;
+      const renew = () => {
+        clearTimeout(timer);
+        timer = setTimeout(()=>el('logout').click(), 15 * 60 * 1000);
+      };
+      for (const type of ['pointerdown','keydown','wheel']) document.addEventListener(type,renew,{passive:true});
+      renew();
+      window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+      el('logout').onclick = async () => {
+        await storage.flush();
+        history.replaceState(null,'',location.pathname);
+        location.reload();
+      };
+    } catch(err) {
+      el('auth-error').textContent = err.message === '403' ? 'Schlüssel ungültig.' : 'Zugang oder lokaler Speicher nicht verfügbar.';
+    } finally { button.disabled = false; }
+  };
+})();

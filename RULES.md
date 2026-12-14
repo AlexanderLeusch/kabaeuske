@@ -6,6 +6,8 @@ Dieses Regelbuch beschreibt das Verhalten der Software. Es ist keine Verkaufsbed
 
 ## 1. Wer darf was?
 
+Für Gäste gilt der [Reservierungslink](https://alexanderleusch.github.io/kabaeuske/). Das Team verwendet den [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html). „Laden & verteilen“ übernimmt eine Vorstellung und verteilt die flexiblen Tickets automatisch.
+
 | Aktion | Besucher | Master |
 |---|---|---|
 | Verfügbarkeit sehen und ein Ticket buchen | Ja | Ja |
