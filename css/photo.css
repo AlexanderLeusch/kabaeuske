@@ -1,0 +1,35 @@
+.modes button:disabled { opacity:.5; cursor:default; }
+#saal.photo {
+  aspect-ratio: 1984 / 1152;
+  background: linear-gradient(#20102326,#30132933), url(../images/zuschauerraum.png) center / cover;
+}
+.photo .stage, .photo .tier-label, .photo .bistro { display:none; }
+.photo .tier {
+  position:absolute; display:block; padding:0; border:none; box-shadow:none; background:none;
+  transform:translate(-50%,-50%); left:52%;
+}
+.photo [data-level="3"] { top:40%; width:29%; }
+.photo [data-level="2"] { top:48%; width:40%; }
+.photo [data-level="1"] { top:57%; width:53%; }
+.photo [data-level="0"] { top:70%; width:72%; left:50%; }
+.photo .tier-tables { width:100%; }
+.photo .tisch {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  width:clamp(32px,5.25cqw,58px); height:clamp(32px,4.35cqw,50px);
+  cursor:pointer; padding:0; color:white; background:#32182fec; border:1.5px solid white;
+  border-radius:12px; box-shadow:0 3px 8px #15061180; font:700 clamp(13px,1.9cqw,22px)/1.1 Lato,sans-serif;
+}
+.photo .tisch::before { content:attr(data-nr); }
+.photo .seat-count { font-size:clamp(10px,1.25cqw,14px); font-weight:400; }
+.photo .ueber { background:#a41a32; }
+.photo .tisch:is(:hover,[aria-pressed=true],.drop-ok,:focus-visible) {
+  color:#38172d; background:#ffdf9a; outline:2px solid #411939;
+}
+@container(max-width:740px) {
+  .photo .tier { width:var(--width,60%); left:50%; }
+  .photo [data-level="3"] { top:29%; }
+  .photo [data-level="2"] { top:43%; --width:68%; }
+  .photo [data-level="1"] { top:57%; --width:78%; }
+  .photo [data-level="0"] { top:72%; --width:92%; }
+}
+@media(max-width:500px) { #saal.photo { aspect-ratio:1.08; } }

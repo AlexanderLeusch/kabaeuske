@@ -298,30 +298,66 @@
   });
 
   /* ---------- 3 · Saalplan ---------- */
+  // Ein Stuhl als wiederverwendbare SVG-Vorlage. Die Lehnen zeigen von der Bühne weg.
+  const roomSymbols = `<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <linearGradient id="oak" x2="0" y2="100%">
+        <stop stop-color="#f6c37a"/><stop offset="1" stop-color="#bd783b"/>
+      </linearGradient>
+      <linearGradient id="linen" x2="0" y2="100%">
+        <stop stop-color="#a067aa"/><stop offset="1" stop-color="#653268"/>
+      </linearGradient>
+      <g id="wood-chair" stroke="#995822" stroke-linejoin="round">
+        <path d="M-10 2v24M10 2v24M-10 18v12M10 18v12" stroke-width="2.6"/>
+        <path d="M-11 3Q0-2 11 3V7Q0 4-11 7ZM-10 10Q0 8 10 10V12H-10Z" fill="url(#oak)"/>
+        <path d="M-9 15H9L12 21Q12 23 10 23H-10Q-12 23-12 21Z" fill="url(#oak)"/>
+        <path d="M-10 21H10" stroke="#ffe0a6"/>
+      </g>
+    </defs>
+  </svg>`;
+
   function tischSvg(t, occ) {
-    const n = t.cap, r = 13, R = 23, cx = 29, cy = 29;
-    let chairs = '';
-    for (let k = 0; k < n; k++) {
-      const a = (k / n) * Math.PI * 2 - Math.PI / 2;
-      const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R;
-      const filled = k < occ;
-      chairs += `<rect x="${(x - 4.5).toFixed(1)}" y="${(y - 4.5).toFixed(1)}" width="9" height="9" rx="2.5" transform="rotate(${(a * 180 / Math.PI + 90).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${filled ? (k >= t.cap ? '#c62f3d' : '#c99a5b') : '#efe6d6'}" stroke="${filled ? '#8a5f2c' : '#d8c8ab'}" stroke-width="1"/>`;
+    // Bis 8 Plätze in zwei Reihen mit seitlichen Stühlen, größere Tische mit schmaleren Stühlen.
+    const n = Math.min(t.cap, 30);
+    const sides = Math.min(2, Math.max(0, n - 6));
+    const back = Math.ceil((n - sides) / 2);
+    const front = n - sides - back;
+    const chair = (i, x, y, scale = 1) =>
+      `<use href="#wood-chair" transform="translate(${x} ${y}) scale(${scale} 1)" class="${i < occ ? 'taken' : 'vacant'}"/>`;
+    function row(start, count, y) {
+      const step = Math.min(27, 105 / count);
+      return Array.from({ length: count }, (_, i) =>
+        chair(start + i, 64 + (i - (count - 1) / 2) * step, y, Math.min(1, step / 26))).join('');
     }
-    return `<svg class="tisch-svg" viewBox="0 0 58 58" aria-hidden="true">${chairs}
-      <circle cx="${cx}" cy="${cy}" r="${r}" fill="#2b2227"/>
-      <rect x="${cx - 8.5}" y="${cy - 8.5}" width="17" height="17" transform="rotate(45 ${cx} ${cy})" fill="#a98bd6" opacity=".92"/>
-      <text x="${cx}" y="${cy + 4}" text-anchor="middle" font-family="Raleway, sans-serif" font-weight="700" font-size="11" fill="#fff">${t.nr}</text></svg>`;
+    return `<svg class="bistro" viewBox="0 0 128 100" aria-hidden="true">
+      <ellipse cx="64" cy="72" rx="53" ry="15" fill="#70462d" opacity=".11"/>
+      ${row(0, back, 3)}
+      ${sides ? chair(back, 14, 33) : ''}
+      ${sides === 2 ? chair(back + 1, 114, 33) : ''}
+      <path d="M64 49V72M47 76L64 70L81 76" fill="none" stroke="#362634" stroke-width="5"/>
+      <ellipse cx="64" cy="44" rx="37" ry="22" fill="#251623"/>
+      <ellipse cx="64" cy="40" rx="37" ry="22" fill="#433240"/>
+      <path d="M39 25L77 18L89 56L51 62Z" fill="url(#linen)"/>
+      <path d="M41 25L53 61M75 19L87 56" stroke="#ddadda" opacity=".5"/>
+      <text x="64" y="49" text-anchor="middle" fill="white" font-size="${t.nr > 99 ? 16 : 24}" font-weight="700">${t.nr}</text>
+      <g transform="translate(64 20)">
+        <path d="M-4-4H4L3 4H-3Z" fill="#ffefdf"/>
+        <circle cx="-4" cy="-5" r="4" fill="#ad316a"/><circle cx="4" cy="-6" r="4" fill="#dd74ac"/>
+        <circle cy="-9" r="4" fill="#913a79"/><circle cy="-4" r="3" fill="#ffcce3"/>
+      </g>
+      ${row(back + sides, front, 64)}
+    </svg>`;
   }
 
   function gastChip(i) {
     const g = state.guests[i];
     const st = evalRes ? evalRes.perGuest[i].status : 'neutral';
     const pinned = state.pins[g.id] != null;
-    return `<div class="gast" draggable="true" data-g="${i}" title="${esc(fullName(g))}${g.gruppe ? ' · ' + esc(g.gruppe) : ''} – ${ST_TEXT[st]}">
+    return `<button class="gast" draggable="true" data-g="${i}" title="${esc(fullName(g))}${g.gruppe ? ' · ' + esc(g.gruppe) : ''} – ${ST_TEXT[st]}">
       <span class="gbar" style="background:${groupColor(g.gruppe)}"></span>
       <span class="gn">${esc(g.vorname)} <strong>${esc(g.nachname)}</strong></span>
       ${pinned ? '<span class="pin" title="fixiert">📌</span>' : ''}
-      <span class="st ${st}">${ST_ICON[st]}</span></div>`;
+      <span class="st ${st}">${ST_ICON[st]}</span></button>`;
   }
 
   function ebenen() {
@@ -331,40 +367,87 @@
     return order.map(b => ({ name: b, tables: state.tables.filter(t => (t.bereich || 'Saal') === b) }));
   }
 
-  function renderSaal() {
-    const saal = $('#saal');
-    if (!state.guests.length) {
-      saal.innerHTML = '<div class="empty-state"><p>Noch keine Gästeliste geladen.</p><button class="btn" data-goto="gaeste">Zur Gästeliste</button></div>';
-      $('#saal-kpis').innerHTML = ''; $('#open-list').innerHTML = ''; $('#unplaced-block').hidden = true; $('#info-block').hidden = true;
+  let selectedId = null;
+  const details = document.createElement('section');
+  details.id = 'selected-table';
+  details.className = 'side-block';
+  details.setAttribute('aria-live', 'polite');
+  $('#sidebar').prepend(details);
+
+  function selectTable(id, list) {
+    selectedId = id;
+    for (const button of $$('#saal .tisch')) {
+      button.setAttribute('aria-pressed', String(button.dataset.table === id));
+    }
+    const t = tableById(id);
+    if (!t) {
+      details.innerHTML = '<p>Es sind keine Tische angelegt.</p><button class="btn" data-goto="tische">Tische anlegen</button>';
       return;
     }
+    const free = t.cap - list.length;
+    const occupancy = free < 0 ? `${-free} zu viel` : free ? `${free} frei` : 'Voll';
+    details.innerHTML = `<header>
+      <h3>Tisch ${t.nr}</h3>
+      <span class="availability ${free < 0 ? 'ueber' : ''}">${occupancy}</span>
+      </header>
+      ${t.name ? `<strong>${esc(t.name)}</strong>` : ''}
+      <p class="muted small">${esc(t.bereich || 'Saal')} · ${list.length} von ${t.cap} Plätzen belegt</p>
+      <div class="tags">${t.tags.map(x => `<span class="tag">${esc(ZONE_LABEL[x] || x)}</span>`).join('')}</div>
+      ${list.length ? `<div class="chips">${list.map(gastChip).join('')}</div>` :
+        state.guests.length ? '<p class="muted small">Ziehe einen Gast auf diesen Tisch oder tippe auf einen Namen, um ihn hierher zu setzen.</p>' :
+        '<button class="btn ghost" data-goto="gaeste">Gästeliste laden</button>'}`;
+  }
+
+  function renderSaal() {
+    const saal = $('#saal');
+    const canRun = !!state.guests.length && !!state.tables.length;
+    $('#btn-run').disabled = $('#btn-rerun').disabled = !canRun || busy;
+    $('#btn-unpin').disabled = !Object.keys(state.pins).length;
     evaluate();
     const byTable = new Map(state.tables.map(t => [t.id, []]));
     const unplaced = [];
     state.guests.forEach((g, i) => { const t = state.assign[g.id]; if (t && byTable.has(t)) byTable.get(t).push(i); else unplaced.push(i); });
     for (const list of byTable.values()) list.sort((a, b) => (state.guests[a].gruppe || '').localeCompare(state.guests[b].gruppe || '') || state.guests[a].nachname.localeCompare(state.guests[b].nachname, 'de'));
 
-    let html = '<div class="buehne"><span>Bühne</span><div class="souffleur"></div></div>';
-    for (const e of ebenen()) {
-      const isParkett = !/empore/i.test(e.name);
+    let html = roomSymbols;
+    const levels = ebenen();
+    for (let level = levels.length - 1; level >= 0; level--) {
+      const e = levels[level];
       const occ = e.tables.reduce((s, t) => s + byTable.get(t.id).length, 0);
       const cap = e.tables.reduce((s, t) => s + t.cap, 0);
-      html += `<div class="ebene ${isParkett ? 'parkett' : 'empore'}">
-        <div class="ebene-label">${esc(e.name)}<small>${occ}/${cap}</small></div>
-        <div class="tischreihe" style="--n:${Math.max(e.tables.length, 4)}">`;
+      html += `<div class="tier" data-level="${level}">
+        <div class="tier-label">${esc(e.name)}<small>${occ} / ${cap}</small></div>
+        <div class="tier-tables" style="--count:${Math.min(5, e.tables.length)}">`;
       for (const t of e.tables) {
-        const list = byTable.get(t.id);
-        const cls = list.length > t.cap ? 'ueber' : list.length === t.cap ? 'voll' : '';
-        html += `<div class="tisch ${cls}" data-table="${t.id}">
-          <div class="tisch-kopf">${tischSvg(t, list.length)}
-            <div class="tk-text"><div class="tisch-titel"><span>Tisch ${t.nr}</span><span class="belegung ${cls}">${list.length}/${t.cap}</span></div>
-              ${t.name ? `<div class="tisch-name">${esc(t.name)}</div>` : ''}
-              <div class="tisch-merk">${t.tags.map(x => `<span title="${esc(ZONE_LABEL[x] || x)}">${ZONE_ICON[x] || ''}</span>`).join('')}</div></div></div>
-          <div class="chips">${list.map(gastChip).join('')}</div></div>`;
+        const used = byTable.get(t.id).length;
+        const cls = used > t.cap ? 'ueber' : used === t.cap ? 'voll' : '';
+        const label = `Tisch ${t.nr}${t.name ? ' · ' + esc(t.name) : ''} · ${esc(e.name)} · ${used} von ${t.cap} Plätzen belegt`;
+        html += `<button class="tisch ${cls}" data-table="${esc(t.id)}" data-nr="${esc(t.nr)}" aria-label="${label}" title="${label}" aria-controls="selected-table">
+          ${tischSvg(t, used)}<span class="seat-count">${used}/${t.cap}</span></button>`;
       }
       html += '</div></div>';
     }
-    saal.innerHTML = html;
+    saal.innerHTML = html + '<div class="stage"><span>Bühne</span></div>';
+    const active = byTable.has(selectedId) ? selectedId : state.tables[0]?.id;
+    selectTable(active, byTable.get(active));
+    saal.onclick = event => {
+      const button = event.target.closest('.tisch');
+      if (!button) return;
+      const id = button.dataset.table;
+      selectTable(id, byTable.get(id));
+      $('#sidebar').scrollTop = 0;
+      if ($('#sidebar').getBoundingClientRect().top >= saal.getBoundingClientRect().bottom) {
+        details.scrollIntoView({ block: 'nearest' });
+      }
+    };
+    $('#open-list').closest('.side-block').hidden = !state.guests.length;
+    $('#sidebar .help').hidden = !state.guests.length;
+    $('#saal-kpis').hidden = !state.guests.length;
+    if (!state.guests.length) {
+      $('#unplaced-block').hidden = $('#info-block').hidden = true;
+      $('#pin-count').textContent = '';
+      return;
+    }
 
     // Seitenleiste
     const ev = evalRes;
@@ -387,7 +470,6 @@
     $('#info-block').hidden = !state.info.length;
     $('#info-list').innerHTML = state.info.map(x => `<li>${esc(x)}</li>`).join('');
     $('#pin-count').textContent = Object.keys(state.pins).length ? `(${Object.keys(state.pins).length})` : '';
-    $('#btn-unpin').disabled = !Object.keys(state.pins).length;
   }
   function wishLabel(it) {
     if (it.type === 'zone') return ZONE_LABEL[it.zone] || it.label;
@@ -395,7 +477,7 @@
   }
 
   async function run(newVariant) {
-    if (busy || !state.guests.length) return;
+    if (busy || !state.guests.length || !state.tables.length) return;
     busy = true;
     const prog = $('#progress'), bar = prog.querySelector('span');
     prog.hidden = false; bar.style.width = '0';
