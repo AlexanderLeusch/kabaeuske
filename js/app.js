@@ -734,7 +734,7 @@ window.startPlanner = function (storage) {
   updateTopButtons();
   function showFromHash() {
     const start = location.hash.slice(1);
-    if (['gaeste', 'tische', 'saal', 'buchung'].includes(start)) show(start); else show('buchung');
+    if (['gaeste', 'tische', 'saal', 'buchung', 'anleitung'].includes(start)) show(start); else show('buchung');
   }
   window.addEventListener('hashchange', showFromHash);
   showFromHash();

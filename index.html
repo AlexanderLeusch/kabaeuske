@@ -2,6 +2,8 @@
 <html lang="de">
 <head>
   <meta charset="utf-8">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://kabaeuske-platzreservierung.alexander-leusch01.chatgpt.site; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>-KABÄUSKE- Tischplaner</title>
   <meta name="description" content="Tischplanung für den Theaterkreis Kabäuske: Gästeliste aus Excel einlesen, Wünsche erkennen, Gäste automatisch auf die Tische verteilen.">
@@ -10,6 +12,7 @@
   <link rel="stylesheet" href="css/room.css">
   <link rel="stylesheet" href="css/photo.css">
   <link rel="stylesheet" href="css/booking.css">
+  <link rel="stylesheet" href="css/guide.css">
 </head>
 <body class="visitor">
   <header class="topbar">
@@ -23,6 +26,7 @@
       <button class="step" data-view="tische" role="tab"><b>2</b> Tische</button>
       <button class="step" data-view="saal" role="tab"><b>3</b> Saalplan</button>
       <button class="step active" data-view="buchung" role="tab">Buchung</button>
+      <button class="step" data-view="anleitung" role="tab">Anleitung</button>
     </nav>
     <button class="btn ghost" id="login">Masterzugang</button>
     <div class="top-actions">
@@ -37,20 +41,36 @@
   <dialog id="access">
     <form id="auth">
       <h2>Masterzugang</h2>
-      <label>Persönlicher Schlüssel<input id="secret" type="password" autocomplete="current-password" required></label>
+      <label>Persönlicher Schlüssel<input id="secret" type="password" autocomplete="off" required></label>
       <p role="alert" id="auth-error"></p>
       <button class="btn">Anmelden</button>
       <button type="button" class="btn ghost" id="cancel-login">Abbrechen</button>
     </form>
   </dialog>
   <main>
+    <section class="view" id="view-anleitung">
+      <div class="intro-text">
+        <div class="venue">Theaterkreis Kabäuske</div>
+        <h1>Buchungen in 5 Schritten</h1>
+        <p>So funktioniert die Platzreservierung im Pastor-Bouwmans-Haus.</p>
+      </div>
+      <div class="modes">
+        <button data-guide="guest">Ticketbuchung</button>
+        <button data-guide="master">Tischplanung</button>
+      </div>
+      <ol></ol>
+      <div class="guide-foot">
+        <div><strong>Noch Fragen?</strong><p>Bei Rückfragen melde dich per E-Mail an <b>TBD</b>.</p></div>
+        <button class="btn" data-goto="buchung">Zur Buchung</button>
+      </div>
+    </section>
     <section class="view active" id="view-buchung">
       <div class="intro-text">
         <div class="venue">Theaterkreis Kabäuske · Saison 2026</div>
         <h1>Platz reservieren</h1>
         <p>Pastor-Bouwmans-Haus · Neuss-Reuschenberg</p>
       </div>
-      <p class="notice"><strong>Testbetrieb</strong> · Alle Vorstellungen 2026 sind vorbei. Hier kannst du die Reservierung mit einem fiktiven Namen ausprobieren. Es entsteht keine gültige Eintrittskarte.</p>
+      <p class="notice"><strong>Testbetrieb</strong> · Alle Vorstellungen 2026 sind vorbei. Hier kannst du die Reservierung mit einem automatisch erzeugten Testnamen ausprobieren. Es entsteht keine gültige Eintrittskarte.</p>
       <div class="book-grid">
         <section class="book-panel">
           <h2>Vorstellung wählen</h2>
@@ -77,8 +97,7 @@
         <form class="book-panel" id="reserve">
           <h2>Deine Reservierung</h2>
           <div class="ticket"><strong id="date-label"></strong><p id="summary"></p></div>
-          <label>Name für die Buchung<input type="text" maxlength="80" id="customer" placeholder="z. B. Max Muster" required></label>
-          <p class="small muted">Der Name und die Auswahl werden zentral für diese Vorstellung gespeichert. Nur die Verwaltung kann die Namensliste abrufen.</p>
+          <p class="small muted">Wir vergeben automatisch einen Testnamen. Deine Buchung gilt 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a></p>
           <label id="mail-field" hidden>E-Mail für die Bestätigung<input type="email" id="email" maxlength="254"></label>
           <div id="conditions">
             <div class="book-line"><strong>1 × Erwachsene</strong><strong>12,00 €</strong></div>
@@ -246,6 +265,7 @@
 
   <footer class="foot">
     <span>Tischplaner für den Theaterkreis -KABÄUSKE- · Neuss-Reuschenberg</span>
+    <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></nav>
     <button class="linklike" id="btn-clear">Gespeicherte Daten auf diesem Gerät löschen</button>
   </footer>
 
@@ -256,5 +276,6 @@
   <script src="js/app.js"></script>
   <script src="js/photo.js"></script>
   <script src="js/booking.js"></script>
+  <script src="js/guide.js"></script>
 </body>
 </html>

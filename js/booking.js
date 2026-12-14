@@ -90,18 +90,16 @@
   el('reserve').onsubmit = async e => {
     e.preventDefault();
     if (el('submit-ticket').disabled) return;
-    const name = el('customer').value.trim();
-    if (!name) return message('Bitte einen Namen eingeben.');
     const chosen = fixed ? table+'-'+seat : null;
     const email = inventory.mail ? el('email').value.trim() : undefined;
-    const signature = JSON.stringify([event.value,name,chosen,email]);
+    const signature = JSON.stringify([event.value,chosen,email]);
     if (pending?.signature !== signature) pending = {signature,id:crypto.randomUUID()};
     sending = event.disabled = true;
     el('submit-ticket').disabled = true;
     const info = date()+' · '+el('summary').textContent;
     message('');
     try {
-      const result = await post({id:pending.id,name,email,terms:"adult-1200-test",seat:chosen});
+      const result = await post({id:pending.id,email,terms:"adult-1200-test",seat:chosen});
       el('confirmation').textContent = info;
       el('receipt').hidden = false;
       el('booking-id').textContent = el('code').value = result.id;
@@ -110,7 +108,7 @@
       el('download').href = receiptURL;
       el('delivery').textContent = result.mail === 'accepted' ? 'Bestätigung an den Versanddienst übergeben.' : result.mail === 'off' ? 'E-Mail-Versand noch nicht aktiviert.' : 'Bitte die Bestätigung hier speichern. Versand nicht bestätigt.';
       el('agree').checked = false;
-      el('email').value = el('customer').value = '';
+      el('email').value = '';
       pending = seat = null;
       el('receipt').scrollIntoView({block:'nearest'});
     } catch (err) {
@@ -187,6 +185,15 @@
       el('access').close();
       document.body.classList.remove('visitor');
       el('manage').hidden = false;
+      // Auf geteilten Geräten den Zugriff nach Inaktivität beenden.
+      let timer;
+      const renew = () => {
+        clearTimeout(timer);
+        timer = setTimeout(()=>el('logout').click(), 15 * 60 * 1000);
+      };
+      for (const type of ['pointerdown','keydown','wheel']) document.addEventListener(type,renew,{passive:true});
+      renew();
+      window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
       el('logout').onclick = async () => {
         await storage.flush();
         history.replaceState(null,'',location.pathname+'#buchung');

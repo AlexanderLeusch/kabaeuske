@@ -4,7 +4,9 @@ Tischplanung für den Theaterkreis **-KABÄUSKE-** (Neuss-Reuschenberg): Gästel
 
 **Zur App:** https://alexanderleusch.github.io/kabaeuske/
 
-**So funktioniert es (PDF):** [docs/Tischplaner_Funktionsweise.pdf](docs/Tischplaner_Funktionsweise.pdf)
+[Regelbuch](RULES.md) · [Deutsche Projektanleitung](docs/WALKTHROUGH.md) · [Bebilderte Schritt-für-Schritt-Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung)
+
+**Ältere PDF zur ursprünglichen Tischplanung:** [docs/Tischplaner_Funktionsweise.pdf](docs/Tischplaner_Funktionsweise.pdf)
 
 ## Öffentliche Buchung und Masterzugang
 
@@ -22,7 +24,7 @@ Den geheimen Wert BOOKING_ADMIN nur im Hosting hinterlegen. Vor einem Schlüssel
 
 Der vorbereitete [Resend-Versand](https://resend.com/docs/api-reference/emails/send-email) ist ausgeschaltet. Nach Einrichtung der Absenderdomain RESEND_API_KEY als Secret und MAIL_FROM als verifizierten Absender konfigurieren. Erst nach Einrichtung von Missbrauchsschutz, Prüfung der Vorlagen und Datenschutzinformationen SEND_CONFIRMATIONS auf 1 setzen und den Dienst neu veröffentlichen. Die E-Mail-Adresse wird dann für den Versand abgefragt. Sie wird nicht in der Buchungstabelle gespeichert. Ein Fehler im Versand macht die Buchung nicht rückgängig.
 
-Vor einem echten Verkauf die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Worker aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor dem Verkauf mit der tatsächlichen Bestuhlung abgleichen.
+Vor einem echten Verkauf die [GitHub-Pages-Grenzen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) beachten, ein für Transaktionen geeignetes Hosting wählen und die Verarbeitung mit allen Dienstleistern klären. Außerdem die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Worker aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor dem Verkauf mit der tatsächlichen Bestuhlung abgleichen.
 
 ## Ablauf der Tischplanung
 
@@ -45,7 +47,9 @@ Vorlagen: [leere Vorlage](vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx) · [Beispi
 
 ## Datenschutz
 
-Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert Name, Vorstellung, Sitzwahl, Buchungscode, Zeitpunkt und Testbedingungen zentral. Öffentlich abrufbar sind nur freie Kapazität und belegte Platznummern. Keine echten Gästelisten oder Schlüssel ins Repository einchecken.
+Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert Testname, Vorstellung, Sitzwahl, den Prüfwert des Buchungscodes, Zeitpunkt und Testbedingungen zentral. Öffentlich abrufbar sind nur freie Kapazität und belegte Platznummern. Keine echten Gästelisten oder Schlüssel ins Repository einchecken.
+
+[Datenschutzhinweise](datenschutz.html) und [Impressum](impressum.html) sind öffentlich verfügbar. Testbuchungen verfallen nach 24 Stunden und werden beim nächsten Dienstzugriff aus der aktiven Datenbank gelöscht. Die Masteranmeldung endet nach 15 Minuten Inaktivität.
 
 ## Projektstruktur
 

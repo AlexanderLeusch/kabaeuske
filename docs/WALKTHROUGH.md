@@ -1,0 +1,110 @@
+# Kabäuske | Von der Ticketbuchung bis zum Einlass
+
+Stand 14. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung) · [Bebilderte Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung) · [Regelbuch](../RULES.md)
+
+Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung für das Pastor-Bouwmans-Haus in Neuss-Reuschenberg. Gäste wählen einen Platz oder lassen sich später einen zuteilen. Die Verwaltung kann dieselben Buchungen im Saalplan prüfen, verteilen und für den Einlass ausgeben.
+
+**Testbetrieb** · Die [15 Termine aus dem Jahr 2026](https://www.kabaeuske.de/termine) sind vergangen. Verwende fiktive Namen. Die Buchungen erzeugen weder gültige Eintrittskarten noch Zahlungsverpflichtungen.
+
+## 1. Ein Ticket buchen
+
+1. Öffne **Buchung** und wähle eine Vorstellung. Kontrolliere das Datum und die Uhrzeit. Mit **Aktualisieren** lädst du den aktuellen Bestand. Die Seniorenvorstellung bleibt bis zur Preisfestlegung gesperrt.
+2. Entscheide dich für einen der beiden Wege.
+   - **Platz selbst wählen** · Wähle beispielsweise Tisch 4 im Parkett. Unterhalb der Bühne erscheint der Tisch im Detail. Klicke auf Stuhl 6. In der Zusammenfassung steht nun „Tisch 4 · Platz 6“. Graue Stühle sind belegt.
+   - **Nur Ticket buchen** · Die Stuhlauswahl entfällt. Du erhältst eine Karte aus dem Kontingent. Die Verwaltung teilt den Platz später im Saalplan zu.
+3. Das System vergibt automatisch einen Testnamen. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Bezahlt wird vor Ort in bar oder mit Karte.
+4. Bestätige das Pflichtfeld und klicke auf **Testbuchung abschließen**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen freien Stuhl und prüfe die Zusammenfassung erneut.
+5. Klicke nach erfolgreicher Buchung auf **Bestätigung speichern**. Die HTML-Datei lässt sich im Browser öffnen und drucken. Bewahre sie vor der nächsten Buchung auf. E-Mails werden derzeit nicht verschickt.
+
+**Stornierung** · Wähle die ursprüngliche Vorstellung. Öffne „Testbuchung stornieren“, füge den persönlichen Code aus der Bestätigung ein und bestätige. Prüfe anschließend die Verfügbarkeit. Bei einem falschen Code oder Termin ändert sich der Bestand nicht.
+
+## 2. Als Master arbeiten
+
+Öffne **Masterzugang**, füge deinen persönlichen Schlüssel ein und melde dich an. Danach erscheinen Gästeliste, Tische, Saalplan sowie die Werkzeuge zum Exportieren und Drucken. Unter **Anleitung** kannst du jetzt zwischen Ticketbuchung und Tischplanung wechseln. Die Anmeldung endet beim Neuladen und nach 15 Minuten Inaktivität. Melde dich auf gemeinsam genutzten Geräten nach der Arbeit ab.
+
+### Mit Onlinebuchungen starten
+
+1. Öffne **Buchung**, wähle die Vorstellung und klicke auf **Buchungen in Gästeliste laden**.
+2. Prüfe vor dem Bestätigen, ob ein vorhandener Plan noch gebraucht wird. Sichere ihn über **Excel**. Der Import ersetzt die lokale Planung einschließlich Tischkonfiguration.
+3. Kontrolliere in der Gästeliste Termin, Anzahl und feste Plätze. Flexible Tickets haben zunächst keine Platznummer.
+4. Öffne **Saalplan** und klicke auf **Automatisch verteilen**. Feste Plätze bleiben erhalten. Prüfe nach dem Lauf insbesondere „Ohne Tisch“ und „Offene Wünsche“.
+
+Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilung wird nicht an den Buchungsdienst zurückgeschrieben. Wenn weitere Buchungen eingehen, können Gäste online noch einen Stuhl wählen, den du lokal bereits einem flexiblen Ticket zugeordnet hast. Deshalb den endgültigen Plan erst nach Ende der Buchungsannahme aus dem neuesten Stand erstellen. Eine automatische Verkaufssperre zum Vorstellungsbeginn ist derzeit nicht eingerichtet.
+
+### Mit einer Excel-Liste starten
+
+1. Öffne **Gästeliste**. Für einen Probelauf wähle **Beispiel ausprobieren** mit 132 fiktiven Gästen. Für eigene Daten nutze die [leere Vorlage](../vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx). Der Excel-Import ist ein alternativer Start und führt keine Listen zusammen.
+2. Verwende eine Zeile pro Gast und die Spalten Vorname, Nachname, Gruppe / Buchung, Präferenzen und Bemerkung. Gleiche Gruppenbezeichnungen verbinden Gäste.
+3. Kontrolliere die erkannten Angaben. Beispiele sind „mit Familie Becker“, „nicht neben Uwe Brandt“, „barrierefrei“ und „Tisch 12“. Mit den Filtern findest du Hinweise und Wünsche. Korrigiere den Text direkt in der Liste.
+4. Prüfe unter **Tische** die Nummern, Bereiche, Kapazitäten und Merkmale. Das Blatt „Tische“ einer Arbeitsmappe kann eine eigene Bestuhlung mitbringen.
+5. Öffne **Saalplan**. Bei einer neuen Excel-Liste startet die automatische Verteilung, sofern noch kein Plan vorliegt.
+
+## 3. Saalplan lesen und korrigieren
+
+![Blick von der Bühne auf die drei Emporen](../images/zuschauerraum.png)
+
+Im Plan liegt die Bühne unten. Von dort folgen Parkett und drei Emporen. Die Fotoansicht legt geschätzte Positionen über das Saalfoto und ist bei mehr als vier Bereichen oder mehr als fünf Tischen in einer Reihe nicht verfügbar. Lokale Änderungen am Saal verändern die öffentliche Buchungsansicht nicht.
+
+- Klicke auf einen Tisch, um Belegung, freie Plätze, Merkmale und die Gästeliste zu sehen. Auf dem Handy stehen die Details unter dem Plan.
+- Klicke auf einen Namen, um Wünsche und Gruppenzugehörigkeit zu prüfen. Ändere bei Bedarf den Tisch im Detailfenster. Am Computer kannst du den Namen auch auf den Zieltisch ziehen.
+- Prüfe vorher „Gruppe beim Verschieben mitnehmen“. Eine Verschiebung fixiert den Tisch für weitere Berechnungen. „Fixierungen lösen“ gibt manuelle Zuordnungen frei. Fest reservierte Stühle bleiben geschützt.
+- Mit **Neue Variante** probierst du eine andere Verteilung. Vergleiche die folgenden Werte und prüfe danach die einzelnen Hinweise.
+
+| Anzeige | So liest du sie |
+|---|---|
+| Gäste platziert | Zugeordnete Gäste im Verhältnis zur gesamten Gästeliste |
+| Personenwünsche erfüllt | Zusammen- und Getrenntsitze, bei Gruppen teilweise anteilig |
+| Bereichswünsche erfüllt | Wie viele erkannte Bereichswünsche zum gewählten Tisch passen |
+| Konflikte | Verletzte Trennungswünsche und unerfüllte Wünsche nach Barrierefreiheit |
+
+Ohne auswertbare Wünsche zeigt die jeweilige Quote 100 %. Prüfe die Tischkapazitäten separat. Eine konfliktfreie Anzeige allein genügt nicht für die Freigabe.
+
+## 4. Einlass vorbereiten
+
+**Excel** erstellt eine Arbeitsmappe mit Tischplan, alphabetischer Übersicht, Wunschprüfung und Tischen. **Drucken** erzeugt Tischübersichten, Einlassliste und Tischkarten. Prüfe im Druckdialog den Seitenbereich. Die Karten nehmen jeweils eine eigene Seite ein. Sichere die exportierte Datei unter einem eindeutigen Namen mit Vorstellungsdatum.
+
+Der Browser speichert den aktuellen Plan verschlüsselt auf dem Gerät. Der Masterschlüssel wird zum Entschlüsseln benötigt. Ein lokaler Neustart oder das Löschen der Browserdaten entfernt den lokalen Stand. Die zentralen Buchungen bleiben bestehen. Sichere lokale Änderungen vor Geräte- oder Schlüsselwechsel.
+
+## 5. Technischer Aufbau
+
+```text
+GitHub Pages
+  ├─ Öffentliche Buchung und Anleitung
+  │    └─ HTTPS → Sites-Worker → D1-Datenbank je Vorstellung gefiltert
+  │                     └─ Bestätigung als HTML, optional E-Mail
+  └─ Masterzugang
+       ├─ Geschützter Abruf → lokale Kopie der Buchungen
+       └─ Alternativ Excel → Wünsche → Verteilung → Plan → Excel / Druck
+```
+
+| Datei | Aufgabe |
+|---|---|
+| [index.html](../index.html) und [css](../css) | Reiter, Dialoge, responsive Darstellung und Druck |
+| [booking.js](../js/booking.js) | Termine, Buchungsformular, Verfügbarkeit, Masteranmeldung und verschlüsselter lokaler Speicher |
+| [guide.js](../js/guide.js) | Öffentliche Anleitung und zusätzliche Schritte für die Verwaltung |
+| [furniture.js](../js/furniture.js) und [photo.js](../js/photo.js) | Gemeinsame SVG-Möbel und Umschaltung auf das Saalfoto |
+| [parse.js](../js/parse.js) | Standardtische, Excel-Einlesen, Namensabgleich und Wunschinterpretation |
+| [allocate.js](../js/allocate.js) | Gruppenbildung, erste Verteilung, Optimierung und Auswertung |
+| [app.js](../js/app.js) | Lokaler Plan, reservierte Stühle, manuelle Eingriffe, Export und Druck |
+| [worker.mjs](../backend/worker.mjs) | Serverseitige Prüfung von Terminen, Sitzcodes, Kontingent und Masterzugriff |
+| [confirmation.mjs](../backend/confirmation.mjs) | Deutsche Bestätigung mit optionalem Resend-Versand |
+| [schema.sql](../backend/schema.sql) und [0001_terms.sql](../backend/0001_terms.sql) | Buchungstabelle und Kennung der bestätigten Bedingungen |
+
+**Verteilung** · Die Software bündelt Gruppen, berücksichtigt feste Tische und baut eine erste Belegung auf. Danach verschiebt oder tauscht sie Gruppen in mehreren Durchläufen. Das Verfahren heißt Simulated Annealing. Es kann vorübergehend schlechtere Zwischenstände zulassen, um weitere Kombinationen zu finden. Die beste gefundene Lösung ist keine Garantie für das mathematische Optimum. Die [Regeln](../RULES.md) erklären die Prioritäten.
+
+**Gemeinsamer Speicher** · GET /tickets liefert nur verfügbare Anzahl, vergebene Sitzcodes und Versandstatus. POST /tickets speichert eine Buchung oder hebt sie mit dem passenden Code auf. Der Parameter show enthält das Datum im Format JJJJ-MM-TT. Die Datenbank lässt jeden festen Sitz pro Termin einmal zu. Ein flexibles Ticket hat einen leeren Sitzwert. Die Kapazitätsprüfung erfolgt beim selben Schreibvorgang. GET /admin prüft den Masterschlüssel und liefert die Liste der ausgewählten Vorstellung.
+
+## Prüfung und Veröffentlichung
+
+1. Installiere mit npm install die Entwicklungsabhängigkeiten. Verwende für die Buchungstests Node.js ab 22.13.
+2. Führe npm test und node tools/test-bookings.mjs aus. Der zweite Test arbeitet mit einer temporären SQLite-Datenbank und prüft unter anderem die 137. Buchung, Doppelplätze, getrennte Termine, Bestätigung und Zugriffsrechte.
+3. Starte die Oberfläche bei Bedarf mit node tools/serve.mjs. Der öffentliche Dienst erlaubt Browserzugriffe von der GitHub-Pages-Domain. Für lokale Tests der Buchung einen separaten Testdienst oder simulierte Antworten verwenden.
+4. Prüfe am Desktop und auf dem Handy die beiden Buchungswege, einen bereits vergebenen Stuhl, einen Terminwechsel, die Stornierung und die Masteransicht. Verwende ausschließlich fiktive Testdaten und entferne nur deine eigenen Testbuchungen.
+5. GitHub Pages veröffentlicht die Oberfläche aus main. Der Worker wird separat über Sites veröffentlicht. Bei Backend-Änderungen den Code aus backend als ES-Modul bündeln, ausstehende Datenbankänderungen einbeziehen und die aktive Version prüfen. Einzelheiten zur Konfiguration stehen in der [README](../README.md#betrieb-und-e-mail).
+6. Bei Änderungen an Rollen, Terminen, Preisen, Abläufen oder Schnittstellen auch Regelbuch, diese Anleitung und den visuellen Reiter prüfen. Beim Saisonwechsel Datumsliste, serverseitige Terminprüfung, Preise, Texte, Uhrzeiten und Tests gemeinsam aktualisieren.
+
+## Datenschutz und Testbetrieb
+
+[Impressum](../impressum.html) und [Datenschutzhinweise](../datenschutz.html) stehen im Seitenfuß. Für Testbuchungen werden automatisch Testnamen erzeugt. Der Server speichert für neue Stornocodes nur einen SHA-256-Prüfwert. Nach 24 Stunden verfällt die Buchung und der nächste Zugriff löscht sie aus der aktiven Datenbank. Die Verwaltung muss lokale Kopien und Exporte selbst löschen. Die Druck- und Exportfunktionen sind nur für die interne Arbeit vorgesehen.
+
+**Bei Rückfragen melde dich per E-Mail an TBD.** Die Adresse wird noch ergänzt.

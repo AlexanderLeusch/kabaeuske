@@ -1,4 +1,4 @@
-.visitor :is(.top-actions,.steps,#btn-clear), body:not(.visitor) #login { display:none; }
+.visitor :is(.top-actions,#btn-clear), body:not(.visitor) #login { display:none; }
 .visitor .sub { font-size:0; }
 .visitor .sub::before { content:"Ticketbuchung"; font-size:13px; }
 .visitor .topbar { padding-inline:max(4vw,(100vw - 1120px)/2); }

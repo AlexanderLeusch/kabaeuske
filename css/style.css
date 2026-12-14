@@ -352,3 +352,10 @@ table.grid { width: 100%; border-collapse: collapse; font-size: .9rem; }
   #btn-unpin:disabled { display:none; }
   .toast { width:max-content; pointer-events:none; }
 }
+
+a { color:var(--lila-dunkel); }
+.legal { max-width:790px; font-size:17px; line-height:1.6; overflow-wrap:anywhere; }
+.legal h2 { margin-top:1.6em; }
+.legal address { font-style:normal; }
+.legal .notice { margin-top:24px; font-size:16px; }
+.foot nav { display:flex; gap:10px; }
