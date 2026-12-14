@@ -9,8 +9,9 @@
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/room.css">
   <link rel="stylesheet" href="css/photo.css">
+  <link rel="stylesheet" href="css/booking.css">
 </head>
-<body>
+<body class="visitor">
   <header class="topbar">
     <button class="brand" id="btn-home" title="Zur Startseite">
       <svg viewBox="0 0 40 40" width="40" aria-hidden="true"><rect width="40" height="40" rx="11" fill="#792b61"/><path fill="#fff" d="M7 8h26v3H7zm0 5h10q-1 8-7 11 3 2 4 8H7zm26 0H23q1 8 7 11-3 2-4 8h7z"/><path fill="#f3c885" d="m20 16 1.4 4 4 1.4-4 1.4-1.4 4-1.4-4-4-1.4 4-1.4z"/></svg>
@@ -18,21 +19,91 @@
       <span class="sub">Tischplaner</span>
     </button>
     <nav class="steps" role="tablist">
-      <button class="step active" data-view="gaeste" role="tab"><b>1</b> Gästeliste</button>
+      <button class="step" data-view="gaeste" role="tab"><b>1</b> Gästeliste</button>
       <button class="step" data-view="tische" role="tab"><b>2</b> Tische</button>
       <button class="step" data-view="saal" role="tab"><b>3</b> Saalplan</button>
+      <button class="step active" data-view="buchung" role="tab">Buchung</button>
     </nav>
+    <button class="btn ghost" id="login">Masterzugang</button>
     <div class="top-actions">
       <button class="btn ghost light" id="btn-start" title="Zur Startseite"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z"/></svg><span class="lbl"> Startseite</span></button>
       <button class="btn ghost light" id="btn-reset" title="Alles löschen und von vorne beginnen"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg><span class="lbl"> Neu starten</span></button>
       <button class="btn ghost light" id="btn-export" disabled title="Tischplan als Excel speichern"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span class="lbl"> Excel</span></button>
       <button class="btn ghost light" id="btn-print" disabled title="Tischlisten und Einlassliste drucken"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg><span class="lbl"> Drucken</span></button>
+      <button class="btn ghost" id="logout" title="Abmelden" aria-label="Abmelden"><svg class="icon" viewBox="0 0 24 24"><path d="M10 3H3v18h7M9 12h12m-5-5 5 5-5 5"/></svg></button>
     </div>
   </header>
 
+  <dialog id="access">
+    <form id="auth">
+      <h2>Masterzugang</h2>
+      <label>Persönlicher Schlüssel<input id="secret" type="password" autocomplete="current-password" required></label>
+      <p role="alert" id="auth-error"></p>
+      <button class="btn">Anmelden</button>
+      <button type="button" class="btn ghost" id="cancel-login">Abbrechen</button>
+    </form>
+  </dialog>
   <main>
+    <section class="view active" id="view-buchung">
+      <div class="intro-text">
+        <div class="venue">Theaterkreis Kabäuske · Saison 2026</div>
+        <h1>Platz reservieren</h1>
+        <p>Pastor-Bouwmans-Haus · Neuss-Reuschenberg</p>
+      </div>
+      <p class="notice"><strong>Testbetrieb</strong> · Alle Vorstellungen 2026 sind vorbei. Hier kannst du die Reservierung mit einem fiktiven Namen ausprobieren. Es entsteht keine gültige Eintrittskarte.</p>
+      <div class="book-grid">
+        <section class="book-panel">
+          <h2>Vorstellung wählen</h2>
+          <select aria-label="Vorstellung" id="performance"></select>
+          <div class="book-line"><span id="available" role="status"></span><button class="linklike" id="refresh">Aktualisieren</button></div>
+          <div id="manage" hidden>
+            <button class="btn" id="import">Buchungen in Gästeliste laden</button>
+            <p class="small">Übernimmt den aktuellen Stand dieser Vorstellung. Spätere Änderungen am Plan bleiben lokal. Für die endgültige Zuteilung nach Buchungsschluss erneut laden.</p>
+          </div>
+          <h2>Wie möchtest du sitzen?</h2>
+          <div class="choices">
+            <label><input type="radio" name="choice" value="fixed" checked><span>Platz selbst wählen<small>Tisch und Stuhl reservieren</small></span></label>
+            <label><input type="radio" name="choice" value="later"><span>Nur Ticket buchen<small>Wir teilen dir später einen Platz zu</small></span></label>
+          </div>
+          <div id="pick">
+            <h3>Tisch wählen</h3>
+            <div id="mini-room"></div>
+            <div class="stage">Bühne</div>
+            <h3 id="seat-heading">Platz wählen</h3>
+            <div id="chairs"></div>
+            <p class="small muted">Die Bühne liegt unten. Grau markierte Plätze sind bereits belegt.</p>
+          </div>
+        </section>
+        <form class="book-panel" id="reserve">
+          <h2>Deine Reservierung</h2>
+          <div class="ticket"><strong id="date-label"></strong><p id="summary"></p></div>
+          <label>Name für die Buchung<input type="text" maxlength="80" id="customer" placeholder="z. B. Max Muster" required></label>
+          <p class="small muted">Der Name und die Auswahl werden zentral für diese Vorstellung gespeichert. Nur die Verwaltung kann die Namensliste abrufen.</p>
+          <label id="mail-field" hidden>E-Mail für die Bestätigung<input type="email" id="email" maxlength="254"></label>
+          <div id="conditions">
+            <div class="book-line"><strong>1 × Erwachsene</strong><strong>12,00 €</strong></div>
+            <p>Zahlung vor Ort in bar oder mit Karte.</p>
+            <label class="pledge"><input type="checkbox" required id="agree">Ich verpflichte mich mit der Buchung zum Kauf der Eintrittskarte für 12,00 €.</label>
+            <p class="small muted">Im Testbetrieb entsteht keine Zahlungspflicht.</p>
+          </div>
+          <button class="btn" id="submit-ticket" disabled>Platz reservieren</button>
+          <p role="alert" id="booking-error"></p>
+          <section id="receipt" hidden>
+            <h3>Testbuchung bestätigt</h3><p id="confirmation"></p>
+            <small>Stornocode sicher aufbewahren</small><code id="booking-id"></code>
+            <a id="download" download="Kabaeuske-Bestaetigung.html">Bestätigung speichern</a>
+            <p class="small" id="delivery"></p>
+          </section>
+          <details><summary>Testbuchung stornieren</summary>
+            <p class="small">Wähle die passende Vorstellung und gib deinen Stornocode ein.</p>
+            <input id="code" type="text" aria-label="Stornocode" placeholder="Stornocode">
+            <button class="btn ghost" type="button" id="undo">Buchung stornieren</button>
+          </details>
+        </form>
+      </div>
+    </section>
     <!-- 1 · Gästeliste -->
-    <section class="view active" id="view-gaeste">
+    <section class="view" id="view-gaeste">
       <div class="intro" id="intro">
         <div class="intro-text">
           <div class="venue">Theaterkreis Kabäuske</div>
@@ -57,7 +128,7 @@
             <span>Excel, CSV oder ODS</span>
             <span class="choose">Datei auswählen</span>
           </label>
-          <div class="privacy"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Die Gästeliste bleibt auf diesem Gerät.</div>
+          <div class="privacy"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M5 10h14v11H5zM8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg> Excel-Dateien bleiben auf diesem Gerät.</div>
         </section>
         <section class="intro-actions">
           <h2>Vorlagen &amp; Beispiele</h2>
@@ -183,5 +254,6 @@
   <script src="js/allocate.js"></script>
   <script src="js/app.js"></script>
   <script src="js/photo.js"></script>
+  <script src="js/booking.js"></script>
 </body>
 </html>

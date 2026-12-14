@@ -6,7 +6,25 @@ Tischplanung für den Theaterkreis **-KABÄUSKE-** (Neuss-Reuschenberg): Gästel
 
 **So funktioniert es (PDF):** [docs/Tischplaner_Funktionsweise.pdf](docs/Tischplaner_Funktionsweise.pdf)
 
-## Ablauf
+## Öffentliche Buchung und Masterzugang
+
+[Ticketbuchung öffnen](https://alexanderleusch.github.io/kabaeuske/#buchung). Für die [Saison 2026](https://www.kabaeuske.de/termine) läuft ausschließlich ein Test mit fiktiven Namen. Eine Erwachsenenkarte kostet im Beispiel 12,00 € mit Bar- oder Kartenzahlung vor Ort. Die Seniorenvorstellung ist gesperrt. Es gibt keine gültigen Tickets oder echten Zahlungen.
+
+Je Vorstellung stehen 136 Plätze zur Verfügung. Besucher wählen einen nummerierten Platz oder ein Ticket mit späterer Zuteilung. Die Bestätigung lässt sich als HTML speichern. Den persönlichen Stornocode vertraulich behandeln. Für eine Stornierung zuerst den gebuchten Termin wählen.
+
+Über **Masterzugang** den privaten Schlüssel eingeben. Im Reiter **Buchung** den Termin auswählen und die Buchungen in die Gästeliste laden. Dieser Import ersetzt nach Rückfrage den lokalen Plan. Im Saalplan **Automatisch verteilen** wählen. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
+
+## Betrieb und E-Mail
+
+GitHub Pages liefert die Oberfläche. Der separate Sites-Worker läuft mit D1 (Binding DB). GitHub-Pushes aktualisieren nur das Frontend automatisch. Für eine neue Datenbank zuerst backend/schema.sql und danach backend/0001_terms.sql anwenden. Der Worker unter backend/worker.mjs verwendet backend/confirmation.mjs. Für Sites beide als ein ES-Modul bündeln, den Worker separat veröffentlichen und die erlaubte Herkunft mit der GitHub-Pages-Domain abgleichen.
+
+Den geheimen Wert BOOKING_ADMIN nur im Hosting hinterlegen. Vor einem Schlüsselwechsel lokale Pläne exportieren. Der Schlüssel dient auch zur Verschlüsselung des lokalen Plans.
+
+Der vorbereitete [Resend-Versand](https://resend.com/docs/api-reference/emails/send-email) ist ausgeschaltet. Nach Einrichtung der Absenderdomain RESEND_API_KEY als Secret und MAIL_FROM als verifizierten Absender konfigurieren. Erst nach Einrichtung von Missbrauchsschutz, Prüfung der Vorlagen und Datenschutzinformationen SEND_CONFIRMATIONS auf 1 setzen und den Dienst neu veröffentlichen. Die E-Mail-Adresse wird dann für den Versand abgefragt. Sie wird nicht in der Buchungstabelle gespeichert. Ein Fehler im Versand macht die Buchung nicht rückgängig.
+
+Vor einem echten Verkauf die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Worker aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor dem Verkauf mit der tatsächlichen Bestuhlung abgleichen.
+
+## Ablauf der Tischplanung
 
 1. **Gästeliste:** Excel-Datei hereinziehen oder das Beispiel mit 132 fiktiven Gästen laden. Neben jedem Präferenz-Text steht, was erkannt wurde. Hinweise zeigen unklare oder unbekannte Namen. Der Text lässt sich direkt korrigieren.
 2. **Tische:** Bereiche (Parkett, Empore 1–3), Platzzahl und Merkmale (vorne, hinten, Empore, barrierefrei, Rand) je Tisch. Voreingestellt sind 18 Tische mit 136 Plätzen. Bitte an den echten Saal anpassen.
@@ -27,7 +45,7 @@ Vorlagen: [leere Vorlage](vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx) · [Beispi
 
 ## Datenschutz
 
-Alles läuft im Browser. Die Excel-Datei wird nicht hochgeladen, es gibt keinen Server und keine Datenbank. Schriften und Bibliotheken liegen im Projekt, es wird nichts von fremden Servern nachgeladen. **Echte Gästelisten bitte nicht in dieses Repository hochladen.** Hier liegen nur fiktive Beispieldaten.
+Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert Name, Vorstellung, Sitzwahl, Buchungscode, Zeitpunkt und Testbedingungen zentral. Öffentlich abrufbar sind nur freie Kapazität und belegte Platznummern. Keine echten Gästelisten oder Schlüssel ins Repository einchecken.
 
 ## Projektstruktur
 
@@ -51,6 +69,7 @@ Voraussetzung: Node.js.
 ```bash
 npm install                # nur für Beispiel-Erzeugung und Tests
 npm test                   # prüft Präferenz-Erkennung und Verteilung mit dem Beispiel
+node tools/test-bookings.mjs  # lokaler Buchungstest mit SQLite ab Node 22.13
 npm run sample             # erzeugt die Excel-Dateien in vorlage/ neu
 node tools/serve.mjs       # lokal starten: http://localhost:5173
 ```

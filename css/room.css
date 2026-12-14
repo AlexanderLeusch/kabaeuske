@@ -109,6 +109,45 @@
 #selected-table p { margin: 6px 0; }
 #selected-table .tags:not(:empty) { margin: 10px 0; }
 #selected-table .gast { min-height: 32px; text-align: left; font-family: inherit; color: inherit; }
+/* Gemeinsame Auswertung der Platzverteilung */
+#saal-kpis {
+  display: block;
+  flex: none;
+  margin: 0;
+  border: 1px solid var(--linie);
+  border-radius: 14px;
+  overflow: hidden;
+  background: white;
+  box-shadow: var(--shadow);
+  font-variant-numeric: tabular-nums;
+}
+.placed-summary, .room-metric {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 7px 10px;
+  align-items: center;
+  font-size: .86rem;
+  overflow-wrap: anywhere;
+}
+.placed-summary {
+  padding: 13px 15px;
+  background: linear-gradient(110deg, var(--lila-tief), var(--lila));
+  color: #fff;
+  font-weight: 700;
+}
+.placed-summary svg { width: 40px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.placed-summary strong { font-size: 1.42rem; }
+.placed-summary small { font-size: .9rem; color: #f3d9eb; }
+.room-metric { margin: 0 15px; padding: 13px 0; color: var(--lila-tief); }
+.room-metric .icon { color: var(--lila); }
+.room-metric + .room-metric { border-top: 1px solid #f1e9ef; }
+.room-metric strong { font-size: .94rem; }
+.metric-track { grid-column: 2 / -1; height: 5px; background: var(--lila-zart); border-radius: 6px; }
+.metric-track div { height: 100%; background: linear-gradient(90deg, var(--lila), #b9699c); border-radius: inherit; }
+.conflict-total { --status: #24744d; --tint: #e5f5ec; }
+.conflict-total.has-conflicts { --status: #ae2135; --tint: #fbe0e6; }
+.conflict-total .icon, .conflict-total strong { color: var(--status); }
+.conflict-total strong { background: var(--tint); border-radius: 20px; padding: 1px 10px; }
 @container (max-width: 630px) {
   .tier { grid-template-columns: 1fr; padding: 6px 1%; }
   .tier-label { margin: 0 8px 2px; }

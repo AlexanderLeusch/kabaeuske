@@ -1,0 +1,50 @@
+// node tools/test-bookings.mjs (Node 22.13+). In-memory SQLite, kein Netzwerk.
+import { DatabaseSync } from 'node:sqlite';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import worker from '../backend/worker.mjs';
+
+const db = new DatabaseSync(':memory:');
+for (const file of ['schema.sql','0001_terms.sql']) {
+  db.exec(readFileSync(new URL('../backend/'+file,import.meta.url),'utf8'));
+}
+const env = {
+  BOOKING_ADMIN: crypto.randomUUID(),
+  DB: { prepare(sql) {
+    const stmt = db.prepare(sql);
+    let params = [];
+    return {
+      bind(...values) { params = values; return this; },
+      run: () => ({meta:stmt.run(...params)}),
+      all: () => ({results:stmt.all(...params)}),
+      first: () => stmt.get(...params)
+    };
+  }}
+};
+const call = (data, show='2026-09-25', admin) => worker.fetch(
+  new Request('https://example.test/'+(admin?'admin':'tickets')+'?show='+show,{
+    method:data?'POST':'GET',
+    headers:{'Content-Type':'application/json','X-Booking-Key':admin||''},
+    body:JSON.stringify(data)
+  }),env);
+const ticket = seat => ({id:crypto.randomUUID(),terms:'adult-1200-test',name:'<Test>',seat});
+const t = ticket('4-6');
+assert.equal((await call({...t,terms:null})).status,400);
+assert.equal((await call(t,'2026-09-28')).status,400);
+assert.equal((await call(ticket('11-8'))).status,400);
+const result = await (await call(t)).json();
+assert.equal(result.mail,'off');
+assert.match(result.html,/Tisch 4 · Platz 6/);
+assert.match(result.html,/&lt;Test&gt;/);
+assert.equal((await call(t)).status,201);
+assert.equal((await call(ticket(t.seat))).status,409);
+assert.equal((await call(ticket(t.seat),'2026-09-26')).status,201);
+assert.deepEqual(await (await call()).json(),{free:135,mail:false,taken:['4-6']});
+assert.equal((await call(undefined,undefined,'wrong')).status,403);
+assert.equal((await (await call(undefined,undefined,env.BOOKING_ADMIN)).json())[0].id,t.id);
+for (let i=0;i<135;i++) assert.equal((await call(ticket(null))).status,201);
+assert.equal((await call(ticket(null))).status,409);
+await call({id:t.id,cancel:true});
+assert.equal((await call(ticket(t.seat))).status,201);
+db.close();
+console.log('Buchungen, Bestätigung, Kapazität und Zugriffsrechte geprüft.');

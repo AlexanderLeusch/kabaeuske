@@ -1,5 +1,5 @@
 /* -KABÄUSKE- Tischplaner – Oberfläche */
-(function () {
+window.startPlanner = function (storage) {
   'use strict';
   const P = window.KabParse, A = window.KabAllocate;
   const STORE = 'kabaeuske-tischplaner-v1';
@@ -18,18 +18,22 @@
   };
   let prefs = [];      // Auswertung je Gast (Index wie guests)
   let evalRes = null;
+  const seatNumbers = new Map(); // Gast-ID → Platz innerhalb seines Tischs
+  const byTable = new Map(); // Tisch-ID → Gastindizes in Platzreihenfolge
+  const hasBookings = () => state.guests.some(g => 'reservedSeat' in g);
+  const lockedTable = id => state.guests.some(g => g.reservedSeat && state.assign[g.id] === id);
   let busy = false;
   let homeMode = false; // Startseite trotz geladener Liste anzeigen
 
   /* ---------- Speichern ---------- */
   function save() {
     try {
-      localStorage.setItem(STORE, JSON.stringify({ guests: state.guests, tables: state.tables, assign: state.assign, pins: state.pins, fileName: state.fileName, fileWarnings: state.fileWarnings, info: state.info }));
+      storage.setItem(STORE, JSON.stringify({ guests: state.guests, tables: state.tables, assign: state.assign, pins: state.pins, fileName: state.fileName, fileWarnings: state.fileWarnings, info: state.info }));
     } catch (e) { /* Speicher voll oder gesperrt – egal */ }
   }
   function load() {
     try {
-      const d = JSON.parse(localStorage.getItem(STORE) || 'null');
+      const d = JSON.parse(storage.getItem(STORE) || 'null');
       if (d && Array.isArray(d.guests)) Object.assign(state, d);
     } catch (e) { /* ignorieren */ }
   }
@@ -66,6 +70,22 @@
   }
   function evaluate() {
     evalRes = state.guests.length ? A.evaluate(state.guests, prefs, state.tables, state.assign) : null;
+    // Jede Ansicht verwendet dieselbe Nummerierung, auch bei Lücken zwischen Reservierungen.
+    seatNumbers.clear();
+    byTable.clear();
+    for (const t of state.tables) byTable.set(t.id, []);
+    state.guests.forEach((g, i) => byTable.get(state.assign[g.id])?.push(i));
+    for (const list of byTable.values()) {
+      list.sort((a, b) => (state.guests[a].gruppe || '').localeCompare(state.guests[b].gruppe || '') || state.guests[a].nachname.localeCompare(state.guests[b].nachname, 'de'));
+      const reserved = new Set(list.map(i => state.guests[i].reservedSeat).filter(Boolean));
+      let next = 1;
+      for (const i of list) {
+        const g = state.guests[i];
+        while (reserved.has(next)) next++;
+        seatNumbers.set(g.id, g.reservedSeat || next++);
+      }
+      if (reserved.size) list.sort((a, b) => seatNumbers.get(state.guests[a].id) - seatNumbers.get(state.guests[b].id));
+    }
   }
   const hasPlan = () => state.guests.length && Object.keys(state.assign).length > 0;
 
@@ -76,7 +96,7 @@
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
     if (view === 'saal') {
       renderSaal();
-      if (state.guests.length && !hasPlan()) run();
+      if (state.guests.length && !hasPlan() && !hasBookings()) run();
     }
     if (view === 'tische') renderTables();
     if (view === 'gaeste') renderGuests();
@@ -90,7 +110,7 @@
 
   function resetAll() {
     if (state.guests.length && !confirm('Alles zurücksetzen?\n\nGästeliste, Tischplan, Fixierungen und geänderte Tische werden auf diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.\n\nTipp: Vorher über „Excel“ den Tischplan sichern.')) return;
-    localStorage.removeItem(STORE);
+    storage.removeItem(STORE);
     Object.assign(state, { guests: [], tables: P.defaultTables(), assign: {}, pins: {}, fileName: '', fileWarnings: [], info: [] });
     $('#guest-search').value = '';
     $('#only-warn').checked = $('#only-pref').checked = false;
@@ -102,6 +122,51 @@
   $('#btn-reset2').addEventListener('click', resetAll);
   $$('.step').forEach(b => b.addEventListener('click', () => show(b.dataset.view)));
   document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) show(g.dataset.goto); });
+
+  // Ein lokaler Schnappschuss. Änderungen im Plan werden nicht an die Buchungsseite gesendet.
+  window.importBookings = (rows, date) => {
+    if (busy) { toast('Bitte warte, bis die Verteilung abgeschlossen ist.'); return false; }
+    if (!Array.isArray(rows) || !rows.length) { toast('Keine Buchungen zum Importieren.'); return false; }
+    const tables = P.defaultTables(), guests = [], pins = {};
+    const ids = new Set(), seats = new Set();
+    for (const row of rows) {
+      const { id, name, seat } = row || {};
+      if (typeof id !== 'string' || !/^[a-f\d]{8}-(?:[a-f\d]{4}-){3}[a-f\d]{12}$/i.test(id) ||
+          ids.has(id) || typeof name !== 'string' || !name.trim()) {
+        toast('Ungültige oder doppelte Buchung. Die aktuelle Planung bleibt erhalten.');
+        return false;
+      }
+      ids.add(id);
+      // Die Buchungs-ID erlaubt Stornierungen und gehört nicht in den lokalen Tischplan.
+      const localId = 'booking-' + ids.size;
+      let reservedSeat = null;
+      if (seat !== null) {
+        const match = typeof seat === 'string' && /^([1-9]\d*)-([1-9]\d*)$/.exec(seat);
+        const table = match && tables.find(t => t.nr === Number(match[1]));
+        if (!table || Number(match[2]) > table.cap || seats.has(seat)) {
+          toast('Ungültiger oder doppelt gebuchter Platz. Die aktuelle Planung bleibt erhalten.');
+          return false;
+        }
+        seats.add(seat);
+        reservedSeat = Number(match[2]);
+        pins[localId] = table.id;
+      }
+      const parts = name.trim().split(/\s+/);
+      const nachname = parts.pop();
+      guests.push({ id: localId, vorname: parts.join(' '), nachname, gruppe: '', praef: '', bemerkung: '', reservedSeat });
+    }
+    if (!confirm(`${guests.length} Tickets in die lokale Planung übernehmen?\n\nDie bisherige Gästeliste, Tischkonfiguration und Verteilung werden ersetzt. ${seats.size} feste Plätze bleiben reserviert. Änderungen im Plan gelten nur auf diesem Gerät.`)) return false;
+    clearTimeout(prefTimer);
+    const fileName = date ? `Buchungen · ${date}` : 'Buchungen';
+    Object.assign(state, { guests, tables, pins, assign: { ...pins }, fileName, fileWarnings: [], info: [] });
+    selectedId = Object.values(pins)[0] || null;
+    $('#guest-search').value = '';
+    $('#only-warn').checked = $('#only-pref').checked = false;
+    reanalyze(); save(); updateTopButtons(); show('gaeste');
+    const pending = guests.length - seats.size;
+    toast(pending ? `${pending} Tickets ohne Platz. Im Saalplan mit „Automatisch verteilen“ zuweisen.` : 'Alle reservierten Plätze übernommen.', 5000);
+    return true;
+  };
 
   /* ---------- Datei laden ---------- */
   async function loadFile(file) {
@@ -201,13 +266,13 @@
         <td><span class="grp-dot" style="background:${groupColor(g.gruppe)}"></span>${esc(g.gruppe) || '<span class="muted">–</span>'}</td>
         <td><textarea rows="1" data-pref="${i}" placeholder="${i === 0 ? 'z. B. mit Familie Becker; vorne' : ''}">${esc(g.praef)}</textarea></td>
         <td><div class="tags">${prefTags(p)}</div>${p.warnings.map(w => `<div class="warn-line">${esc(w)}</div>`).join('')}</td>
-        <td>${t ? `<strong>${t.nr}</strong>` : '<span class="muted">–</span>'}</td>
+        <td>${t ? `<strong>${t.nr}</strong> · Platz ${seatNumbers.get(g.id)}${g.reservedSeat ? ' (reserviert)' : ''}` : '<span class="muted">–</span>'}</td>
       </tr>`);
     });
     $('#guest-table tbody').innerHTML = rows.join('') || '<tr><td colspan="6" class="muted" style="padding:20px">Keine Einträge für diesen Filter.</td></tr>';
   }
-  function kpi(v, l, cls = '', pct = null) {
-    return `<div class="kpi ${cls}"><div class="v">${v}</div><div class="l">${l}</div>${pct != null ? `<div class="bar"><span style="width:${pct}%"></span></div>` : ''}</div>`;
+  function kpi(v, l, cls = '') {
+    return `<div class="kpi ${cls}"><div class="v">${v}</div><div class="l">${l}</div></div>`;
   }
   ['#guest-search', '#only-warn', '#only-pref'].forEach(s => $(s).addEventListener('input', renderGuests));
   let prefTimer;
@@ -239,12 +304,12 @@
       kpi(state.tables.length ? (seats / state.tables.length).toFixed(1).replace('.', ',') : '–', 'Plätze je Tisch (Ø)'),
     ].join('');
     $('#table-table tbody').innerHTML = state.tables.map((t, i) => `<tr data-ti="${i}">
-      <td><input type="number" min="1" data-f="nr" value="${t.nr}"></td>
+      <td><input type="number" min="1" data-f="nr" value="${t.nr}" ${lockedTable(t.id) ? 'disabled title="Feste Reservierungen"' : ''}></td>
       <td><input type="text" list="bereiche" data-f="bereich" value="${esc(t.bereich)}"></td>
-      <td><input type="number" min="1" max="30" data-f="cap" value="${t.cap}"></td>
+      <td><input type="number" min="1" max="30" data-f="cap" value="${t.cap}" ${lockedTable(t.id) ? 'disabled title="Feste Reservierungen"' : ''}></td>
       <td><div class="tags">${TAGS.map(tag => `<span class="tag tag-toggle ${t.tags.includes(tag) ? 'on' : ''}" data-tag="${tag}">${ZONE_ICON[tag]} ${ZONE_LABEL[tag]}</span>`).join('')}</div></td>
       <td><input type="text" data-f="name" value="${esc(t.name)}" placeholder="z. B. Ehrentisch"></td>
-      <td><button class="icon-btn" data-del="${i}" title="Tisch entfernen">🗑</button></td>
+      <td><button class="icon-btn" data-del="${i}" title="Tisch entfernen" ${lockedTable(t.id) ? 'disabled' : ''}>🗑</button></td>
     </tr>`).join('');
   }
   function tablesChanged() {
@@ -259,12 +324,21 @@
     const tr = e.target.closest('tr[data-ti]'); if (!tr) return;
     const t = state.tables[+tr.dataset.ti], f = e.target.dataset.f;
     if (!f) return;
+    if ((f === 'nr' || f === 'cap') && lockedTable(t.id)) return;
     if (f === 'nr') {
       const nr = parseInt(e.target.value, 10);
       if (!nr || state.tables.some(x => x !== t && x.nr === nr)) { toast('Diese Tischnummer gibt es schon.'); e.target.value = t.nr; return; }
       const oldId = t.id; t.nr = nr;
       for (const m of [state.assign, state.pins]) for (const k in m) if (m[k] === oldId) m[k] = 't' + nr;
-    } else if (f === 'cap') t.cap = Math.max(1, parseInt(e.target.value, 10) || 1);
+    } else if (f === 'cap') {
+      const cap = Math.max(1, parseInt(e.target.value, 10) || 1);
+      if (hasBookings() && cap < byTable.get(t.id).length) {
+        e.target.value = t.cap;
+        toast('Verschiebe zuerst die überzähligen Gäste.');
+        return;
+      }
+      t.cap = cap;
+    }
     else t[f] = e.target.value.trim();
     tablesChanged(); renderTables();
   });
@@ -279,6 +353,7 @@
     const del = e.target.closest('[data-del]');
     if (del) {
       const t = state.tables[+del.dataset.del];
+      if (lockedTable(t.id)) return;
       const n = Object.values(state.assign).filter(id => id === t.id).length;
       if (n && !confirm(`An Tisch ${t.nr} sitzen ${n} Gäste. Tisch trotzdem entfernen? Die Gäste sind danach ohne Tisch.`)) return;
       state.tables.splice(+del.dataset.del, 1);
@@ -316,14 +391,15 @@
     </defs>
   </svg>`;
 
-  function tischSvg(t, occ) {
+  function tischSvg(t, list) {
+    const occupied = new Set(list.map(i => seatNumbers.get(state.guests[i].id)));
     // Bis 8 Plätze in zwei Reihen mit seitlichen Stühlen, größere Tische mit schmaleren Stühlen.
     const n = Math.min(t.cap, 30);
     const sides = Math.min(2, Math.max(0, n - 6));
     const back = Math.ceil((n - sides) / 2);
     const front = n - sides - back;
     const chair = (i, x, y, scale = 1) =>
-      `<use href="#wood-chair" transform="translate(${x} ${y}) scale(${scale} 1)" class="${i < occ ? 'taken' : 'vacant'}"/>`;
+      `<use href="#wood-chair" data-seat="${i + 1}" transform="translate(${x} ${y}) scale(${scale} 1)" class="${occupied.has(i + 1) ? 'taken' : 'vacant'}"/>`;
     function row(start, count, y) {
       const step = Math.min(27, 105 / count);
       return Array.from({ length: count }, (_, i) =>
@@ -353,10 +429,11 @@
     const g = state.guests[i];
     const st = evalRes ? evalRes.perGuest[i].status : 'neutral';
     const pinned = state.pins[g.id] != null;
-    return `<button class="gast" draggable="true" data-g="${i}" title="${esc(fullName(g))}${g.gruppe ? ' · ' + esc(g.gruppe) : ''} – ${ST_TEXT[st]}">
+    return `<button class="gast" draggable="${!g.reservedSeat}" data-g="${i}" title="${esc(fullName(g))}${g.gruppe ? ' · ' + esc(g.gruppe) : ''} – ${ST_TEXT[st]}" ${g.reservedSeat ? 'style="cursor:pointer"' : ''}>
       <span class="gbar" style="background:${groupColor(g.gruppe)}"></span>
+      ${seatNumbers.has(g.id) ? `<strong>Platz ${seatNumbers.get(g.id)}</strong>` : ''}
       <span class="gn">${esc(g.vorname)} <strong>${esc(g.nachname)}</strong></span>
-      ${pinned ? '<span class="pin" title="fixiert">📌</span>' : ''}
+      ${g.reservedSeat ? '<span class="pin" title="Fest reserviert">🔒</span>' : pinned ? '<span class="pin" title="fixiert">📌</span>' : ''}
       <span class="st ${st}">${ST_ICON[st]}</span></button>`;
   }
 
@@ -398,16 +475,39 @@
         '<button class="btn ghost" data-goto="gaeste">Gästeliste laden</button>'}`;
   }
 
+  function roomSummary(placed, total, ev) {
+    const metric = (label, pct, path) => `<div class="room-metric">
+      <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${path}"/></svg>
+      <span>${label}</span><strong>${pct} %</strong>
+      <div class="metric-track" aria-hidden="true"><div style="width:${pct}%"></div></div>
+    </div>`;
+    return `<div class="placed-summary">
+      <svg viewBox="0 0 44 44" aria-hidden="true">
+        <circle cx="22" cy="22" r="20" stroke="#ffffff40" stroke-width="3"/>
+        <circle cx="22" cy="22" r="20" stroke="#f4d2a4" stroke-width="3" pathLength="100"
+          stroke-dasharray="${100 * placed / total} 100" transform="rotate(-90 22 22)"/>
+        <path d="M12 30v-1a7 5 0 0 1 14 0v1M16 17a3.5 3.5 0 1 0 7 0 3.5 3.5 0 1 0-7 0M26 14q6 3.5 0 7M28 24q4 1 4 6"/>
+      </svg>
+      <span>Gäste platziert</span>
+      <strong>${placed}<small> / ${total}</small></strong>
+    </div>
+    ${metric('Personenwünsche erfüllt', ev.wishPct, 'M12 21 4 13C-2 6 7 0 12 7c5-7 14-1 8 6Z')}
+    ${metric('Bereichswünsche erfüllt', ev.zonePct, 'M12 22S4 14 4 9a8 8 0 1 1 16 0c0 5-8 13-8 13ZM9 9a3 3 0 1 0 6 0 3 3 0 1 0-6 0')}
+    <div class="room-metric conflict-total ${ev.conflicts ? 'has-conflicts' : ''}">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="${ev.conflicts ? 'M12 7v6m0 4h.01' : 'm8 12 3 3 5-6'}"/></svg>
+      <span>Konflikte</span><strong>${ev.conflicts}</strong>
+    </div>`;
+  }
+
   function renderSaal() {
     const saal = $('#saal');
     const canRun = !!state.guests.length && !!state.tables.length;
     $('#btn-run').disabled = $('#btn-rerun').disabled = !canRun || busy;
-    $('#btn-unpin').disabled = !Object.keys(state.pins).length;
+    const manualPins = state.guests.filter(g => !g.reservedSeat && state.pins[g.id]).length;
+    $('#btn-unpin').disabled = !manualPins;
     evaluate();
-    const byTable = new Map(state.tables.map(t => [t.id, []]));
     const unplaced = [];
-    state.guests.forEach((g, i) => { const t = state.assign[g.id]; if (t && byTable.has(t)) byTable.get(t).push(i); else unplaced.push(i); });
-    for (const list of byTable.values()) list.sort((a, b) => (state.guests[a].gruppe || '').localeCompare(state.guests[b].gruppe || '') || state.guests[a].nachname.localeCompare(state.guests[b].nachname, 'de'));
+    state.guests.forEach((g, i) => { if (!byTable.has(state.assign[g.id])) unplaced.push(i); });
 
     let html = roomSymbols;
     const levels = ebenen();
@@ -423,7 +523,7 @@
         const cls = used > t.cap ? 'ueber' : used === t.cap ? 'voll' : '';
         const label = `Tisch ${t.nr}${t.name ? ' · ' + esc(t.name) : ''} · ${esc(e.name)} · ${used} von ${t.cap} Plätzen belegt`;
         html += `<button class="tisch ${cls}" data-table="${esc(t.id)}" data-nr="${esc(t.nr)}" aria-label="${label}" title="${label}" aria-controls="selected-table">
-          ${tischSvg(t, used)}<span class="seat-count">${used}/${t.cap}</span></button>`;
+          ${tischSvg(t, byTable.get(t.id))}<span class="seat-count">${used}/${t.cap}</span></button>`;
       }
       html += '</div></div>';
     }
@@ -452,12 +552,7 @@
     // Seitenleiste
     const ev = evalRes;
     const placed = state.guests.length - unplaced.length;
-    $('#saal-kpis').innerHTML = [
-      kpi(`${placed}/${state.guests.length}`, 'Gäste platziert', unplaced.length ? 'warn' : 'good'),
-      kpi(`${ev.wishPct} %`, `Personen-Wünsche erfüllt`, ev.wishPct >= 85 ? 'good' : 'warn', ev.wishPct),
-      kpi(`${ev.zonePct} %`, 'Bereichswünsche erfüllt', ev.zonePct >= 85 ? 'good' : 'warn', ev.zonePct),
-      kpi(ev.conflicts, 'Konflikte', ev.conflicts ? 'bad' : 'good'),
-    ].join('');
+    $('#saal-kpis').innerHTML = roomSummary(placed, state.guests.length, ev);
     $('#unplaced-block').hidden = !unplaced.length;
     $('#unplaced').innerHTML = unplaced.map(gastChip).join('');
     const open = [];
@@ -469,7 +564,7 @@
       : '<li class="muted">Alle Wünsche erfüllt. 🎉</li>';
     $('#info-block').hidden = !state.info.length;
     $('#info-list').innerHTML = state.info.map(x => `<li>${esc(x)}</li>`).join('');
-    $('#pin-count').textContent = Object.keys(state.pins).length ? `(${Object.keys(state.pins).length})` : '';
+    $('#pin-count').textContent = manualPins ? `(${manualPins})` : '';
   }
   function wishLabel(it) {
     if (it.type === 'zone') return ZONE_LABEL[it.zone] || it.label;
@@ -483,12 +578,24 @@
     prog.hidden = false; bar.style.width = '0';
     $('#btn-run').disabled = $('#btn-rerun').disabled = true;
     try {
-      const res = await A.allocate(state.guests, prefs, state.tables, {
+      const { guests, tables } = state;
+      const res = await A.allocate(guests, prefs, tables, {
         pins: state.pins,
         seed: newVariant ? (Math.random() * 1e9) | 0 : 20261205,
         onProgress: p => new Promise(r => { bar.style.width = (p * 100).toFixed(0) + '%'; setTimeout(r, 0); }),
       });
-      state.assign = res.assign;
+      if (state.guests !== guests || state.tables !== tables) return;
+      state.assign = { ...res.assign, ...state.pins };
+      if (hasBookings()) {
+        // Der Optimierer toleriert Überbelegung. Tickets dürfen keinen fiktiven Platz erhalten.
+        const remaining = new Map(tables.map(t => [t.id, t.cap]));
+        const ordered = [...guests].sort((a, b) => Number(!!state.pins[b.id]) - Number(!!state.pins[a.id]));
+        for (const g of ordered) {
+          const id = state.assign[g.id];
+          if (remaining.get(id) > 0) remaining.set(id, remaining.get(id) - 1);
+          else delete state.assign[g.id];
+        }
+      }
       state.info = res.info;
       evaluate(); save();
       renderSaal(); updateTopButtons();
@@ -501,13 +608,16 @@
   }
   $('#btn-run').addEventListener('click', () => run(false));
   $('#btn-rerun').addEventListener('click', () => run(true));
-  $('#btn-unpin').addEventListener('click', () => { state.pins = {}; save(); renderSaal(); toast('Alle Fixierungen gelöst.'); });
+  $('#btn-unpin').addEventListener('click', () => {
+    for (const g of state.guests) if (!g.reservedSeat) delete state.pins[g.id];
+    save(); renderSaal(); toast('Manuelle Fixierungen gelöst.');
+  });
 
   /* Drag & Drop */
   let dragIdx = null;
   document.addEventListener('dragstart', e => {
     const c = e.target.closest && e.target.closest('.gast');
-    if (!c) return;
+    if (!c || state.guests[+c.dataset.g].reservedSeat) return;
     dragIdx = +c.dataset.g;
     c.classList.add('dragging');
     e.dataTransfer.effectAllowed = 'move';
@@ -534,9 +644,13 @@
     const who = withGroup && g.gruppe
       ? state.guests.filter(x => x.gruppe === g.gruppe && state.assign[x.id] === from)
       : [g];
+    const t = tableById(tableId);
+    if (!t || who.some(x => x.reservedSeat)) return;
+    if (hasBookings() && tableId !== from && byTable.get(tableId).length + who.length > t.cap) {
+      toast('An diesem Tisch sind zu wenige Plätze frei.'); return;
+    }
     for (const x of who) { state.assign[x.id] = tableId; state.pins[x.id] = tableId; }
     evaluate(); save(); renderSaal();
-    const t = tableById(tableId);
     const n = state.guests.filter(x => state.assign[x.id] === tableId).length;
     toast(`${who.length > 1 ? who.length + ' Personen' : fullName(g)} → Tisch ${t.nr}${n > t.cap ? ' (überbelegt!)' : ''}`);
   }
@@ -553,7 +667,7 @@
     $('#drawer-body').innerHTML = `
       <h2 id="drawer-title">${esc(fullName(g))}</h2>
       <dl class="dl">
-        <dt>Tisch</dt><dd>${t ? `<strong>Tisch ${t.nr}</strong> · ${esc(t.bereich)}` : 'noch keiner'} ${state.pins[g.id] ? '📌 fixiert' : ''}</dd>
+        <dt>Tisch</dt><dd>${t ? `<strong>Tisch ${t.nr} · Platz ${seatNumbers.get(g.id)}</strong> · ${esc(t.bereich)}` : 'noch keiner'} ${g.reservedSeat ? '🔒 Fest reserviert' : state.pins[g.id] ? '📌 fixiert' : ''}</dd>
         <dt>Gruppe</dt><dd><span class="grp-dot" style="background:${groupColor(g.gruppe)}"></span>${esc(g.gruppe || '–')}${mates.length ? `<br><small class="muted">mit ${esc(mates.map(fullName).join(', '))}</small>` : ''}</dd>
         <dt>Präferenz</dt><dd>${g.praef ? '„' + esc(g.praef) + '“' : '<span class="muted">–</span>'}${!g.praef && mates.some(m => m.praef) ? '<br><small class="muted">(Wunsch steht bei der Gruppe)</small>' : ''}</dd>
         ${g.bemerkung ? `<dt>Bemerkung</dt><dd>${esc(g.bemerkung)}</dd>` : ''}
@@ -562,12 +676,12 @@
       <ul class="wish-list">${e.items.length ? e.items.map(it => `<li><span class="st ${it.status}">${ST_ICON[it.status] || ''}</span><div>${esc(wishLabel(it))}<small>${it.status === 'ok' ? 'erfüllt' : esc(it.detail || (it.status === 'teil' ? 'teilweise erfüllt' : 'nicht erfüllt'))}</small></div></li>`).join('') : '<li class="muted">Keine Wünsche angegeben.</li>'}
       ${p.notes.map(n => `<li><span class="st neutral" style="color:var(--muted)">i</span><div>„${esc(n)}“<small>Notiz – wird nicht automatisch berücksichtigt</small></div></li>`).join('')}
       ${p.warnings.map(w => `<li><span class="st teil">!</span><div>${esc(w)}</div></li>`).join('')}</ul>
-      <div class="drawer-actions">
+      <div class="drawer-actions" ${g.reservedSeat ? 'hidden' : ''}>
         <label class="small muted">An Tisch setzen (wird fixiert)</label>
         <select id="drawer-move">${state.tables.map(x => `<option value="${x.id}" ${t && x.id === t.id ? 'selected' : ''}>Tisch ${x.nr} · ${esc(x.bereich)} (${evalRes ? evalRes.occ[state.tables.indexOf(x)] : 0}/${x.cap})</option>`).join('')}</select>
         <label class="check"><input type="checkbox" id="drawer-group" ${$('#move-group').checked ? 'checked' : ''}> ganze Gruppe mitnehmen</label>
         <button class="btn" id="drawer-apply">Verschieben</button>
-        ${state.pins[g.id] ? '<button class="btn ghost" id="drawer-unpin">Fixierung lösen</button>' : ''}
+        ${state.pins[g.id] && !g.reservedSeat ? '<button class="btn ghost" id="drawer-unpin">Fixierung lösen</button>' : ''}
       </div>`;
     $('#drawer').hidden = false;
     $('#drawer-apply').onclick = () => { moveGuest(i, $('#drawer-move').value, $('#drawer-group').checked); openDrawer(i); };
@@ -585,23 +699,15 @@
   function updateTopButtons() {
     $('#btn-export').disabled = $('#btn-print').disabled = !hasPlan();
   }
-  function sortedByTable() {
-    const rows = [];
-    for (const t of state.tables) {
-      const list = state.guests.map((g, i) => i).filter(i => state.assign[state.guests[i].id] === t.id)
-        .sort((a, b) => (state.guests[a].gruppe || '').localeCompare(state.guests[b].gruppe || '') || state.guests[a].nachname.localeCompare(state.guests[b].nachname, 'de'));
-      rows.push({ t, list });
-    }
-    return rows;
-  }
   function exportExcel() {
     evaluate();
     const wb = XLSX.utils.book_new();
     const plan = [['Tisch', 'Bereich', 'Platz', 'Vorname', 'Nachname', 'Gruppe / Buchung', 'Präferenzen', 'Wünsche', 'Bemerkung']];
-    for (const { t, list } of sortedByTable()) {
-      list.forEach((i, k) => {
+    for (const t of state.tables) {
+      const list = byTable.get(t.id);
+      list.forEach(i => {
         const g = state.guests[i];
-        plan.push([t.nr, t.bereich, k + 1, g.vorname, g.nachname, g.gruppe, g.praef, ST_TEXT[evalRes.perGuest[i].status], g.bemerkung]);
+        plan.push([t.nr, t.bereich, seatNumbers.get(g.id), g.vorname, g.nachname, g.gruppe, g.praef, ST_TEXT[evalRes.perGuest[i].status], g.bemerkung]);
       });
       if (!list.length) plan.push([t.nr, t.bereich, '', '(leer)', '', '', '', '', '']);
     }
@@ -610,11 +716,11 @@
     ws1['!autofilter'] = { ref: `A1:I${plan.length}` };
     XLSX.utils.book_append_sheet(wb, ws1, 'Tischplan');
 
-    const alpha = [['Nachname', 'Vorname', 'Tisch', 'Bereich']];
+    const alpha = [['Nachname', 'Vorname', 'Tisch', 'Bereich', 'Platz']];
     state.guests.map((g, i) => i).sort((a, b) => state.guests[a].nachname.localeCompare(state.guests[b].nachname, 'de') || state.guests[a].vorname.localeCompare(state.guests[b].vorname, 'de'))
-      .forEach(i => { const g = state.guests[i], t = tableById(state.assign[g.id]); alpha.push([g.nachname, g.vorname, t ? t.nr : '', t ? t.bereich : '']); });
+      .forEach(i => { const g = state.guests[i], t = tableById(state.assign[g.id]); alpha.push([g.nachname, g.vorname, t ? t.nr : '', t ? t.bereich : '', seatNumbers.get(g.id) || '']); });
     const ws2 = XLSX.utils.aoa_to_sheet(alpha);
-    ws2['!cols'] = [18, 14, 7, 12].map(w => ({ wch: w }));
+    ws2['!cols'] = [18, 14, 7, 12, 7].map(w => ({ wch: w }));
     XLSX.utils.book_append_sheet(wb, ws2, 'Gäste A–Z');
 
     const check = [['Gast', 'Tisch', 'Wunsch', 'Status', 'Details']];
@@ -645,8 +751,8 @@
     for (const e of ebenen()) {
       h += `<div class="p-ebene">${esc(e.name)}</div><div class="p-grid">`;
       for (const t of e.tables) {
-        const list = state.guests.filter(g => state.assign[g.id] === t.id);
-        h += `<div class="p-tisch"><h3>Tisch ${t.nr} <small>(${list.length}/${t.cap})</small></h3><ol>${list.map(g => `<li>${esc(fullName(g))}</li>`).join('')}</ol></div>`;
+        const list = byTable.get(t.id).map(i => state.guests[i]);
+        h += `<div class="p-tisch"><h3>Tisch ${t.nr} <small>(${list.length}/${t.cap})</small></h3><ol>${list.map(g => `<li value="${seatNumbers.get(g.id)}">${esc(fullName(g))}</li>`).join('')}</ol></div>`;
       }
       h += '</div>';
     }
@@ -659,13 +765,13 @@
       const L = (g.nachname[0] || '?').toUpperCase();
       if (L !== letter) { letter = L; h += `<div class="letter">${esc(L)}</div>`; }
       const t = tableById(state.assign[g.id]);
-      h += `<div><span>${esc(g.nachname)}, ${esc(g.vorname)}</span><strong>${t ? t.nr : '–'}</strong></div>`;
+      h += `<div><span>${esc(g.nachname)}${g.vorname ? ', ' + esc(g.vorname) : ''}</span><strong>${t ? `T${t.nr} · P${seatNumbers.get(g.id)}` : '–'}</strong></div>`;
     }
     h += '</div></section>';
     // Tischkarten
     for (const t of state.tables) {
-      const list = state.guests.filter(g => state.assign[g.id] === t.id);
-      h += `<section class="p-card"><div class="wm">-KABÄUSKE-</div><div class="nr">${t.nr}</div><div>${esc(t.bereich)}</div><ul>${list.map(g => `<li>${esc(fullName(g))}</li>`).join('')}</ul></section>`;
+      const list = byTable.get(t.id).map(i => state.guests[i]);
+      h += `<section class="p-card"><div class="wm">-KABÄUSKE-</div><div class="nr">${t.nr}</div><div>${esc(t.bereich)}</div><ul>${list.map(g => `<li>${seatNumbers.get(g.id)} · ${esc(fullName(g))}</li>`).join('')}</ul></section>`;
     }
     $('#print-area').innerHTML = h;
     window.print();
@@ -678,6 +784,10 @@
   load();
   reanalyze();
   updateTopButtons();
-  const start = location.hash.slice(1);
-  if (['gaeste', 'tische', 'saal'].includes(start)) show(start); else show('gaeste', true);
-})();
+  function showFromHash() {
+    const start = location.hash.slice(1);
+    if (['gaeste', 'tische', 'saal', 'buchung'].includes(start)) show(start); else show('buchung');
+  }
+  window.addEventListener('hashchange', showFromHash);
+  showFromHash();
+};
