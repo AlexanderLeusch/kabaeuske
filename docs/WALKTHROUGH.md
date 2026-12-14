@@ -10,7 +10,7 @@ Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung f�
 
 1. Öffne **Buchung** und wähle eine Vorstellung. Kontrolliere das Datum und die Uhrzeit. Mit **Aktualisieren** lädst du den aktuellen Bestand. Die Seniorenvorstellung bleibt bis zur Preisfestlegung gesperrt.
 2. Entscheide dich für einen der beiden Wege.
-   - **Platz selbst wählen** · Wähle beispielsweise Tisch 4 im Parkett. Unterhalb der Bühne erscheint der Tisch im Detail. Klicke auf Stuhl 6. In der Zusammenfassung steht nun „Tisch 4 · Platz 6“. Graue Stühle sind belegt.
+   - **Platz selbst wählen** · Wähle beispielsweise Tisch 4 im Parkett. Unterhalb der Bühne erscheint der Tisch im Detail. Klicke auf Stuhl 6. In der Zusammenfassung steht nun „Tisch 4 · Platz 6“. In der Übersicht kennzeichnen grüne Punkte freie Stühle und rote Kreuze belegte. Die Zahlen pro Tisch und Bereich zeigen die freien Stühle. Tickets ohne Platzwahl verringern das gesamte Ticketkontingent, bevor sie einem bestimmten Stuhl zugeteilt sind. In der Detailansicht steht unter jedem Stuhl „Verfügbar“ oder „Belegt“.
    - **Nur Ticket reservieren** · Die Stuhlauswahl entfällt. Du erhältst eine Karte aus dem Kontingent. Die Verwaltung teilt den Platz später im Saalplan zu.
 3. Das System vergibt automatisch einen Testnamen. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte.
 4. Klicke auf **Kostenlos reservieren**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen freien Stuhl und prüfe die Zusammenfassung erneut.

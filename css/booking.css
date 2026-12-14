@@ -32,13 +32,24 @@
 #pick button:is(:hover,[aria-pressed=true]):enabled {
   background:white; border-color:var(--lila); box-shadow:0 2px 6px #46123e26;
 }
-#pick button:disabled, #pick .taken { filter:grayscale(1); opacity:.5; cursor:default; }
+#pick button:disabled { cursor:default; }
+#pick .taken, #chairs button:disabled .chair-icon { filter:grayscale(1); opacity:.5; }
+.seat-key { display:flex; gap:18px; margin-bottom:10px; font-size:14px; }
+.seat-key span { display:flex; align-items:center; gap:6px; }
+.seat-key span::before { content:""; display:grid; place-items:center; width:13px; height:13px; border-radius:50%; background:#118451; }
+.seat-key span + span::before { content:"×"; background:#bd243e; color:white; font:bold 13px/1 Arial,sans-serif; }
+.free-count { display:block; font:700 13px/1.4 Lato,sans-serif; color:#17683f; }
+.free-count.full { color:#b02138; }
 #pick .vacant { opacity:1; }
 #chairs { background:#faf6f0; border-radius:14px; padding:10px 0; }
 #chairs > div { justify-content:center; gap:4px; }
+#chairs > div + div { margin-top:8px; }
 #chairs strong { width:min(48%,186px); overflow:hidden; }
 #chairs strong svg { margin:-5% 0 -12%; }
-#chairs button, #chairs span { width:min(20%,68px); }
+#chairs button, #chairs > div > span { width:min(30%,80px); }
+#chairs .chair-icon { position:relative; display:block; max-width:62px; margin:auto; }
+#chairs .chair-status { display:block; color:#17683f; font:700 13px/1.4 Lato,sans-serif; margin-top:3px; }
+#chairs button:disabled .chair-status { color:#b02138; }
 #chairs button svg { width:100%; display:block; filter:drop-shadow(0 3px 2px #62320f26); }
 #chairs button b {
   position:absolute; top:51%; left:50%; transform:translate(-50%,-50%); display:grid;
@@ -76,6 +87,7 @@
   #mini-room { padding:6px; }
   #mini-room > div { padding:24px 0 5px; gap:1%; }
   #mini-room span { top:4px; left:4px; font-size:12px; }
+  #mini-room span .free-count { display:inline; margin-left:8px; }
   #mini-room button { width:19%; padding:0; border-radius:7px; }
   #view-buchung .intro-text { background-image:linear-gradient(90deg,#2c1029ed,#31172bb0),url(../images/zuschauerraum.png); }
   .venue { font-size:10px; }

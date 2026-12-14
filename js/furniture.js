@@ -17,14 +17,23 @@
     </defs>
   </svg>`;
 
-  function tischSvg(t, occupied = new Set()) {
+  function tischSvg(t, occupied = new Set(), showAvailability = false) {
     // Bis 8 Plätze in zwei Reihen mit seitlichen Stühlen, größere Tische mit schmaleren Stühlen.
     const n = Math.min(t.cap, 30);
     const sides = Math.min(2, Math.max(0, n - 6));
     const back = Math.ceil((n - sides) / 2);
     const front = n - sides - back;
-    const chair = (i, x, y, scale = 1) =>
-      `<use href="#wood-chair" data-chair="${i + 1}" transform="translate(${x} ${y}) scale(${scale} 1)" class="${occupied.has(i + 1) ? 'taken' : 'vacant'}"/>`;
+    const markers = [];
+    function chair(i, x, y, scale = 1) {
+      const taken = occupied.has(i + 1);
+      if (showAvailability) {
+        markers.push(`<g transform="translate(${x} ${y + 10})" stroke="white" stroke-width="2">
+          <circle r="8" fill="${taken ? '#bd243e' : '#118451'}"/>
+          ${taken ? '<path d="M-3 -3L3 3M3 -3L-3 3" stroke-width="3" stroke-linecap="round"/>' : ''}
+        </g>`);
+      }
+      return `<use href="#wood-chair" data-chair="${i + 1}" transform="translate(${x} ${y}) scale(${scale} 1)" class="${taken ? 'taken' : 'vacant'}"/>`;
+    }
     function row(start, count, y) {
       const step = Math.min(27, 105 / count);
       return Array.from({ length: count }, (_, i) =>
@@ -47,6 +56,7 @@
         <circle cy="-9" r="4" fill="#913a79"/><circle cy="-4" r="3" fill="#ffcce3"/>
       </g>
       ${row(back + sides, front, 64)}
+      ${markers.join('')}
     </svg>`;
   }
 

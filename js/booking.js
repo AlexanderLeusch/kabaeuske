@@ -21,21 +21,34 @@
     if (!inventory) return;
     el('available').textContent = senior ? 'Noch nicht buchbar' : inventory.free ? inventory.free + ' von 136 Tickets verfügbar' : 'Ausgebucht';
     const rows = [...new Set(tables.map(t => t.bereich))].reverse();
+    const countLabel = n => `<small class="free-count${n ? '' : ' full'}">${n ? n+' frei' : 'Voll'}</small>`;
     el('mini-room').innerHTML = rows.map(zone => {
+      let zoneFree = 0;
       const buttons = tables.filter(t => t.bereich === zone).map(t => {
-        const occupied = new Set(inventory.taken.filter(x => x.startsWith(t.nr + '-')).map(x => Number(x.split('-')[1])));
-        const used = occupied.size;
-        return '<button aria-label="Tisch '+t.nr+', '+(t.cap-used)+' frei" data-t="'+t.nr+'" aria-pressed="'+(table===t.nr)+'" '+(used===t.cap || !inventory.free ? 'disabled':'')+'>'+KabFurniture.tischSvg(t,occupied)+'</button>';
+        const occupied = new Set();
+        for (let n=1; n<=t.cap; n++) if (unavailable(t.nr,n)) occupied.add(n);
+        const free = t.cap - occupied.size;
+        zoneFree += free;
+        return `<button aria-label="Tisch ${t.nr}, ${free} frei" data-t="${t.nr}" aria-pressed="${table===t.nr}" ${free?'':'disabled'}>
+          ${KabFurniture.tischSvg(t,occupied,true)}${countLabel(free)}
+        </button>`;
       }).join('');
-      return '<div><span>'+zone+'</span>'+buttons+'</div>';
+      return `<div><span>${zone}${countLabel(zoneFree)}</span>${buttons}</div>`;
     }).join('');
     el('seat-heading').textContent = 'Tisch ' + table + ' · Platz wählen';
     const cap = tables[table-1].cap;
     const chairs = Array.from({length:cap},(_,i) => {
-      const n = i+1, full = !inventory.free || inventory.taken.includes(table+'-'+n);
-      return '<button aria-label="Platz '+n+'" data-seat="'+n+'" aria-pressed="'+(seat===n)+'" '+(full?'disabled':'')+'><svg viewBox="0 0 30 34" aria-hidden="true"><use href="#wood-chair" x="15" y="1"/></svg><b>'+n+'</b></button>';
+      const n = i+1, full = unavailable(table,n);
+      const status = full ? 'Belegt' : 'Verfügbar';
+      return `<button aria-label="Platz ${n}, ${status}" data-seat="${n}" aria-pressed="${seat===n}" ${full?'disabled':''}>
+        <span class="chair-icon"><svg viewBox="0 0 30 34" aria-hidden="true"><use href="#wood-chair" x="15" y="1"/></svg><b>${n}</b></span>
+        <span class="chair-status">${status}</span>
+      </button>`;
     });
     el('chairs').innerHTML = '<div>'+chairs.slice(0,3).join('')+'</div><div>'+chairs[3]+'<strong>'+KabFurniture.tischSvg({nr:table,cap:0})+'</strong>'+(cap===8?chairs[4]:'<span></span>')+'</div><div>'+chairs.slice(-3).join('')+'</div>';
+  }
+  function unavailable(nr,n) {
+    return !inventory.free || inventory.taken.includes(nr+'-'+n);
   }
   let revision = 0;
   async function refresh() {
