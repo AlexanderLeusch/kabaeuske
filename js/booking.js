@@ -30,8 +30,8 @@
     el('mail-field').hidden = senior || !inventory?.mail;
     el('email').required = !el('mail-field').hidden;
     el('date-label').textContent = date();
-    el('summary').textContent = senior ? 'Seniorenvorstellung · Buchung noch nicht freigeschaltet' : fixed ? 'Tisch ' + table + ' · ' + (seat ? 'Platz ' + seat : 'Bitte Platz wählen') : '1 Ticket · Platz wird später zugeteilt';
-    el('submit-ticket').textContent = senior ? 'Noch nicht buchbar' : 'Testbuchung abschließen';
+    el('summary').textContent = senior ? 'Seniorenvorstellung · Buchung noch nicht freigeschaltet' : fixed ? 'Tisch ' + table + ' · ' + (seat ? 'Platz ' + seat : 'Bitte Platz wählen') : '1 Reservierung · Platz wird später zugeteilt';
+    el('submit-ticket').textContent = senior ? 'Noch nicht buchbar' : 'Kostenlos reservieren';
     el('submit-ticket').disabled = senior || sending || !inventory?.free || (fixed && !seat);
     if (!inventory) return;
     el('available').textContent = senior ? 'Noch nicht buchbar' : inventory.free ? inventory.free + ' von 136 Tickets verfügbar' : 'Ausgebucht';
@@ -71,7 +71,7 @@
     }
   }
   event.onchange = () => {
-    el('agree').checked = false; seat = null; table = 1; message(''); refresh();
+    seat = null; table = 1; message(''); refresh();
   };
   el('refresh').onclick = refresh;
   document.querySelectorAll('[name=choice]').forEach(input => input.onchange = () => {
@@ -99,7 +99,7 @@
     const info = date()+' · '+el('summary').textContent;
     message('');
     try {
-      const result = await post({id:pending.id,email,terms:"adult-1200-test",seat:chosen});
+      const result = await post({id:pending.id,email,terms:"reservation-only-test",seat:chosen});
       el('confirmation').textContent = info;
       el('receipt').hidden = false;
       el('booking-id').textContent = el('code').value = result.id;
@@ -107,7 +107,6 @@
       receiptURL = URL.createObjectURL(new Blob([result.html],{type:'text/html;charset=utf-8'}));
       el('download').href = receiptURL;
       el('delivery').textContent = result.mail === 'accepted' ? 'Bestätigung an den Versanddienst übergeben.' : result.mail === 'off' ? 'E-Mail-Versand noch nicht aktiviert.' : 'Bitte die Bestätigung hier speichern. Versand nicht bestätigt.';
-      el('agree').checked = false;
       el('email').value = '';
       pending = seat = null;
       el('receipt').scrollIntoView({block:'nearest'});

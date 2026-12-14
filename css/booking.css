@@ -87,6 +87,4 @@
 }
 #conditions { margin:20px 0; border-top:1px dashed var(--linie); padding-top:14px; }
 #conditions .book-line { margin-bottom:0; font-size:17px; }
-#reserve .pledge { display:flex; align-items:start; gap:9px; font-size:15px; }
-#reserve #agree { flex:none; width:19px; height:19px; margin:2px 0; accent-color:var(--lila); }
 #reserve:has(#receipt:not([hidden])) { position:static; }

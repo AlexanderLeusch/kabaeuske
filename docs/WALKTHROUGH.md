@@ -4,19 +4,19 @@ Stand 14. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kab
 
 Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung für das Pastor-Bouwmans-Haus in Neuss-Reuschenberg. Gäste wählen einen Platz oder lassen sich später einen zuteilen. Die Verwaltung kann dieselben Buchungen im Saalplan prüfen, verteilen und für den Einlass ausgeben.
 
-**Testbetrieb** · Die [15 Termine aus dem Jahr 2026](https://www.kabaeuske.de/termine) sind vergangen. Verwende fiktive Namen. Die Buchungen erzeugen weder gültige Eintrittskarten noch Zahlungsverpflichtungen.
+**Testbetrieb** · Die [15 Termine aus dem Jahr 2026](https://www.kabaeuske.de/termine) sind vergangen. Verwende fiktive Namen. Die kostenlose Reservierung ist kein Kauf. Die Testbestätigung ist keine Eintrittskarte.
 
 ## 1. Ein Ticket buchen
 
 1. Öffne **Buchung** und wähle eine Vorstellung. Kontrolliere das Datum und die Uhrzeit. Mit **Aktualisieren** lädst du den aktuellen Bestand. Die Seniorenvorstellung bleibt bis zur Preisfestlegung gesperrt.
 2. Entscheide dich für einen der beiden Wege.
    - **Platz selbst wählen** · Wähle beispielsweise Tisch 4 im Parkett. Unterhalb der Bühne erscheint der Tisch im Detail. Klicke auf Stuhl 6. In der Zusammenfassung steht nun „Tisch 4 · Platz 6“. Graue Stühle sind belegt.
-   - **Nur Ticket buchen** · Die Stuhlauswahl entfällt. Du erhältst eine Karte aus dem Kontingent. Die Verwaltung teilt den Platz später im Saalplan zu.
-3. Das System vergibt automatisch einen Testnamen. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Bezahlt wird vor Ort in bar oder mit Karte.
-4. Bestätige das Pflichtfeld und klicke auf **Testbuchung abschließen**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen freien Stuhl und prüfe die Zusammenfassung erneut.
+   - **Nur Ticket reservieren** · Die Stuhlauswahl entfällt. Du erhältst eine Karte aus dem Kontingent. Die Verwaltung teilt den Platz später im Saalplan zu.
+3. Das System vergibt automatisch einen Testnamen. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte.
+4. Klicke auf **Kostenlos reservieren**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen freien Stuhl und prüfe die Zusammenfassung erneut.
 5. Klicke nach erfolgreicher Buchung auf **Bestätigung speichern**. Die HTML-Datei lässt sich im Browser öffnen und drucken. Bewahre sie vor der nächsten Buchung auf. E-Mails werden derzeit nicht verschickt.
 
-**Stornierung** · Wähle die ursprüngliche Vorstellung. Öffne „Testbuchung stornieren“, füge den persönlichen Code aus der Bestätigung ein und bestätige. Prüfe anschließend die Verfügbarkeit. Bei einem falschen Code oder Termin ändert sich der Bestand nicht.
+**Stornierung** · Wähle die ursprüngliche Vorstellung. Öffne „Testreservierung stornieren“, füge den persönlichen Code aus der Bestätigung ein und bestätige. Prüfe anschließend die Verfügbarkeit. Bei einem falschen Code oder Termin ändert sich der Bestand nicht.
 
 ## 2. Als Master arbeiten
 
@@ -29,7 +29,7 @@ Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung f�
 3. Kontrolliere in der Gästeliste Termin, Anzahl und feste Plätze. Flexible Tickets haben zunächst keine Platznummer.
 4. Öffne **Saalplan** und klicke auf **Automatisch verteilen**. Feste Plätze bleiben erhalten. Prüfe nach dem Lauf insbesondere „Ohne Tisch“ und „Offene Wünsche“.
 
-Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilung wird nicht an den Buchungsdienst zurückgeschrieben. Wenn weitere Buchungen eingehen, können Gäste online noch einen Stuhl wählen, den du lokal bereits einem flexiblen Ticket zugeordnet hast. Deshalb den endgültigen Plan erst nach Ende der Buchungsannahme aus dem neuesten Stand erstellen. Eine automatische Verkaufssperre zum Vorstellungsbeginn ist derzeit nicht eingerichtet.
+Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilung wird nicht an den Buchungsdienst zurückgeschrieben. Wenn weitere Buchungen eingehen, können Gäste online noch einen Stuhl wählen, den du lokal bereits einem flexiblen Ticket zugeordnet hast. Deshalb den endgültigen Plan erst nach Ende der Buchungsannahme aus dem neuesten Stand erstellen. Eine automatische Reservierungssperre zum Vorstellungsbeginn ist derzeit nicht eingerichtet.
 
 ### Mit einer Excel-Liste starten
 

@@ -20,7 +20,7 @@ Der Buchungsdienst prüft den Masterschlüssel vor der Ausgabe personenbezogener
 
 1. Jede Buchung gilt für genau eine Person und eine Vorstellung. Die 15 Termine haben getrennte Bestände. Die Seniorenvorstellung am 28. September bleibt gesperrt, bis ihre Bedingungen feststehen.
 2. **Platz selbst wählen** reserviert genau einen Stuhl. Erst die Bestätigung des Servers sichert den Platz. Bei zwei gleichzeitigen Anfragen erhält nur eine den Zuschlag.
-3. **Nur Ticket buchen** verbraucht sofort eine Karte aus dem Kontingent. Die Platznummer bleibt bis zur Planung offen.
+3. **Nur Ticket reservieren** verbraucht sofort eine Karte aus dem Kontingent. Die Platznummer bleibt bis zur Planung offen.
 4. Eine Vorstellung fasst 136 Gäste. Auch wenn noch freie Stühle angezeigt werden, kann das Kontingent durch Tickets ohne Platzwahl erschöpft sein.
 5. Dasselbe Paar aus Tisch- und Platznummer darf an verschiedenen Terminen erneut vergeben werden.
 6. Eine Testbuchung gilt 24 Stunden. Beim nächsten Zugriff auf den Buchungsdienst werden abgelaufene Einträge aus der aktiven Datenbank gelöscht.
@@ -31,8 +31,8 @@ Zwei Personen buchen für den 10. Oktober, eine davon Tisch 18, Platz 7 und die 
 
 ## 3. Preis und Bestätigung
 
-- Der vorgesehene Preis für Erwachsene beträgt **12,00 €**. Bezahlt wird vor Ort in bar oder mit Karte. Das Tool verarbeitet keine Zahlungsdaten.
-- Das Pflichtfeld bildet die Kaufverpflichtung ab. Der Testbetrieb erzeugt keine Zahlungspflicht und keine gültige Eintrittskarte.
+- Der vorgesehene Preis für Erwachsene beträgt **12,00 €**. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte. Das Tool verarbeitet keine Zahlungsdaten.
+- Eine Reservierung ist kostenlos und begründet keine Kauf- oder Zahlungspflicht. Nur wer die Karte vor Ort kauft, zahlt den Eintritt. Die Testbestätigung ist keine Eintrittskarte.
 - Die Bestätigung enthält Termin, Uhrzeit, Spielstätte, Platz oder spätere Zuteilung, Preis, Zahlungsweise und Stornocode. Der E-Mail-Versand ist deaktiviert. Die Bestätigung kann lokal gespeichert werden.
 
 ## 4. Standardbestuhlung
@@ -64,4 +64,4 @@ Die Verwaltung prüft zuerst die aktuelle Vorstellung, dann die Zahl platzierter
 
 ## 7. Vor Freigabe einer neuen Saison
 
-Termine, Bestuhlung, Preise, Ausnahmen, Buchungsschluss und Stornoregeln mit der Spielleitung abstimmen. Vor dem echten Verkauf Zahlungs- und Bestelltexte, Datenschutz, Zugriffsschutz, Schutz vor automatisierten Buchungen und Versand prüfen. Die Tests aus der [Anleitung](docs/WALKTHROUGH.md#prüfung-und-veröffentlichung) mit fiktiven Daten wiederholen.
+Termine, Bestuhlung, Preise, Ausnahmen, Buchungsschluss und Stornoregeln mit der Spielleitung abstimmen. Vor dem Saisonstart Reservierungstexte, Datenschutz, Zugriffsschutz, Schutz vor automatisierten Buchungen und Versand prüfen. Die Tests aus der [Anleitung](docs/WALKTHROUGH.md#prüfung-und-veröffentlichung) mit fiktiven Daten wiederholen.

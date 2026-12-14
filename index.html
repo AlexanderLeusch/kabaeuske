@@ -83,7 +83,7 @@
           <h2>Wie möchtest du sitzen?</h2>
           <div class="choices">
             <label><input type="radio" name="choice" value="fixed" checked><span>Platz selbst wählen<small>Tisch und Stuhl reservieren</small></span></label>
-            <label><input type="radio" name="choice" value="later"><span>Nur Ticket buchen<small>Wir teilen dir später einen Platz zu</small></span></label>
+            <label><input type="radio" name="choice" value="later"><span>Nur Ticket reservieren<small>Wir teilen dir später einen Platz zu</small></span></label>
           </div>
           <div id="pick">
             <h3>Tisch wählen</h3>
@@ -100,23 +100,21 @@
           <p class="small muted">Wir vergeben automatisch einen Testnamen. Deine Buchung gilt 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a></p>
           <label id="mail-field" hidden>E-Mail für die Bestätigung<input type="email" id="email" maxlength="254"></label>
           <div id="conditions">
-            <div class="book-line"><strong>1 × Erwachsene</strong><strong>12,00 €</strong></div>
-            <p>Zahlung vor Ort in bar oder mit Karte.</p>
-            <label class="pledge"><input type="checkbox" required id="agree">Ich verpflichte mich mit der Buchung zum Kauf der Eintrittskarte für 12,00 €.</label>
-            <p class="small muted">Im Testbetrieb entsteht keine Zahlungspflicht.</p>
+            <div class="book-line"><strong>Eintritt für Erwachsene vor Ort</strong><strong>12,00 €</strong></div>
+            <p>Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Nur wenn du die Karte vor Ort kaufst, zahlst du in bar oder mit Karte.</p>
           </div>
-          <button class="btn" id="submit-ticket" disabled>Platz reservieren</button>
+          <button class="btn" id="submit-ticket" disabled>Kostenlos reservieren</button>
           <p role="alert" id="booking-error"></p>
           <section id="receipt" hidden>
-            <h3>Testbuchung bestätigt</h3><p id="confirmation"></p>
+            <h3>Testreservierung bestätigt</h3><p id="confirmation"></p>
             <small>Stornocode sicher aufbewahren</small><code id="booking-id"></code>
             <a id="download" download="Kabaeuske-Bestaetigung.html">Bestätigung speichern</a>
             <p class="small" id="delivery"></p>
           </section>
-          <details><summary>Testbuchung stornieren</summary>
+          <details><summary>Testreservierung stornieren</summary>
             <p class="small">Wähle die passende Vorstellung und gib deinen Stornocode ein.</p>
             <input id="code" type="text" aria-label="Stornocode" placeholder="Stornocode">
-            <button class="btn ghost" type="button" id="undo">Buchung stornieren</button>
+            <button class="btn ghost" type="button" id="undo">Reservierung stornieren</button>
           </details>
         </form>
       </div>

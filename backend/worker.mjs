@@ -53,7 +53,7 @@ export default {
     }
     const {id,seat} = data;
     const name = 'Testgast ' + key.slice(5,13).toUpperCase();
-    if (show === '2026-09-28' || data.terms !== 'adult-1200-test') return reply({},400);
+    if (show === '2026-09-28' || data.terms !== 'reservation-only-test') return reply({},400);
     if (mailEnabled(env) && (typeof data.email !== 'string' || data.email.length > 254 || !/^[^@,;<>\s]+@[^@,;<>\s]+\.[^@,;<>\s]+$/.test(data.email))) return reply({},400);
     if (!validSeat(seat)) return reply({},400);
     // Capacity and uniqueness checked within one write, including concurrent requests.

@@ -27,7 +27,7 @@ const call = (data, show='2026-09-25', admin) => worker.fetch(
     headers:{'Content-Type':'application/json','X-Booking-Key':admin||''},
     body:JSON.stringify(data)
   }),env);
-const ticket = seat => ({id:crypto.randomUUID(),terms:'adult-1200-test',name:'<Test>',seat});
+const ticket = seat => ({id:crypto.randomUUID(),terms:'reservation-only-test',name:'<Test>',seat});
 const t = ticket('4-6');
 assert.equal((await call({...t,terms:null})).status,400);
 assert.equal((await call(t,'2026-09-28')).status,400);
@@ -35,6 +35,7 @@ assert.equal((await call(ticket('11-8'))).status,400);
 const result = await (await call(t)).json();
 assert.equal(result.mail,'off');
 assert.match(result.html,/Tisch 4 · Platz 6/);
+assert.match(result.html,/verpflichtet Sie nicht zum Kauf/);
 assert.doesNotMatch(result.html,/Test&gt;/);
 assert.match(result.html,/Testgast [A-F0-9]{8}/);
 assert.equal((await call(t)).status,201);
