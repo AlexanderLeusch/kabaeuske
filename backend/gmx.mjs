@@ -4,9 +4,9 @@ export const validMailbox = value => typeof value === 'string' && value.length <
 
 const encode = value => btoa(String.fromCharCode(...new TextEncoder().encode(value)));
 
-export async function sendGMX(connect, env, to, {subject, html}) {
+export async function sendGMX(connect, env, to, receipt) {
   const from = env.MAIL_FROM;
-  if (!validMailbox(from) || !validMailbox(to) || !env.GMX_APP_PASSWORD) return 'failed';
+  if (!validMailbox(from) || (receipt && !validMailbox(to)) || !env.GMX_APP_PASSWORD) return 'failed';
   const socket = connect({hostname:'mail.gmx.net', port:465}, {secureTransport:'on'});
   const reader = socket.readable.getReader();
   const writer = socket.writable.getWriter();
@@ -38,6 +38,11 @@ export async function sendGMX(connect, env, to, {subject, html}) {
     await command('AUTH LOGIN', 334);
     await command(encode(from), 334);
     await command(encode(env.GMX_APP_PASSWORD), 235);
+    if (!receipt) {
+      await command('QUIT',221);
+      return 'authenticated';
+    }
+    const {subject,html} = receipt;
     await command('MAIL FROM:<' + from + '>', 250);
     await command('RCPT TO:<' + to + '>', 250);
     await command('DATA', 354);

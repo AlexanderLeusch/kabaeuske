@@ -1,0 +1,50 @@
+const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+
+export function deadline(show) {
+  const day = new Date(show+'T12:00Z');
+  const time = show === '2026-09-28' ? '14:30' : day.getUTCDay()===0 ? '17:00' : '20:00';
+  day.setUTCDate(day.getUTCDate()-14);
+  const local = day.toISOString().slice(0,10);
+  const nominal = Date.parse(local+'T'+time+':00Z');
+  const berlinHour = new Intl.DateTimeFormat('de-DE',{timeZone:'Europe/Berlin',hour:'2-digit',hourCycle:'h23'});
+  const offset = Number(berlinHour.formatToParts(nominal).find(p=>p.type==='hour').value)-Number(time.slice(0,2));
+  return {time,until:nominal-offset*3600000,label:local.split('-').reverse().join('.')+' um '+time+' Uhr'};
+}
+
+export function confirmation({name, seat, seats = [seat], id}, show) {
+  const date = show.split('-').reverse().join('.');
+  const {time,label} = deadline(show);
+  const count = seats.length;
+  const place = seat ? seats.map(key=>'Tisch '+key.split('-')[0]+' · Platz '+key.split('-')[1]).join(', ') : 'Zuteilung durch das Theater';
+  const cards = count === 1 ? '1 Karte' : count+' Karten';
+  const subject = 'Kabäuske · Ihre Testreservierung für den '+date;
+  const html = `<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>${escapeHTML(subject)}</title></head>
+<body style="margin:0;padding:20px 10px;background:#f7f3f6;color:#382431;font:16px/1.55 Arial,sans-serif">
+<table role="presentation" width="100%" align="center" cellpadding="0" cellspacing="0" style="max-width:580px;margin:auto;background:#fff;border:1px solid #e8dae4;border-radius:20px;overflow:hidden">
+<tr><td align="center" style="padding:0 12px">
+<img src="https://alexanderleusch.github.io/kabaeuske/images/kabaeuske.png" alt="Theaterkreis Kabäuske" width="146" height="146" style="display:block;color:#9e226f;font-weight:bold">
+</td></tr>
+<tr><td bgcolor="#481737" style="padding:24px;color:#fff;border-bottom:4px solid #b13983">
+<strong style="font-size:12px;letter-spacing:2px;color:#f5d399">THEATERKREIS KABÄUSKE · SAISON 2026</strong>
+<h1 style="font:normal 30px/1.2 Georgia,serif;margin:8px 0 0">Ihre Reservierung ist bestätigt</h1>
+</td></tr>
+<tr><td style="padding:24px">
+<strong style="color:#922366">Testbetrieb · Keine gültige Eintrittskarte</strong>
+<p>Guten Tag${name?' '+escapeHTML(name.trim()):''},</p>
+<p>vielen Dank für Ihre Reservierung beim Kabäuske! ${seat ? (count===1?'Wir haben Ihren Wunschplatz für Sie vorgemerkt.':'Wir haben Ihre Wunschplätze für Sie vorgemerkt.') : 'Wir haben '+cards+' für Sie vorgemerkt. Unser Team übernimmt die Platzvergabe.'}</p>
+<div style="background:#fbf2f8;border:1px solid #ead3e3;border-radius:14px;padding:18px">
+<strong style="color:#762155;font-size:19px">${escapeHTML(date)} · ${time} Uhr</strong>
+<div style="font-size:18px;font-weight:bold;margin:5px 0 12px">${escapeHTML(place)}</div>
+Pastor-Bouwmans-Haus<br>Pastor-Doppelfeld-Platz 3, 41466 Neuss
+<div style="border-top:1px dashed #bb93ae;margin-top:14px;padding-top:12px">${cards} für Erwachsene · <b>${12*count},00 €</b></div>
+</div>
+<p>Ihre Reservierung ist kostenlos und verpflichtet Sie nicht zum Kauf. Beim Kartenkauf vor Ort können Sie bar oder mit Karte zahlen. Im Testbetrieb zahlen Sie nichts.</p>
+<h2 style="font-size:18px;color:#82245e;margin:20px 0 6px">Stornierung bis 14 Tage vor Beginn</h2>
+Die Stornofrist endet am <b>${label}</b> (Ortszeit Neuss). Danach ist die Stornierung gesperrt. Innerhalb der Frist öffnen Sie die <a style="color:#82245e" href="https://alexanderleusch.github.io/kabaeuske/#buchung">Reservierungsseite</a>, wählen Sie denselben Termin und geben Sie unter „Testreservierung stornieren“ Ihren persönlichen Code ein.
+<div style="border-left:3px solid #a72577;padding:10px 12px;background:#f8f6f7;margin:12px 0;font:14px/1.5 monospace;word-break:break-all">${escapeHTML(id)}</div>
+<div style="font-size:14px;color:#675360">Der Code storniert alle Plätze dieser Reservierung gemeinsam. Bitte bewahren Sie den Code vertraulich auf. Die Testreservierung läuft nach 24 Stunden automatisch ab.</div>
+<p style="margin-bottom:0">Herzliche Grüße aus Neuss-Reuschenberg<br><b style="color:#762155">Ihr Theaterkreis Kabäuske e. V.</b></p>
+</td></tr></table></body></html>`;
+  return {subject,html};
+}

@@ -76,3 +76,10 @@
   .panes b:first-child { color:#922366; font-weight:bold; min-width:6mm; }
   .p-card footer { font-size:11pt; letter-spacing:.5pt; }
 }
+
+.party { display:flex; gap:12px; align-items:center; justify-content:space-between; margin:0 0 22px; color:#412038; font-weight:bold; }
+.party select, #note { font:inherit; border:1px solid #dcd0da; border-radius:10px; padding:10px; color:inherit; background:#fff; }
+#note { width:100%; display:block; margin-top:6px; resize:vertical; font-size:16px; }
+#note-help { margin:6px 0 16px; }
+#selection { color:#792b61; margin-bottom:10px; font-size:14px; }
+#selection button { border:0; border-radius:9px; color:#792b61; background:#f7ecf4; margin:3px; padding:7px; cursor:pointer; }

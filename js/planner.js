@@ -40,6 +40,44 @@
     if (!saved && value) storage.setItem(storeName,value);
     return storage;
   }
+  // Die Startseite ist vor der Anmeldung sichtbar. Dateien bleiben bis zur Freigabe ungelesen.
+  const gate = el('access');
+  const start = new AbortController();
+  const options = {signal:start.signal};
+  let next;
+  function login(action) {
+    next = action;
+    gate.showModal();
+    el('secret').focus();
+  }
+  el('login').onclick = () => login();
+  el('cancel-login').onclick = () => gate.close();
+  gate.onclose = () => { el('secret').value=''; el('auth-error').textContent=''; next=null; };
+  document.addEventListener('click',e=>{
+    const button=e.target.closest('[data-view], [data-goto], #btn-home, #btn-sample');
+    if (!button) return;
+    const view=button.dataset.view || button.dataset.goto;
+    if (button.id==='btn-home' || ['excel','anleitung'].includes(view)) {
+      const guide=view==='anleitung';
+      el('view-anleitung').classList.toggle('active',guide);
+      el('view-gaeste').classList.toggle('active',!guide);
+      for(const tab of document.querySelectorAll('.step')) tab.classList.toggle('active',tab.dataset.view===(guide?'anleitung':'excel'));
+      window.scrollTo(0,0);
+    } else login(()=>button.click());
+  },options);
+  function queueFile(file) {
+    if (!file) return;
+    login(()=>{
+      if (!el('resume').hidden && !confirm('Die bisherige Planung durch diese Datei ersetzen?')) return;
+      const transfer=new DataTransfer();
+      transfer.items.add(file);
+      el('file').files=transfer.files;
+      el('file').dispatchEvent(new Event('change'));
+    });
+  }
+  el('file').addEventListener('change',e=>{ queueFile(e.target.files[0]); e.target.value=''; },options);
+  document.addEventListener('dragover',e=>e.preventDefault(),options);
+  document.addEventListener('drop',e=>{e.preventDefault(); if (!gate.open) queueFile(e.dataTransfer.files[0]);},options);
   el('auth').onsubmit = async e => {
     e.preventDefault();
     const key = el('secret').value.trim();
@@ -49,11 +87,16 @@
     try {
       await list(key);
       const storage = await protectedStorage(key);
+      if (!gate.open) return;
+      const proceed=next;
+      start.abort();
       window.startPlanner(storage);
       el('secret').value = '';
-      el('access').hidden = true;
+      gate.close();
+      el('login').hidden=true;
       document.body.classList.remove('locked');
-      for (const element of document.querySelectorAll('main, .topbar, #btn-clear')) element.hidden = false;
+      for (const element of document.querySelectorAll('.top-actions, #btn-clear')) element.hidden = false;
+      proceed?.();
       el('import').onclick = async () => {
         const status = el('plan-status');
         const selected = event.selectedOptions[0].text;

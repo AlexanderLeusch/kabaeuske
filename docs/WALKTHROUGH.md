@@ -8,19 +8,19 @@ Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung f�
 
 ## 1. Ein Ticket buchen
 
-1. Öffne **Buchung** und wähle eine Vorstellung. Kontrolliere das Datum und die Uhrzeit. Mit **Aktualisieren** lädst du den aktuellen Bestand. Die Seniorenvorstellung bleibt bis zur Preisfestlegung gesperrt.
+1. Öffne **Buchung** und wähle eine Vorstellung. Kontrolliere Datum und Uhrzeit. Wähle eine bis acht Personen. Optional kannst du unter „Besondere Hinweise“ einen fiktiven Wunsch für das Team eintragen. Mit **Aktualisieren** lädst du den aktuellen Bestand. Die Seniorenvorstellung bleibt bis zur Preisfestlegung gesperrt.
 2. Entscheide dich für einen der beiden Wege.
    - **Platz selbst wählen** · Wähle beispielsweise Tisch 4 im Parkett. Unterhalb der Bühne erscheint der Tisch im Detail. Klicke auf Stuhl 6. In der Zusammenfassung steht nun „Tisch 4 · Platz 6“. In der Übersicht kennzeichnen grüne Punkte freie Stühle und rote Kreuze belegte. Die Zahlen pro Tisch und Bereich zeigen die freien Stühle. Tickets ohne Platzwahl verringern das gesamte Ticketkontingent, bevor sie einem bestimmten Stuhl zugeteilt sind. In der Detailansicht steht unter jedem Stuhl „Verfügbar“ oder „Belegt“.
-   - **Nur Ticket reservieren** · Die Stuhlauswahl entfällt. Du erhältst eine Karte aus dem Kontingent. Die Verwaltung teilt den Platz später im Saalplan zu.
+   - **Nur Ticket reservieren** · Die Stuhlauswahl entfällt. Jede Person zählt sofort zum Kontingent. Die Verwaltung teilt den Platz später im Saalplan zu.
 3. Das System vergibt automatisch einen Testnamen. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte.
 4. Klicke auf **Kostenlos reservieren**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen freien Stuhl und prüfe die Zusammenfassung erneut.
 5. Klicke nach erfolgreicher Buchung auf **Bestätigung speichern**. Die HTML-Datei lässt sich im Browser öffnen und drucken. Bewahre sie vor der nächsten Buchung auf. E-Mails werden derzeit nicht verschickt.
 
-**Stornierung** · Wähle die ursprüngliche Vorstellung. Öffne „Testreservierung stornieren“, füge den persönlichen Code aus der Bestätigung ein und bestätige. Prüfe anschließend die Verfügbarkeit. Bei einem falschen Code oder Termin ändert sich der Bestand nicht.
+**Stornierung** · Bis einschließlich 14 Tage vor Beginn (Ortszeit Neuss) lässt sich die gesamte Reservierung aufheben. Danach ist der Vorgang gesperrt. Bei den Tests für 2026 ist die Frist bereits abgelaufen. Innerhalb der Frist gilt Folgendes. Wähle die ursprüngliche Vorstellung. Öffne „Testreservierung stornieren“, füge den persönlichen Code aus der Bestätigung ein und bestätige. Prüfe anschließend die Verfügbarkeit. Bei einem falschen Code oder Termin ändert sich der Bestand nicht.
 
 ## 2. Als Master arbeiten
 
-Öffne den [separaten Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html), füge deinen persönlichen Schlüssel ein und melde dich an. Du startest im **Excel-Import**, auch nach der Anmeldung über einen alten Saalplan-Link. Der zweite Reiter öffnet die **Anleitung**. Danach folgen **Gästeliste**, **Tische** und **Saalplan**. Ein Klick auf das Logo führt zum Import zurück und behält deine Planung bei. Die Anleitung im Planer erklärt die Tischplanung. Die öffentliche Seite zeigt nur Reservierung und Besucheranleitung. Die Anmeldung endet beim Neuladen und nach 15 Minuten Inaktivität. Melde dich auf gemeinsam genutzten Geräten nach der Arbeit ab.
+Öffne den [separaten Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html), dort siehst du **Wer sitzt wo?** und kannst eine Datei auswählen. Erst beim Einlesen oder für geschützte Arbeitsschritte brauchst du den Masterschlüssel. Über „Team anmelden“ startest du im **Excel-Import**, auch nach der Anmeldung über einen alten Saalplan-Link. Der zweite Reiter öffnet die **Anleitung**. Danach folgen **Gästeliste**, **Tische** und **Saalplan**. Ein Klick auf das Logo führt zum Import zurück und behält deine Planung bei. Die Anleitung im Planer erklärt die Tischplanung. Die öffentliche Seite zeigt nur Reservierung und Besucheranleitung. Die Anmeldung endet beim Neuladen und nach 15 Minuten Inaktivität. Melde dich auf gemeinsam genutzten Geräten nach der Arbeit ab.
 
 ### Mit Onlinebuchungen starten
 
@@ -95,7 +95,7 @@ GitHub Pages
 | [allocate.js](../js/allocate.js) | Gruppenbildung, erste Verteilung, Optimierung und Auswertung |
 | [app.js](../js/app.js) | Lokaler Plan, reservierte Stühle, manuelle Eingriffe, Export und Druck |
 | [worker.mjs](../backend/worker.mjs) | Serverseitige Prüfung von Terminen, Sitzcodes, Kontingent und Masterzugriff |
-| [confirmation.mjs](../backend/confirmation.mjs) | Deutsche Bestätigung mit vorbereitetem [GMX-Versand](../backend/GMX.md) oder Resend |
+| [confirmation.mjs](../backend/confirmation.mjs) | [Gemeinsame Vorlage für Download und E-Mail](../js/receipt.mjs) mit vorbereitetem [GMX-Versand](../backend/GMX.md) oder Resend |
 | [schema.sql](../backend/schema.sql) und [0001_terms.sql](../backend/0001_terms.sql) | Buchungstabelle und Kennung der bestätigten Bedingungen |
 
 **Verteilung** · Die Software bündelt Gruppen, berücksichtigt feste Tische und baut eine erste Belegung auf. Danach verschiebt oder tauscht sie Gruppen in mehreren Durchläufen. Das Verfahren heißt Simulated Annealing. Es kann vorübergehend schlechtere Zwischenstände zulassen, um weitere Kombinationen zu finden. Die beste gefundene Lösung ist keine Garantie für das mathematische Optimum. Die [Regeln](../RULES.md) erklären die Prioritäten.
@@ -107,12 +107,12 @@ GitHub Pages
 1. Installiere mit npm install die Entwicklungsabhängigkeiten. Verwende für die Buchungstests Node.js ab 22.13.
 2. Führe npm test und node tools/test-bookings.mjs aus. Der zweite Test arbeitet mit einer temporären SQLite-Datenbank und prüft unter anderem die 137. Buchung, Doppelplätze, getrennte Termine, Bestätigung und Zugriffsrechte.
 3. Starte die Oberfläche bei Bedarf mit node tools/serve.mjs. Der öffentliche Dienst erlaubt Browserzugriffe von der GitHub-Pages-Domain. Für lokale Tests der Buchung einen separaten Testdienst oder simulierte Antworten verwenden.
-4. Prüfe am Desktop und auf dem Handy die beiden Buchungswege, einen bereits vergebenen Stuhl, einen Terminwechsel, die Stornierung und die Masteransicht. Verwende ausschließlich fiktive Testdaten und entferne nur deine eigenen Testbuchungen.
+4. Prüfe am Desktop und auf dem Handy die beiden Buchungswege, einen bereits vergebenen Stuhl, einen Terminwechsel, die abgelaufene Stornofrist und die Masteransicht. Verwende ausschließlich fiktive Testdaten und entferne nur deine eigenen Testbuchungen.
 5. GitHub Pages veröffentlicht die Oberfläche aus main. Der Worker wird separat über Sites veröffentlicht. Bei Backend-Änderungen den Code aus backend als ES-Modul bündeln, ausstehende Datenbankänderungen einbeziehen und die aktive Version prüfen. Einzelheiten zur Konfiguration stehen in der [README](../README.md#betrieb-und-e-mail).
 6. Bei Änderungen an Rollen, Terminen, Preisen, Abläufen oder Schnittstellen auch Regelbuch, diese Anleitung und den visuellen Reiter prüfen. Beim Saisonwechsel Datumsliste, serverseitige Terminprüfung, Preise, Texte, Uhrzeiten und Tests gemeinsam aktualisieren.
 
 ## Datenschutz und Testbetrieb
 
-[Impressum](../impressum.html) und [Datenschutzhinweise](../datenschutz.html) stehen im Seitenfuß. Für Testbuchungen werden automatisch Testnamen erzeugt. Der Server speichert für neue Stornocodes nur einen SHA-256-Prüfwert. Nach 24 Stunden verfällt die Buchung und der nächste Zugriff löscht sie aus der aktiven Datenbank. Die Verwaltung muss lokale Kopien und Exporte selbst löschen. Die Druck- und Exportfunktionen sind nur für die interne Arbeit vorgesehen.
+[Impressum](../impressum.html) und [Datenschutzhinweise](../datenschutz.html) stehen im Seitenfuß. Für Testbuchungen werden automatisch Testnamen erzeugt. Der Server speichert zur Codeprüfung einen Prüfwert. Bei optionalem Versand wird die Bestätigung einschließlich Code bis zur Abholung verschlüsselt zwischengespeichert. [Windows-Versand](../backend/GMX.md). Nach 24 Stunden verfällt die Buchung und der nächste Zugriff löscht sie aus der aktiven Datenbank. Die Verwaltung muss lokale Kopien und Exporte selbst löschen. Die Druck- und Exportfunktionen sind nur für die interne Arbeit vorgesehen.
 
 **Bei Rückfragen melde dich per E-Mail an TBD.** Die Adresse wird noch ergänzt.

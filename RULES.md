@@ -11,7 +11,7 @@ Für Gäste gilt der [Reservierungslink](https://alexanderleusch.github.io/kabae
 | Aktion | Besucher | Master |
 |---|---|---|
 | Verfügbarkeit sehen und ein Ticket buchen | Ja | Ja |
-| Eigene Testbuchung aufheben | Mit Termin und Stornocode | Mit Termin und Stornocode |
+| Eigene Testbuchung aufheben | Bis 14 Tage vor Beginn mit Termin und Code | Bis 14 Tage vor Beginn mit Termin und Code |
 | Namensliste einer Vorstellung abrufen | Nein | Ja |
 | Excel importieren, Saal ändern und Gäste verteilen | Nein | Ja |
 | Tischplan exportieren und drucken | Nein | Ja |
@@ -20,11 +20,15 @@ Der Buchungsdienst prüft den Masterschlüssel vor der Ausgabe personenbezogener
 
 ## 2. Buchung und Kapazität
 
-1. Jede Buchung gilt für genau eine Person und eine Vorstellung. Die 15 Termine haben getrennte Bestände. Die Seniorenvorstellung am 28. September bleibt gesperrt, bis ihre Bedingungen feststehen.
-2. **Platz selbst wählen** reserviert genau einen Stuhl. Erst die Bestätigung des Servers sichert den Platz. Bei zwei gleichzeitigen Anfragen erhält nur eine den Zuschlag.
-3. **Nur Ticket reservieren** verbraucht sofort eine Karte aus dem Kontingent. Die Platznummer bleibt bis zur Planung offen.
+1. Jede Buchung gilt für eine bis acht Personen und eine Vorstellung. Die 15 Termine haben getrennte Bestände. Die Seniorenvorstellung am 28. September bleibt gesperrt, bis ihre Bedingungen feststehen.
+2. **Platz selbst wählen** reserviert je Person einen eigenen Stuhl. Erst die Bestätigung des Servers sichert den Platz. Bei zwei gleichzeitigen Anfragen erhält nur eine den Zuschlag.
+3. **Nur Ticket reservieren** verbraucht sofort pro Person eine Karte aus dem Kontingent. Die Platznummer bleibt bis zur Planung offen.
 4. Eine Vorstellung fasst 136 Gäste. Auch wenn noch freie Stühle angezeigt werden, kann das Kontingent durch Tickets ohne Platzwahl erschöpft sein.
 5. Dasselbe Paar aus Tisch- und Platznummer darf an verschiedenen Terminen erneut vergeben werden.
+
+**Gruppen** werden vollständig oder gar nicht eingebucht. Ist ein ausgewählter Stuhl schon belegt oder reicht das Kontingent nicht mehr, erhält die Gruppe keine Teilbuchung. Bei freier Platzwahl können die Stühle auch an verschiedenen Tischen liegen. Flexible Gruppen werden gemeinsam importiert. Zusammenhängende Plätze sind nicht garantiert.
+
+**Besondere Hinweise** sind optional, auf 180 Zeichen begrenzt und nur für das Team vorgesehen. Bitte im Test nur fiktive Wünsche wie „Stufenloser Zugang“ angeben. Keine Diagnosen oder persönlichen Daten eingeben. Ein Hinweis reserviert keinen speziellen Platz. Das Team prüft ihn bei der Planung.
 
 ### Wenn zwei Gäste denselben Platz möchten
 
@@ -40,11 +44,20 @@ Dasselbe gilt für die letzte verfügbare Karte, auch wenn eine Person einen fes
 
 **Bei Verbindungsabbruch** kann die Reservierung bereits gespeichert sein. Im selben geöffneten Tab mit unveränderten Angaben erneut versuchen. Solange die Anfragekennung erhalten ist und die Buchung besteht, liefert der Dienst bei Wiederholung dieselbe Bestätigung. Nach dem Neuladen oder in einem neuen Tab kann insbesondere bei flexiblen Tickets eine zweite Reservierung entstehen.
 
-### Testreservierung stornieren
+### Stornofrist und Ablauf
+
+**Eine Stornierung ist nur bis einschließlich 14 Kalendertage vor Vorstellungsbeginn möglich.** Maßgeblich ist der Eingang beim Buchungsdienst zur Ortszeit in Neuss (Europe/Berlin). Die gleiche Uhrzeit gilt auch bei einem Wechsel der Sommerzeit. Danach lehnt der Server Stornierungen für beide Buchungsarten ab. Das gilt auch bei kurzfristig eingegangenen Reservierungen. Die Regel begründet keine Kauf- oder Zahlungspflicht.
+
+| Vorstellungsbeginn | Letzter möglicher Stornozeitpunkt |
+| --- | --- |
+| Samstag, 10.10.2026 um 20 Uhr | Samstag, 26.09.2026 um 20 Uhr |
+| Sonntag, 18.10.2026 um 17 Uhr | Sonntag, 04.10.2026 um 17 Uhr |
+
+Alle Fristen der Testsaison 2026 sind abgelaufen. Der automatische Ablauf der Testdaten nach 24 Stunden bleibt davon unabhängig. Die folgenden Schritte gelten innerhalb der Frist.
 
 1. Wähle die Vorstellung aus deiner Bestätigung und öffne **Testreservierung stornieren**.
 2. Gib den vollständigen Stornocode ein, klicke auf **Reservierung stornieren** und bestätige die Nachfrage.
-3. Passen Termin und Code zusammen, wird genau eine Karte sofort wieder frei. Bei fester Platzwahl wird auch der betreffende Stuhl freigegeben. Bei einem falschen Termin oder bereits verwendeten Code bleibt der Bestand unverändert. Die allgemeine Rückmeldung verrät nicht, ob der Code gültig war.
+3. Passen Termin und Code zusammen, werden alle Karten und zugehörigen Stühle dieser Reservierung gemeinsam freigegeben. Eine Teilstornierung ist nicht möglich. Bei einem falschen Termin oder bereits verwendeten Code bleibt der Bestand unverändert. Die allgemeine Rückmeldung verrät nicht, ob der Code gültig war.
 
 Die Stornierung ist für beide Reservierungsarten kostenlos. Eine Umbuchung erfordert Stornierung und neue Reservierung. Ein Ersatzplatz ist dabei nicht garantiert. Bei verlorenem Code gibt es im Test keine Wiederherstellung. **Nach 24 Stunden ab Reservierung** läuft der Testeintrag ab und wird beim nächsten Zugriff auf den Buchungsdienst gelöscht.
 
@@ -54,7 +67,7 @@ Die Stornierung ist für beide Reservierungsarten kostenlos. Eine Umbuchung erfo
 
 - Der vorgesehene Preis für Erwachsene beträgt **12,00 €**. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte. Das Tool verarbeitet keine Zahlungsdaten.
 - Die Testbestätigung ist keine Eintrittskarte.
-- Die Bestätigung enthält Termin, Uhrzeit, Spielstätte, Platz oder spätere Zuteilung, Preis, Zahlungsweise und Stornocode. Der E-Mail-Versand ist deaktiviert. Die Bestätigung kann lokal gespeichert werden.
+- Die Bestätigung enthält Termin, Uhrzeit, Spielstätte, Platz oder spätere Zuteilung, Preis, Zahlungsweise und Stornocode. E-Mail ist optional und nur bei aktivem Versand-PC verfügbar. Die Vormerkung bestätigt keine Zustellung. Die Bestätigung kann lokal gespeichert werden.
 
 ## 4. Standardbestuhlung
 
@@ -83,6 +96,10 @@ Die Nummerierung beginnt pro Tisch bei 1. Von der Bühne aus gesehen stehen 1–
 
 Die Verwaltung prüft zuerst die aktuelle Vorstellung, dann die Zahl platzierter Gäste, überbelegte Tische, Konflikte, Barrierefreiheit und offene Wünsche. Ein Wert von 100 % kann auch bedeuten, dass keine auswertbaren Wünsche vorliegen. Vor einem erneuten Import oder einem Wechsel der Vorstellung den aktuellen Plan exportieren.
 
+### E-Mail-Versand
+
+Der Versand-PC meldet sich regelmäßig. Nach 45 Sekunden ohne Lebenszeichen entfällt das E-Mail-Feld beim nächsten Laden. Maximal drei Nachrichten pro Empfänger und 30 insgesamt pro zehn Minuten sind vorgesehen. Die Warteschlange enthält verschlüsselte Aufträge für maximal zehn Minuten. Die Entnahme ist einmalig. Bei Störungen die Bestätigung lokal speichern. Die Buchung bleibt gültig.
+
 ## 7. Vor Freigabe einer neuen Saison
 
 ### Vorschläge für den Vereinsbetrieb
@@ -92,8 +109,7 @@ Die Verwaltung prüft zuerst die aktuelle Vorstellung, dann die Zahl platzierter
 | Thema | Vorschlag | Beispiel bei Beginn um 20 Uhr |
 |---|---|---|
 | Gültigkeit | Die Reservierung bleibt bis zur Abholfrist bestehen. Der automatische Ablauf nach 24 Stunden entfällt. | Auch eine Woche vorher reservierte Plätze bleiben vorgemerkt. |
-| Online-Schluss | Online-Reservierung und kostenlose Selbststornierung bis zwei Stunden vor Beginn erlauben. Danach verwaltet die Abendkasse die endgültige Liste. | Um 18 Uhr den finalen Stand laden, prüfen und ausdrucken. |
-| Kurzfristige Absage | Nach Online-Schluss kostenlose Absagen direkt an die Abendkasse ermöglichen. Die zuständige Person markiert die Freigabe auf der gemeinsamen Einlassliste. | Um 19 Uhr kann die Abendkasse den Platz erneut vergeben. |
+| Online-Schluss | Neue Online-Reservierungen bis zwei Stunden vor Beginn erlauben. Danach verwaltet die Abendkasse die endgültige Liste. | Um 18 Uhr den finalen Stand laden, prüfen und ausdrucken. |
 | Nicht abgeholte Karten | Plätze bis 15 Minuten vor Beginn freihalten. Danach darf die Abendkasse sie ohne Ausfallgebühr an Wartende in Reihenfolge ihrer Anmeldung vergeben. | Freigabe ab 19.45 Uhr. |
 | Code verloren | Nach Einrichtung des E-Mail-Versands einen Ersatzcode ausschließlich an die hinterlegte Adresse senden und den alten Code sperren. | Keine Herausgabe allein auf Zuruf eines Namens. |
 | Absage durch den Verein | Reservierungen für die betroffene Vorstellung schließen, Gäste informieren und einen Ersatztermin nur auf Wunsch reservieren. | Für einen Ersatztermin erneut das Kontingent prüfen. |

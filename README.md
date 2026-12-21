@@ -14,11 +14,11 @@ Die Terminauswahl zeigt die freien Karten je Vorstellung. Über **Aktualisieren*
 
 [Ticketbuchung öffnen](https://alexanderleusch.github.io/kabaeuske/#buchung). Für die [Saison 2026](https://www.kabaeuske.de/termine) läuft ausschließlich ein Test mit fiktiven Namen. Eine Erwachsenenkarte kostet im Beispiel 12,00 € mit Bar- oder Kartenzahlung vor Ort. Die Seniorenvorstellung ist gesperrt. Es gibt keine gültigen Tickets oder echten Zahlungen.
 
-Je Vorstellung stehen 136 Plätze zur Verfügung. Besucher wählen einen nummerierten Platz oder ein Ticket mit späterer Zuteilung. Die Bestätigung lässt sich als HTML speichern. Den persönlichen Stornocode vertraulich behandeln. Für eine Stornierung zuerst den gebuchten Termin wählen.
+Je Vorstellung stehen 136 Plätze zur Verfügung. Besucher wählen einen nummerierten Platz oder ein Ticket mit späterer Zuteilung. Die Bestätigung lässt sich als HTML speichern. [Vorschau der E-Mail mit Beispielplatz](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [Vorschau mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html). Den persönlichen Stornocode vertraulich behandeln. Je Reservierung sind eine bis acht Personen und ein optionaler Hinweis für das Team möglich. Ein Stornocode gilt für alle Plätze gemeinsam. Die Frist endet 14 Kalendertage vor Beginn zur gleichen Uhrzeit in Neuss. Alle Stornofristen 2026 sind abgelaufen.
 
 ## Tischplanung für das Team
 
-Nach der Anmeldung öffnet sich **Excel-Import**. Direkt daneben findest du die **Anleitung**. Über **Gästeliste**, **Tische** und **Saalplan** bearbeitest du die Verteilung.
+Die Startseite **Wer sitzt wo?** zeigt **Excel-Import** und Vorlagen sofort. Erst zum Einlesen oder Bearbeiten meldest du dich an. Direkt daneben findest du die **Anleitung**. Über **Gästeliste**, **Tische** und **Saalplan** bearbeitest du die Verteilung.
 
 Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html) mit dem Masterschlüssel anmelden. Im Saalplan die Vorstellung auswählen und **Laden & verteilen** drücken. Das übernimmt die Reservierungen und verteilt flexible Tickets automatisch. Bestehende Pläne werden erst nach Rückfrage ersetzt. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
 
@@ -43,7 +43,7 @@ Vorlagen: [leere Vorlage](vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx) · [Beispi
 
 ## Betrieb und E-Mail
 
-GitHub Pages liefert die Oberfläche. Der separate Sites-Worker läuft mit D1 (Binding DB). GitHub-Pushes aktualisieren nur das Frontend automatisch. Für eine neue Datenbank zuerst backend/schema.sql und danach backend/0001_terms.sql anwenden. Der Worker unter backend/worker.mjs verwendet backend/confirmation.mjs. Für Sites beide als ein ES-Modul bündeln, den Worker separat veröffentlichen und die erlaubte Herkunft mit der GitHub-Pages-Domain abgleichen.
+GitHub Pages liefert die Oberfläche. Der separate Sites-Worker läuft mit D1 (Binding DB). GitHub-Pushes aktualisieren nur das Frontend automatisch. Für eine neue Datenbank zuerst backend/schema.sql und danach backend/0001_terms.sql sowie backend/0002_outbox.sql anwenden. Der Worker unter backend/worker.mjs verwendet backend/confirmation.mjs. Für Sites den Worker samt Abhängigkeiten aus backend/ und js/receipt.mjs als ein ES-Modul bündeln, den Worker separat veröffentlichen und die erlaubte Herkunft mit der GitHub-Pages-Domain abgleichen.
 
 Den geheimen Wert BOOKING_ADMIN nur im Hosting hinterlegen. Vor einem Schlüsselwechsel lokale Pläne exportieren. Der Schlüssel dient auch zur Verschlüsselung des lokalen Plans.
 

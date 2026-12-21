@@ -8,30 +8,31 @@
   <title>-KABÄUSKE- Tischplaner</title>
   <meta name="description" content="Tischplanung für den Theaterkreis Kabäuske: Gästeliste aus Excel einlesen, Wünsche erkennen, Gäste automatisch auf die Tische verteilen.">
   <link rel="icon" href="images/kabaeuske.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/room.css">
-  <link rel="stylesheet" href="css/photo.css">
-  <link rel="stylesheet" href="css/booking.css">
-  <link rel="stylesheet" href="css/guide.css">
-  <link rel="stylesheet" href="css/planner.css">
+  <link rel="stylesheet" href="css/style.css?v=20261221b">
+  <link rel="stylesheet" href="css/room.css?v=20261221b">
+  <link rel="stylesheet" href="css/photo.css?v=20261221b">
+  <link rel="stylesheet" href="css/booking.css?v=20261221b">
+  <link rel="stylesheet" href="css/guide.css?v=20261221b">
+  <link rel="stylesheet" href="css/planner.css?v=20261221b">
   <meta name="robots" content="noindex,nofollow">
-  <link rel="stylesheet" href="css/theater.css">
+  <link rel="stylesheet" href="css/theater.css?v=20261221b">
 </head>
 <body class="locked">
-  <header class="topbar" hidden>
+  <header class="topbar">
     <button class="brand" id="btn-home" title="Zur Startseite">
       <img src="images/kabaeuske.png" alt="">
       <span class="wordmark">KABÄUSKE</span>
       <span class="sub">Tischplaner</span>
     </button>
     <nav class="steps" role="tablist">
-      <button class="step" id="btn-start" data-view="excel" role="tab">Excel-Import</button>
+      <button class="step active" id="btn-start" data-view="excel" role="tab">Excel-Import</button>
       <button class="step" data-view="anleitung" role="tab">Anleitung</button>
       <button class="step" data-view="gaeste" role="tab">Gästeliste</button>
       <button class="step" data-view="tische" role="tab">Tische</button>
       <button class="step" data-view="saal" role="tab">Saalplan</button>
     </nav>
-    <div class="top-actions">
+    <button class="btn" id="login">Team anmelden</button>
+    <div class="top-actions" hidden>
       <button class="btn ghost light" id="btn-reset" title="Alles löschen und von vorne beginnen"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M3 4v6h6M3 10a9 9 0 1 1 1 7"/></svg><span class="lbl"> Neu starten</span></button>
       <button class="btn ghost light" id="btn-export" disabled title="Tischplan als Excel speichern"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span class="lbl"> Excel</span></button>
       <button class="btn ghost light" id="btn-print" disabled title="Tischlisten und Einlassliste drucken"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6z"/></svg><span class="lbl"> Drucken</span></button>
@@ -39,21 +40,23 @@
     </div>
   </header>
 
-  <section id="access">
+  <dialog id="access">
     <div class="intro-text">
       <div class="venue">Theaterkreis Kabäuske</div>
       <h1>Tischplanung</h1>
       <p>Pastor-Bouwmans-Haus · Neuss-Reuschenberg</p>
     </div>
     <form id="auth">
+      <img class="entry-logo" src="images/kabaeuske.png" alt="Kabäuske">
       <h2>Masterzugang</h2>
       <p>Hier kannst du Reservierungen laden, Gäste auf die Tische verteilen und den Saalplan drucken.</p>
       <label>Persönlicher Schlüssel<input id="secret" type="password" autocomplete="off" required></label>
       <p role="alert" id="auth-error"></p>
       <button class="btn">Tischplaner öffnen</button>
     </form>
-  </section>
-  <main hidden>
+    <button id="cancel-login" class="linklike">Zurück zum Excel-Import</button>
+  </dialog>
+  <main>
     <section class="view" id="view-anleitung">
       <div class="intro-text">
         <div class="venue">Theaterkreis Kabäuske</div>
@@ -67,7 +70,7 @@
       </div>
     </section>
     <!-- 1 · Gästeliste -->
-    <section class="view" id="view-gaeste">
+    <section class="view active" id="view-gaeste">
       <div class="intro" id="intro">
         <div class="intro-text">
           <div class="venue">Theaterkreis Kabäuske</div>
@@ -224,14 +227,14 @@
   </footer>
 
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="js/parse.js"></script>
-  <script src="js/allocate.js"></script>
-  <script src="js/furniture.js"></script>
-  <script src="js/app.js"></script>
-  <script src="js/photo.js"></script>
-  <script src="js/season.js"></script>
-  <script src="js/planner.js"></script>
-  <script src="js/hall.js"></script>
-  <script src="js/guide.js"></script>
+  <script src="js/parse.js?v=20261221b"></script>
+  <script src="js/allocate.js?v=20261221b"></script>
+  <script src="js/furniture.js?v=20261221b"></script>
+  <script src="js/app.js?v=20261221b"></script>
+  <script src="js/photo.js?v=20261221b"></script>
+  <script src="js/season.js?v=20261221b"></script>
+  <script src="js/planner.js?v=20261221b"></script>
+  <script src="js/hall.js?v=20261221b"></script>
+  <script src="js/guide.js?v=20261221b"></script>
 </body>
 </html>

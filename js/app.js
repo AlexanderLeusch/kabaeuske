@@ -157,7 +157,7 @@ window.startPlanner = function (storage) {
       }
       const parts = name.trim().split(/\s+/);
       const nachname = parts.pop();
-      guests.push({ id: localId, vorname: parts.join(' '), nachname, gruppe: '', praef: '', bemerkung: '', reservedSeat });
+      guests.push({ id: localId, vorname: parts.join(' '), nachname, gruppe: row.group || '', praef: '', bemerkung: row.note || '', reservedSeat });
     }
     if ((state.guests.length || JSON.stringify(state.tables) !== JSON.stringify(P.defaultTables())) && !confirm(`${guests.length} Reservierungen für ${date} laden und verteilen?\n\nDie bisherige Gästeliste, Tischkonfiguration und Verteilung werden ersetzt. ${seats.size} feste Plätze bleiben reserviert. Änderungen im Plan gelten nur auf diesem Gerät.`)) return false;
     clearTimeout(prefTimer);

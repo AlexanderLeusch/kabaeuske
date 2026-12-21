@@ -9,7 +9,11 @@
 #auth label { display:block; margin:22px 0 10px; }
 #auth button { width:100%; justify-content:center; padding:13px; font-size:16px; }
 #auth-error:not(:empty) { margin-bottom:14px; }
-.locked { min-height:100dvh; gap:20px; padding-top:20px; }
+.entry-logo { width:92px; height:64px; object-fit:cover; float:right; }
+#cancel-login { margin:0 0 24px 32px; }
+#access { max-height:94dvh; overflow-y:auto; }
+#login { white-space:nowrap; }
+.locked .top-actions { display:none; }
 .quick-plan {
   display:flex; flex-wrap:wrap; align-items:end; column-gap:12px; padding:16px 20px;
   margin-bottom:16px; background:white; border:1px solid var(--linie); border-radius:14px;
