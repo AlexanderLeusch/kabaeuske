@@ -3,6 +3,7 @@ import { DatabaseSync } from 'node:sqlite';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import worker from '../backend/worker.mjs';
+import {sendGMX} from '../backend/gmx.mjs';
 
 const db = new DatabaseSync(':memory:');
 for (const file of ['schema.sql','0001_terms.sql']) {
@@ -54,5 +55,37 @@ assert.equal((await call(ticket(t.seat))).status,201);
 db.exec('UPDATE bookings SET created = unixepoch() - 86401');
 assert.equal((await (await call()).json()).free,136);
 assert.equal(db.prepare('SELECT COUNT(*) AS count FROM bookings').get().count,0);
+// GMX-Test ohne Netzwerk oder echte Zugangsdaten.
+const sent = [];
+function fakeConnect(address, options) {
+  assert.deepEqual(address, {hostname:'mail.gmx.net',port:465});
+  assert.equal(options.secureTransport, 'on');
+  return {
+    readable:new ReadableStream({start(controller) {
+      for (const piece of ['220 hi\r\n250-host\r', '\n250 AUTH LOGIN\r\n334 login\r\n334 pass\r\n235 ok\r\n250 ok\r\n250 ok\r\n354 data\r\n250 queued\r\n']) {
+        controller.enqueue(new TextEncoder().encode(piece));
+      }
+      controller.close();
+    }}),
+    writable:new WritableStream({write(chunk) {sent.push(new TextDecoder().decode(chunk));}}),
+    async close() {}
+  };
+}
+Object.assign(env, {
+  MAIL_PROVIDER:'gmx', SEND_CONFIRMATIONS:'1', MAIL_FROM:'sender@example.invalid',
+  sendGMX:(to, receipt) => sendGMX(fakeConnect, env, to, receipt)
+});
+assert.equal((await (await call()).json()).mail,false);
+env.GMX_APP_PASSWORD = crypto.randomUUID();
+assert.equal((await (await call()).json()).mail,true);
+const reservation = {...ticket('1-1'),email:'guest@example.invalid'};
+assert.equal((await call({...reservation,email:reservation.email+'\r\nBcc: extra@example.invalid'})).status,400);
+assert.equal((await (await call(reservation)).json()).mail,'accepted');
+assert.equal((await (await call(reservation)).json()).mail,'duplicate');
+assert.equal(sent.filter(s=>s.startsWith('RCPT TO:')).length,1);
+assert.match(Buffer.from(sent.at(-1).split('\r\n\r\n')[1],'base64').toString(),/Tisch 1 · Platz 1/);
+env.sendGMX = async () => { throw new Error('SMTP'); };
+assert.equal((await (await call({...ticket(null),email:reservation.email})).json()).mail,'failed');
+assert.equal((await (await call()).json()).free,134);
 db.close();
 console.log('Buchungen, Bestätigung, Kapazität und Zugriffsrechte geprüft.');

@@ -9,10 +9,12 @@
         <stop stop-color="#a067aa"/><stop offset="1" stop-color="#653268"/>
       </linearGradient>
       <g id="wood-chair" stroke="#995822" stroke-linejoin="round">
-        <path d="M-10 2v24M10 2v24M-10 18v12M10 18v12" stroke-width="2.6"/>
-        <path d="M-11 3Q0-2 11 3V7Q0 4-11 7ZM-10 10Q0 8 10 10V12H-10Z" fill="url(#oak)"/>
-        <path d="M-9 15H9L12 21Q12 23 10 23H-10Q-12 23-12 21Z" fill="url(#oak)"/>
-        <path d="M-10 21H10" stroke="#ffe0a6"/>
+        <path d="M-10 2v24M10 2v24M-10 18v12M10 18v12" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M-10 3C-6 3-5 .3 0 .3S6 3 10 3V6.4H-10ZM-10 8.5H10V11.5H-10Z" fill="url(#oak)"/>
+        <path d="M-10 25H10" stroke-width="1.6"/>
+        <path d="M-9 16H9L11 21H-11Z" fill="url(#oak)"/>
+        <rect x="-10" y="20" width="20" height="3" rx="1.5" fill="url(#oak)"/>
+        <path d="M-8.5 20.8H8.5" stroke="#ffe0a6" stroke-width=".6"/>
       </g>
     </defs>
   </svg>`;

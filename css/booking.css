@@ -23,16 +23,16 @@
 #mini-room > div { position:relative; justify-content:center; padding:8px 0 8px 72px; gap:3%; }
 #mini-room > div + div { border-top:1px solid #eadfd7; }
 #mini-room span { position:absolute; left:0; font-size:.86rem; color:#715139; }
-#pick button {
+#flat button {
   position:relative; border:1.5px solid transparent; padding:2px; cursor:pointer;
   background:none; border-radius:12px; color:var(--lila-tief);
 }
-#pick button > * { pointer-events:none; }
+#flat button > * { pointer-events:none; }
 #mini-room button { width:16%; max-width:90px; flex:none; }
-#pick button:is(:hover,[aria-pressed=true]):enabled {
+#flat button:is(:hover,[aria-pressed=true]):enabled {
   background:white; border-color:var(--lila); box-shadow:0 2px 6px #46123e26;
 }
-#pick button:disabled { cursor:default; }
+#flat button:disabled { cursor:default; }
 #pick .taken, #chairs button:disabled .chair-icon { filter:grayscale(1); opacity:.5; }
 .seat-key { display:flex; gap:18px; margin-bottom:10px; font-size:14px; }
 .seat-key span { display:flex; align-items:center; gap:6px; }

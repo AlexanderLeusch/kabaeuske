@@ -20,7 +20,7 @@ Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung f�
 
 ## 2. Als Master arbeiten
 
-Öffne den [separaten Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html), füge deinen persönlichen Schlüssel ein und melde dich an. Danach erscheinen Gästeliste, Tische, Saalplan sowie die Werkzeuge zum Exportieren und Drucken. Die Anleitung im Planer erklärt die Tischplanung. Die öffentliche Seite zeigt nur Reservierung und Besucheranleitung. Die Anmeldung endet beim Neuladen und nach 15 Minuten Inaktivität. Melde dich auf gemeinsam genutzten Geräten nach der Arbeit ab.
+Öffne den [separaten Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html), füge deinen persönlichen Schlüssel ein und melde dich an. Du startest im **Excel-Import**, auch nach der Anmeldung über einen alten Saalplan-Link. Der zweite Reiter öffnet die **Anleitung**. Danach folgen **Gästeliste**, **Tische** und **Saalplan**. Ein Klick auf das Logo führt zum Import zurück und behält deine Planung bei. Die Anleitung im Planer erklärt die Tischplanung. Die öffentliche Seite zeigt nur Reservierung und Besucheranleitung. Die Anmeldung endet beim Neuladen und nach 15 Minuten Inaktivität. Melde dich auf gemeinsam genutzten Geräten nach der Arbeit ab.
 
 ### Mit Onlinebuchungen starten
 
@@ -33,7 +33,7 @@ Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilun
 
 ### Mit einer Excel-Liste starten
 
-1. Öffne **Gästeliste**. Für einen Probelauf wähle **Beispiel ausprobieren** mit 132 fiktiven Gästen. Für eigene Daten nutze die [leere Vorlage](../vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx). Der Excel-Import ist ein alternativer Start und führt keine Listen zusammen.
+1. Öffne **Excel-Import**. Für einen Probelauf wähle **Beispiel ausprobieren** mit 132 fiktiven Gästen. Für eigene Daten nutze die [leere Vorlage](../vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx). Der Excel-Import ist ein alternativer Start und führt keine Listen zusammen.
 2. Verwende eine Zeile pro Gast und die Spalten Vorname, Nachname, Gruppe / Buchung, Präferenzen und Bemerkung. Gleiche Gruppenbezeichnungen verbinden Gäste.
 3. Kontrolliere die erkannten Angaben. Beispiele sind „mit Familie Becker“, „nicht neben Uwe Brandt“, „barrierefrei“ und „Tisch 12“. Mit den Filtern findest du Hinweise und Wünsche. Korrigiere den Text direkt in der Liste.
 4. Prüfe unter **Tische** die Nummern, Bereiche, Kapazitäten und Merkmale. Das Blatt „Tische“ einer Arbeitsmappe kann eine eigene Bestuhlung mitbringen.
@@ -41,7 +41,13 @@ Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilun
 
 ## 3. Saalplan lesen und korrigieren
 
+[hall.js](../js/hall.js) verbindet die bestehende Sitzplatzwahl mit [viewer.js](../js/viewer.js). [auditorium.js](../js/auditorium.js) baut den Raum mit der lokal eingebundenen Three.js-Bibliothek auf.
+
 ![Blick von der Bühne auf die drei Emporen](../images/zuschauerraum.png)
+
+Die Besucheransicht zeigt die freie Kartenzahl im Terminmenü. „Aktualisieren“ lädt die Zahlen für alle Termine neu. Flexible Reservierungen reduzieren das Kontingent, ohne schon einen bestimmten Stuhl zu belegen.
+
+Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Ein Klick auf die Tischnummer zeigt die Stühle. Besucher wählen dort ihre Platznummer, das Team sieht die Belegung und die zugehörige Liste. **Alle Tische** führt zurück. **Bühnenblick** zeigt den Raum ohne Beschriftung. Die Maße sind aus dem Foto geschätzt. **Plan** zeigt die Übersicht für das Verschieben von Gästen und steht auch ohne 3D zur Verfügung. Beim Drucken stehen die Namen und Platznummern im Fensterrahmen neben der Tischnummer.
 
 Im Plan liegt die Bühne unten. Von dort folgen Parkett und drei Emporen. Die Fotoansicht legt geschätzte Positionen über das Saalfoto und ist bei mehr als vier Bereichen oder mehr als fünf Tischen in einer Reihe nicht verfügbar. Lokale Änderungen am Saal verändern die öffentliche Buchungsansicht nicht.
 
@@ -89,7 +95,7 @@ GitHub Pages
 | [allocate.js](../js/allocate.js) | Gruppenbildung, erste Verteilung, Optimierung und Auswertung |
 | [app.js](../js/app.js) | Lokaler Plan, reservierte Stühle, manuelle Eingriffe, Export und Druck |
 | [worker.mjs](../backend/worker.mjs) | Serverseitige Prüfung von Terminen, Sitzcodes, Kontingent und Masterzugriff |
-| [confirmation.mjs](../backend/confirmation.mjs) | Deutsche Bestätigung mit optionalem Resend-Versand |
+| [confirmation.mjs](../backend/confirmation.mjs) | Deutsche Bestätigung mit vorbereitetem [GMX-Versand](../backend/GMX.md) oder Resend |
 | [schema.sql](../backend/schema.sql) und [0001_terms.sql](../backend/0001_terms.sql) | Buchungstabelle und Kennung der bestätigten Bedingungen |
 
 **Verteilung** · Die Software bündelt Gruppen, berücksichtigt feste Tische und baut eine erste Belegung auf. Danach verschiebt oder tauscht sie Gruppen in mehreren Durchläufen. Das Verfahren heißt Simulated Annealing. Es kann vorübergehend schlechtere Zwischenstände zulassen, um weitere Kombinationen zu finden. Die beste gefundene Lösung ist keine Garantie für das mathematische Optimum. Die [Regeln](../RULES.md) erklären die Prioritäten.

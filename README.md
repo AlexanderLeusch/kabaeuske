@@ -1,40 +1,36 @@
-# -KABÄUSKE- Tischplaner
+# Kabäuske · Reservierung und Tischplanung
 
-Tischplanung für den Theaterkreis **-KABÄUSKE-** (Neuss-Reuschenberg): Gästeliste als Excel hereinziehen. Das Tool erkennt Gruppen und Sitzwünsche und verteilt alle Gäste automatisch auf die Bistrotische im Saal.
+Theaterkreis -KABÄUSKE- e. V. · Neuss-Reuschenberg
 
-[Für Besucher · Reservierung](https://alexanderleusch.github.io/kabaeuske/) | [Für das Team · Tischplanung](https://alexanderleusch.github.io/kabaeuske/planer.html)
+| Für Besucher | Für das Team |
+| --- | --- |
+| **[Platz reservieren →](https://alexanderleusch.github.io/kabaeuske/)** | **[Tischplanung öffnen →](https://alexanderleusch.github.io/kabaeuske/planer.html)** |
+| Termin auswählen, Platz sichern oder später zuteilen lassen | Excel importieren, Sitzwünsche prüfen und Tischkarten drucken |
+| [Anleitung in fünf Schritten](https://alexanderleusch.github.io/kabaeuske/#anleitung) | [Projektanleitung](docs/WALKTHROUGH.md) · [Regelbuch](RULES.md) |
 
-[Regelbuch](RULES.md) · [Deutsche Projektanleitung](docs/WALKTHROUGH.md) · [Bebilderte Schritt-für-Schritt-Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung)
+## Reservierungen für Besucher
 
-**Ältere PDF zur ursprünglichen Tischplanung:** [docs/Tischplaner_Funktionsweise.pdf](docs/Tischplaner_Funktionsweise.pdf)
-
-## Öffentliche Buchung und Masterzugang
+Die Terminauswahl zeigt die freien Karten je Vorstellung. Über **Aktualisieren** lädst du alle Zahlen neu. Die 3D-Ansicht zeigt den Saal von der Bühne aus. Wähle eine Tischnummer und dann einen freien Stuhl. Über **Plan** erreichst du die zweidimensionale Übersicht. Erst die Bestätigung sichert deine Reservierung für 24 Stunden im Testbetrieb.
 
 [Ticketbuchung öffnen](https://alexanderleusch.github.io/kabaeuske/#buchung). Für die [Saison 2026](https://www.kabaeuske.de/termine) läuft ausschließlich ein Test mit fiktiven Namen. Eine Erwachsenenkarte kostet im Beispiel 12,00 € mit Bar- oder Kartenzahlung vor Ort. Die Seniorenvorstellung ist gesperrt. Es gibt keine gültigen Tickets oder echten Zahlungen.
 
 Je Vorstellung stehen 136 Plätze zur Verfügung. Besucher wählen einen nummerierten Platz oder ein Ticket mit späterer Zuteilung. Die Bestätigung lässt sich als HTML speichern. Den persönlichen Stornocode vertraulich behandeln. Für eine Stornierung zuerst den gebuchten Termin wählen.
 
+## Tischplanung für das Team
+
+Nach der Anmeldung öffnet sich **Excel-Import**. Direkt daneben findest du die **Anleitung**. Über **Gästeliste**, **Tische** und **Saalplan** bearbeitest du die Verteilung.
+
 Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html) mit dem Masterschlüssel anmelden. Im Saalplan die Vorstellung auswählen und **Laden & verteilen** drücken. Das übernimmt die Reservierungen und verteilt flexible Tickets automatisch. Bestehende Pläne werden erst nach Rückfrage ersetzt. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
 
-## Betrieb und E-Mail
+### Von der Excel-Datei zur Tischkarte
 
-GitHub Pages liefert die Oberfläche. Der separate Sites-Worker läuft mit D1 (Binding DB). GitHub-Pushes aktualisieren nur das Frontend automatisch. Für eine neue Datenbank zuerst backend/schema.sql und danach backend/0001_terms.sql anwenden. Der Worker unter backend/worker.mjs verwendet backend/confirmation.mjs. Für Sites beide als ein ES-Modul bündeln, den Worker separat veröffentlichen und die erlaubte Herkunft mit der GitHub-Pages-Domain abgleichen.
-
-Den geheimen Wert BOOKING_ADMIN nur im Hosting hinterlegen. Vor einem Schlüsselwechsel lokale Pläne exportieren. Der Schlüssel dient auch zur Verschlüsselung des lokalen Plans.
-
-Der vorbereitete [Resend-Versand](https://resend.com/docs/api-reference/emails/send-email) ist ausgeschaltet. Nach Einrichtung der Absenderdomain RESEND_API_KEY als Secret und MAIL_FROM als verifizierten Absender konfigurieren. Erst nach Einrichtung von Missbrauchsschutz, Prüfung der Vorlagen und Datenschutzinformationen SEND_CONFIRMATIONS auf 1 setzen und den Dienst neu veröffentlichen. Die E-Mail-Adresse wird dann für den Versand abgefragt. Sie wird nicht in der Buchungstabelle gespeichert. Ein Fehler im Versand macht die Buchung nicht rückgängig.
-
-Der gemeinnützige Verein bietet ausschließlich kostenlose Reservierungen ohne Kaufverpflichtung an. Vor der nächsten Saison die [Hostingbedingungen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) und die Verarbeitung mit allen Dienstleistern klären. Außerdem die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Worker aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor der Freigabe mit der tatsächlichen Bestuhlung abgleichen.
-
-## Ablauf der Tischplanung
-
-1. **Gästeliste:** Excel-Datei hereinziehen oder das Beispiel mit 132 fiktiven Gästen laden. Neben jedem Präferenz-Text steht, was erkannt wurde. Hinweise zeigen unklare oder unbekannte Namen. Der Text lässt sich direkt korrigieren.
+1. **Excel-Import** · Excel-Datei hereinziehen oder das Beispiel mit 132 fiktiven Gästen laden. Neben jedem Präferenz-Text steht, was erkannt wurde. Hinweise zeigen unklare oder unbekannte Namen. Der Text lässt sich direkt korrigieren.
 2. **Tische:** Bereiche (Parkett, Empore 1–3), Platzzahl und Merkmale (vorne, hinten, Empore, barrierefrei, Rand) je Tisch. Voreingestellt sind 18 Tische mit 136 Plätzen. Bitte an den echten Saal anpassen.
-3. **Saalplan:** automatische Verteilung, Darstellung wie im Zuschauerraum (Bühne, Parkett, drei Emporen). Gäste lassen sich per Drag & Drop verschieben und werden dabei fixiert. Danach Export als Excel (Tischplan, Gäste A–Z, Wunsch-Check) oder Druck (Tischplan, Einlassliste, Tischkarten).
+3. **Saalplan:** automatische Verteilung, Darstellung wie im Zuschauerraum (Bühne, Parkett, drei Emporen). In der Ansicht „Plan“ lassen sich Gäste per Drag & Drop verschieben und werden dabei fixiert. Danach Export als Excel (Tischplan, Gäste A–Z, Wunsch-Check) oder Druck (Tischplan, Einlassliste, Tischkarten).
 
-**Startseite und Neu starten:** Das Logo öffnet den Saalplan. Über „⌂ Startseite“ erreichst du den Excel-Import. Dort steht die aktuelle Planung mit „Weiter bearbeiten“. „⟲ Neu starten“ löscht nach einer Rückfrage Gästeliste, Tischplan, Fixierungen und geänderte Tische vollständig.
+**Startseite und Neu starten:** Das Logo und „Excel-Import“ öffnen die Startseite. Dort steht die aktuelle Planung mit „Weiter bearbeiten“. „⟲ Neu starten“ löscht nach einer Rückfrage Gästeliste, Tischplan, Fixierungen und geänderte Tische vollständig.
 
-## Excel-Format
+### Excel-Format
 
 | Spalte | Pflicht | Bedeutung |
 |---|---|---|
@@ -44,6 +40,18 @@ Der gemeinnützige Verein bietet ausschließlich kostenlose Reservierungen ohne 
 | Bemerkung | nein | wird nur angezeigt und exportiert |
 
 Vorlagen: [leere Vorlage](vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx) · [Beispiel mit fiktiven Gästen](vorlage/Kabaeuske_Gaesteliste_Beispiel.xlsx). Das Blatt „Anleitung“ erklärt alle erkannten Formulierungen.
+
+## Betrieb und E-Mail
+
+GitHub Pages liefert die Oberfläche. Der separate Sites-Worker läuft mit D1 (Binding DB). GitHub-Pushes aktualisieren nur das Frontend automatisch. Für eine neue Datenbank zuerst backend/schema.sql und danach backend/0001_terms.sql anwenden. Der Worker unter backend/worker.mjs verwendet backend/confirmation.mjs. Für Sites beide als ein ES-Modul bündeln, den Worker separat veröffentlichen und die erlaubte Herkunft mit der GitHub-Pages-Domain abgleichen.
+
+Den geheimen Wert BOOKING_ADMIN nur im Hosting hinterlegen. Vor einem Schlüsselwechsel lokale Pläne exportieren. Der Schlüssel dient auch zur Verschlüsselung des lokalen Plans.
+
+Für den geplanten Versand über GMX gibt es eine [Anleitung zur Einrichtung](backend/GMX.md). Bis zur Freischaltung bleibt der Download der Bestätigung verfügbar.
+
+Der alternative [Resend-Versand](https://resend.com/docs/api-reference/emails/send-email) ist ausgeschaltet. Nach Einrichtung der Absenderdomain RESEND_API_KEY als Secret und MAIL_FROM als verifizierten Absender konfigurieren. Erst nach Einrichtung von Missbrauchsschutz, Prüfung der Vorlagen und Datenschutzinformationen SEND_CONFIRMATIONS auf 1 setzen und den Dienst neu veröffentlichen. Die E-Mail-Adresse wird dann für den Versand abgefragt. Sie wird nicht in der Buchungstabelle gespeichert. Ein Fehler im Versand macht die Buchung nicht rückgängig.
+
+Der gemeinnützige Verein bietet ausschließlich kostenlose Reservierungen ohne Kaufverpflichtung an. Vor der nächsten Saison die [Hostingbedingungen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) und die Verarbeitung mit allen Dienstleistern klären. Außerdem die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Worker aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor der Freigabe mit der tatsächlichen Bestuhlung abgleichen.
 
 ## Datenschutz
 

@@ -1,4 +1,5 @@
 import {mailEnabled,confirmation,sendReceipt} from './confirmation.mjs';
+import {validMailbox} from './gmx.mjs';
 const planner = 'https://alexanderleusch.github.io';
 const headers = {
   'Access-Control-Allow-Origin': planner,
@@ -52,6 +53,7 @@ export default {
       return reply({cancelled:true});
     }
     const {id,seat} = data;
+    if (mailEnabled(env) && env.MAIL_PROVIDER === 'gmx' && !validMailbox(data.email)) return reply({},400);
     const name = 'Testgast ' + key.slice(5,13).toUpperCase();
     if (show === '2026-09-28' || data.terms !== 'reservation-only-test') return reply({},400);
     if (mailEnabled(env) && (typeof data.email !== 'string' || data.email.length > 254 || !/^[^@,;<>\s]+@[^@,;<>\s]+\.[^@,;<>\s]+$/.test(data.email))) return reply({},400);

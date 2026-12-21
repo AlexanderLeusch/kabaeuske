@@ -4,3 +4,4 @@ node_modules/
 ~$*
 .claude/
 Buchungsverwaltung.local.txt
+.dev.vars

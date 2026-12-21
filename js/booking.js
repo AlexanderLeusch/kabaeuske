@@ -6,7 +6,27 @@
   const tables = KabParse.defaultTables();
   let receiptURL, table = 1, seat = null, fixed = true, inventory = null, pending = null, sending = false;
   const message = text => { el('booking-error').textContent = text; };
-  const date = () => event.selectedOptions[0].text;
+  const labels = new Map([...event.options].map(opt => [opt.value,opt.text]));
+  const date = () => labels.get(event.value);
+  const counts = new Map();
+  function updateCount(opt, free) {
+    const status = free == null ? 'Stand unbekannt' : free ? free+' frei' : 'Ausgebucht';
+    opt.text = labels.get(opt.value)+' · '+status;
+  }
+  async function loadCounts() {
+    const queue = [...event.options].filter(opt => opt.value !== event.value && opt.value !== '2026-09-28');
+    await Promise.all(Array.from({length:3},async () => {
+      while (queue.length) {
+        const opt = queue.shift();
+        if (opt.value === event.value) continue;
+        const token = Symbol();
+        counts.set(opt.value,token);
+        const data = await request('/tickets',{},opt.value).catch(()=>null);
+        if (counts.get(opt.value) === token) updateCount(opt,data?.free);
+      }
+    }));
+  }
+  event.querySelector('[value="2026-09-28"]').text += ' · Noch nicht buchbar';
   const post = data => request('/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   function render() {
     const senior = event.value === '2026-09-28';
@@ -53,6 +73,8 @@
   let revision = 0;
   async function refresh() {
     const r = ++revision;
+    const opt = event.selectedOptions[0];
+    counts.delete(opt.value);
     inventory = null;
     el('available').textContent = 'Verfügbarkeit wird geprüft …';
     el('chairs').replaceChildren();
@@ -62,16 +84,18 @@
       const data = await request('/tickets');
       if (r !== revision) return;
       inventory = data;
+      if (opt.value !== '2026-09-28') updateCount(opt,data.free);
       if (data.taken.includes(table+'-'+seat)) seat = null;
       render();
     } catch {
+      if (r === revision && opt.value !== '2026-09-28') updateCount(opt,null);
       if (r === revision) el('available').textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
     }
   }
   event.onchange = () => {
     seat = null; table = 1; message(''); refresh();
   };
-  el('refresh').onclick = refresh;
+  el('refresh').onclick = () => { refresh(); loadCounts(); };
   document.querySelectorAll('[name=choice]').forEach(input => input.onchange = () => {
     fixed = input.value === 'fixed'; render();
   });
@@ -130,4 +154,5 @@
 
   el('code').onkeydown = e => { if (e.key === 'Enter') {e.preventDefault(); el('undo').click();} };
   refresh();
+  loadCounts();
 })();

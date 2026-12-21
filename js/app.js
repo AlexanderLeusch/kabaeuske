@@ -91,8 +91,13 @@ window.startPlanner = function (storage) {
 
   /* ---------- Navigation ---------- */
   function show(view, home = false) {
+    if (view === 'excel') { view = 'gaeste'; home = true; }
     homeMode = home;
-    $$('.step').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+    $$('.step').forEach(b => {
+      const current = b.dataset.view === (home ? 'excel' : view);
+      b.classList.toggle('active', current);
+      b.setAttribute('aria-selected', String(current));
+    });
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
     if (view === 'saal') {
       renderSaal();
@@ -103,9 +108,8 @@ window.startPlanner = function (storage) {
     history.replaceState(null, '', home ? location.pathname : '#' + view);
     window.scrollTo(0, 0);
   }
-  const goHome = () => { closeDrawer(); show('saal'); };
+  const goHome = () => { closeDrawer(); show('gaeste', true); };
   $('#btn-home').addEventListener('click', goHome);
-  $('#btn-start').addEventListener('click', () => show('gaeste', true));
   $('#btn-resume').addEventListener('click', () => show(hasPlan() ? 'saal' : 'gaeste'));
 
   function resetAll() {
@@ -190,7 +194,7 @@ window.startPlanner = function (storage) {
     state.fileName = name;
     state.fileWarnings = data.warnings.concat(data.tablesFromFile ? [] : ['Kein Blatt „Tische“ gefunden – es wird die Standard-Belegung des Saals verwendet (änderbar unter „Tische“).']);
     reanalyze(); save();
-    renderGuests(); updateTopButtons();
+    show('gaeste'); updateTopButtons();
     toast(`${data.guests.length} Gäste aus „${name}“ geladen.`);
   }
   async function loadSample() {
@@ -699,7 +703,7 @@ window.startPlanner = function (storage) {
 
   function printPlan() {
     const date = new Date().toLocaleDateString('de-DE');
-    let h = `<section class="p-page"><div class="p-head"><h1>-KABÄUSKE- · Tischplan</h1><span>${date} · ${state.guests.length} Gäste</span></div>`;
+    let h = `<section class="p-page"><div class="p-head"><img src="images/kabaeuske.png" alt="Kabäuske"><h1>-KABÄUSKE- · Tischplan</h1><span>${date} · ${state.guests.length} Gäste</span></div>`;
     for (const e of ebenen()) {
       h += `<div class="p-ebene">${esc(e.name)}</div><div class="p-grid">`;
       for (const t of e.tables) {
@@ -711,7 +715,7 @@ window.startPlanner = function (storage) {
     h += '</section>';
     // Einlassliste A–Z
     const sorted = [...state.guests].sort((a, b) => a.nachname.localeCompare(b.nachname, 'de') || a.vorname.localeCompare(b.vorname, 'de'));
-    h += `<section class="p-page"><div class="p-head"><h1>Einlassliste A–Z</h1><span>${date}</span></div><div class="p-list">`;
+    h += `<section class="p-page"><div class="p-head"><img src="images/kabaeuske.png" alt="Kabäuske"><h1>Einlassliste A–Z</h1><span>${date}</span></div><div class="p-list">`;
     let letter = '';
     for (const g of sorted) {
       const L = (g.nachname[0] || '?').toUpperCase();
@@ -723,7 +727,20 @@ window.startPlanner = function (storage) {
     // Tischkarten
     for (const t of state.tables) {
       const list = byTable.get(t.id).map(i => state.guests[i]);
-      h += `<section class="p-card"><div class="wm">-KABÄUSKE-</div><div class="nr">${t.nr}</div><div>${esc(t.bereich)}</div><ul>${list.map(g => `<li>${seatNumbers.get(g.id)} · ${esc(fullName(g))}</li>`).join('')}</ul></section>`;
+      list.sort((a,b) => seatNumbers.get(a.id) - seatNumbers.get(b.id));
+      for (let i=0; i<Math.max(1,list.length); i+=8) {
+        const guests = list.slice(i,i+8);
+        h += `<section class="p-card">
+          <img src="images/kabaeuske.png" alt="Kabäuske">
+          <div class="portal">
+            <svg viewBox="0 0 600 104" aria-hidden="true"><path d="M2 104V52Q155 48 300 4Q445 48 598 52V104 M13 104V62Q155 58 300 15Q445 58 587 62V104"/></svg>
+            <header>Willkommen im Theater</header>
+            <div class="panes"><div class="plaque">Tisch<b>${esc(t.nr)}</b><span>${esc(t.bereich)}</span></div>
+            <ol class="${guests.some(g => fullName(g).length > 28) ? 'compact' : ''}">${guests.map(g => `<li><b>${seatNumbers.get(g.id)}</b><span>${esc(fullName(g))}</span></li>`).join('')}</ol></div>
+          </div>
+          <footer>Theaterkreis Kabäuske e. V. · Neuss-Reuschenberg</footer>
+        </section>`;
+      }
     }
     $('#print-area').innerHTML = h;
     window.print();
@@ -738,8 +755,8 @@ window.startPlanner = function (storage) {
   updateTopButtons();
   function showFromHash() {
     const start = location.hash.slice(1);
-    if (['gaeste', 'tische', 'saal', 'anleitung'].includes(start)) show(start); else show('saal');
+    if (['gaeste', 'tische', 'saal', 'anleitung'].includes(start)) show(start); else goHome();
   }
   window.addEventListener('hashchange', showFromHash);
-  showFromHash();
+  goHome();
 };

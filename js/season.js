@@ -12,8 +12,8 @@
     const time = day === '09-28' ? '14:30' : d.getDay() === 0 ? '17:00' : '20:00';
     event.add(new Option(label + ' · ' + time + ' Uhr' + suffix, key));
   }
-  async function request(path, options = {}) {
-    const response = await fetch(base + path + '?show=' + event.value, { ...options, signal:AbortSignal.timeout(15000) });
+  async function request(path, options = {}, show = event.value) {
+    const response = await fetch(base + path + '?show=' + show, { cache:'no-store', ...options, signal:AbortSignal.timeout(15000) });
     if (!response.ok) throw new Error(response.status);
     return response.json();
   }
