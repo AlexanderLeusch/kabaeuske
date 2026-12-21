@@ -1,6 +1,6 @@
 # Kabäuske | Von der Ticketbuchung bis zum Einlass
 
-Stand 14. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung) · [Bebilderte Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung) · [Regelbuch](../RULES.md)
+Stand 21. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung) · [Bebilderte Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung) · [Regelbuch](../RULES.md)
 
 Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung für das Pastor-Bouwmans-Haus in Neuss-Reuschenberg. Gäste wählen einen Platz oder lassen sich später einen zuteilen. Die Verwaltung kann dieselben Buchungen im Saalplan prüfen, verteilen und für den Einlass ausgeben.
 
@@ -12,9 +12,9 @@ Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung f�
 2. Entscheide dich für einen der beiden Wege.
    - **Platz selbst wählen** · Wähle beispielsweise Tisch 4 im Parkett. Unterhalb der Bühne erscheint der Tisch im Detail. Klicke auf Stuhl 6. In der Zusammenfassung steht nun „Tisch 4 · Platz 6“. In der Übersicht kennzeichnen grüne Punkte freie Stühle und rote Kreuze belegte. Die Zahlen pro Tisch und Bereich zeigen die freien Stühle. Tickets ohne Platzwahl verringern das gesamte Ticketkontingent, bevor sie einem bestimmten Stuhl zugeteilt sind. In der Detailansicht steht unter jedem Stuhl „Verfügbar“ oder „Belegt“.
    - **Nur Ticket reservieren** · Die Stuhlauswahl entfällt. Jede Person zählt sofort zum Kontingent. Die Verwaltung teilt den Platz später im Saalplan zu.
-3. Das System vergibt automatisch einen Testnamen. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte.
+3. Wähle **Weiter zu den Angaben**. Trage fiktive Namen für die buchende Person und jeden Gast ein. Wenn der Versand-PC verbunden ist, kannst du zusätzlich deine eigene E-Mail-Adresse angeben. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte.
 4. Klicke auf **Kostenlos reservieren**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen freien Stuhl und prüfe die Zusammenfassung erneut.
-5. Klicke nach erfolgreicher Buchung auf **Bestätigung speichern**. Die HTML-Datei lässt sich im Browser öffnen und drucken. Bewahre sie vor der nächsten Buchung auf. E-Mails werden derzeit nicht verschickt.
+5. Klicke nach erfolgreicher Buchung auf **Bestätigung speichern**. Die HTML-Datei lässt sich im Browser öffnen und drucken. Bewahre sie vor der nächsten Buchung auf. Die Reservierung bleibt auch bei einem Versandfehler bestehen.
 
 **Stornierung** · Bis einschließlich 14 Tage vor Beginn (Ortszeit Neuss) lässt sich die gesamte Reservierung aufheben. Danach ist der Vorgang gesperrt. Bei den Tests für 2026 ist die Frist bereits abgelaufen. Innerhalb der Frist gilt Folgendes. Wähle die ursprüngliche Vorstellung. Öffne „Testreservierung stornieren“, füge den persönlichen Code aus der Bestätigung ein und bestätige. Prüfe anschließend die Verfügbarkeit. Bei einem falschen Code oder Termin ändert sich der Bestand nicht.
 
@@ -47,7 +47,7 @@ Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilun
 
 Die Besucheransicht zeigt die freie Kartenzahl im Terminmenü. „Aktualisieren“ lädt die Zahlen für alle Termine neu. Flexible Reservierungen reduzieren das Kontingent, ohne schon einen bestimmten Stuhl zu belegen.
 
-Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Ein Klick auf die Tischnummer zeigt die Stühle. Besucher wählen dort ihre Platznummer, das Team sieht die Belegung und die zugehörige Liste. **Alle Tische** führt zurück. **Bühnenblick** zeigt den Raum ohne Beschriftung. Die Maße sind aus dem Foto geschätzt. **Plan** zeigt die Übersicht für das Verschieben von Gästen und steht auch ohne 3D zur Verfügung. Beim Drucken stehen die Namen und Platznummern im Fensterrahmen neben der Tischnummer.
+Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Ein Klick auf die Tischnummer zeigt die Stühle. Besucher wählen dort ihre Platznummer, das Team sieht die Belegung und die zugehörige Liste. **Alle Tische** führt zurück. **Bühnenblick** zeigt aus dem Saal die Bühne mit einer Beispielkulisse. Die Maße sind aus dem Foto geschätzt. **Plan** zeigt die Übersicht für das Verschieben von Gästen und steht auch ohne 3D zur Verfügung. Beim Drucken stehen die Namen und Platznummern im Fensterrahmen neben der Tischnummer.
 
 Im Plan liegt die Bühne unten. Von dort folgen Parkett und drei Emporen. Die Fotoansicht legt geschätzte Positionen über das Saalfoto und ist bei mehr als vier Bereichen oder mehr als fünf Tischen in einer Reihe nicht verfügbar. Lokale Änderungen am Saal verändern die öffentliche Buchungsansicht nicht.
 
@@ -95,7 +95,7 @@ GitHub Pages
 | [allocate.js](../js/allocate.js) | Gruppenbildung, erste Verteilung, Optimierung und Auswertung |
 | [app.js](../js/app.js) | Lokaler Plan, reservierte Stühle, manuelle Eingriffe, Export und Druck |
 | [worker.mjs](../backend/worker.mjs) | Serverseitige Prüfung von Terminen, Sitzcodes, Kontingent und Masterzugriff |
-| [confirmation.mjs](../backend/confirmation.mjs) | [Gemeinsame Vorlage für Download und E-Mail](../js/receipt.mjs) mit vorbereitetem [GMX-Versand](../backend/GMX.md) oder Resend |
+| [confirmation.mjs](../backend/confirmation.mjs) | [Gemeinsame Vorlage für Download und E-Mail](../js/receipt.mjs) mit eingerichtetem [GMX-Versand](../backend/GMX.md) oder Resend |
 | [schema.sql](../backend/schema.sql) und [0001_terms.sql](../backend/0001_terms.sql) | Buchungstabelle und Kennung der bestätigten Bedingungen |
 
 **Verteilung** · Die Software bündelt Gruppen, berücksichtigt feste Tische und baut eine erste Belegung auf. Danach verschiebt oder tauscht sie Gruppen in mehreren Durchläufen. Das Verfahren heißt Simulated Annealing. Es kann vorübergehend schlechtere Zwischenstände zulassen, um weitere Kombinationen zu finden. Die beste gefundene Lösung ist keine Garantie für das mathematische Optimum. Die [Regeln](../RULES.md) erklären die Prioritäten.
@@ -113,6 +113,6 @@ GitHub Pages
 
 ## Datenschutz und Testbetrieb
 
-[Impressum](../impressum.html) und [Datenschutzhinweise](../datenschutz.html) stehen im Seitenfuß. Für Testbuchungen werden automatisch Testnamen erzeugt. Der Server speichert zur Codeprüfung einen Prüfwert. Bei optionalem Versand wird die Bestätigung einschließlich Code bis zur Abholung verschlüsselt zwischengespeichert. [Windows-Versand](../backend/GMX.md). Nach 24 Stunden verfällt die Buchung und der nächste Zugriff löscht sie aus der aktiven Datenbank. Die Verwaltung muss lokale Kopien und Exporte selbst löschen. Die Druck- und Exportfunktionen sind nur für die interne Arbeit vorgesehen.
+[Impressum](../impressum.html) und [Datenschutzhinweise](../datenschutz.html) stehen im Seitenfuß. Für Testbuchungen werden die eingetragenen fiktiven Namen verarbeitet. Der Server speichert zur Codeprüfung einen Prüfwert. Bei optionalem Versand wird die Bestätigung einschließlich Code bis zur Abholung verschlüsselt zwischengespeichert. [Windows-Versand](../backend/GMX.md). Nach 24 Stunden verfällt die Buchung und der nächste Zugriff löscht sie aus der aktiven Datenbank. Die Verwaltung muss lokale Kopien und Exporte selbst löschen. Die Druck- und Exportfunktionen sind nur für die interne Arbeit vorgesehen.
 
 **Bei Rückfragen melde dich per E-Mail an TBD.** Die Adresse wird noch ergänzt.

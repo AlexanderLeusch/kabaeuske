@@ -157,7 +157,7 @@ window.startPlanner = function (storage) {
       }
       const parts = name.trim().split(/\s+/);
       const nachname = parts.pop();
-      guests.push({ id: localId, vorname: parts.join(' '), nachname, gruppe: row.group || '', praef: '', bemerkung: row.note || '', reservedSeat });
+      guests.push({ id: localId, vorname: parts.join(' '), nachname, gruppe: row.group || '', praef: '', bemerkung: [row.booker && 'Reserviert von '+row.booker,row.note].filter(Boolean).join(' · '), reservedSeat });
     }
     if ((state.guests.length || JSON.stringify(state.tables) !== JSON.stringify(P.defaultTables())) && !confirm(`${guests.length} Reservierungen für ${date} laden und verteilen?\n\nDie bisherige Gästeliste, Tischkonfiguration und Verteilung werden ersetzt. ${seats.size} feste Plätze bleiben reserviert. Änderungen im Plan gelten nur auf diesem Gerät.`)) return false;
     clearTimeout(prefTimer);
@@ -701,7 +701,7 @@ window.startPlanner = function (storage) {
   }
   $('#btn-export').addEventListener('click', exportExcel);
 
-  function printPlan() {
+  async function printPlan() {
     const date = new Date().toLocaleDateString('de-DE');
     let h = `<section class="p-page"><div class="p-head"><img src="images/kabaeuske.png" alt="Kabäuske"><h1>-KABÄUSKE- · Tischplan</h1><span>${date} · ${state.guests.length} Gäste</span></div>`;
     for (const e of ebenen()) {
@@ -742,8 +742,18 @@ window.startPlanner = function (storage) {
         </section>`;
       }
     }
-    $('#print-area').innerHTML = h;
-    window.print();
+    const area = $('#print-area');
+    $('#btn-print').disabled = true;
+    area.innerHTML = h;
+    try {
+      await Promise.all([...area.querySelectorAll('img')].map(img => img.decode()));
+      await document.fonts.ready;
+      window.print();
+    } catch {
+      toast('Das Kabäuske-Logo konnte nicht geladen werden. Bitte erneut drucken.', 6000);
+    } finally {
+      updateTopButtons();
+    }
   }
   $('#btn-print').addEventListener('click', printPlan);
 

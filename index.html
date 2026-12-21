@@ -8,11 +8,11 @@
   <title>Kabäuske · Platz reservieren</title>
   <meta name="description" content="Kostenlos einen Platz beim Theaterkreis Kabäuske reservieren.">
   <link rel="icon" href="images/kabaeuske.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css?v=20261221b">
-  <link rel="stylesheet" href="css/room.css?v=20261221b">
-  <link rel="stylesheet" href="css/booking.css?v=20261221b">
-  <link rel="stylesheet" href="css/guide.css?v=20261221b">
-  <link rel="stylesheet" href="css/theater.css?v=20261221b">
+  <link rel="stylesheet" href="css/style.css?v=room4">
+  <link rel="stylesheet" href="css/room.css?v=room4">
+  <link rel="stylesheet" href="css/booking.css?v=room4">
+  <link rel="stylesheet" href="css/guide.css?v=room4">
+  <link rel="stylesheet" href="css/theater.css?v=room4">
 </head>
 <body class="visitor">
   <header class="topbar">
@@ -41,12 +41,13 @@
       </div>
     </section>
     <section class="view active" id="view-buchung">
+      <div id="seat-page">
       <div class="intro-text">
         <div class="venue">Theaterkreis Kabäuske · Saison 2026</div>
         <h1>Platz reservieren</h1>
         <p>Pastor-Bouwmans-Haus · Neuss-Reuschenberg</p>
       </div>
-      <p class="notice"><strong>Testbetrieb</strong> Alle Termine 2026 sind vorbei. Probiere die Reservierung mit einem Testnamen aus. Es entsteht keine gültige Karte.</p>
+      <p class="notice"><strong>Testbetrieb</strong> Alle Termine 2026 sind vorbei. Probiere die Reservierung mit fiktiven Namen aus. Es entsteht keine gültige Karte.</p>
       <div class="book-grid">
         <section class="book-panel">
           <h2>Vorstellung wählen</h2>
@@ -73,8 +74,7 @@
         <form class="book-panel" id="reserve">
           <h2>Deine Reservierung</h2>
           <div class="ticket"><strong id="date-label"></strong><p id="summary"></p></div>
-          <p class="small muted">Wir vergeben automatisch einen Testnamen. Deine Buchung gilt 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a></p>
-          <label id="mail-field" hidden>E-Mail für die Bestätigung (optional)<input type="email" id="email" maxlength="254" placeholder="Nur deine eigene Adresse"></label>
+          <p class="small muted">Bitte nutze im Test erfundene Namen. Deine Buchung gilt 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a></p>
           <div id="conditions">
             <label for="note">Besondere Hinweise <small>(optional)</small></label>
             <textarea id="note" rows="2" maxlength="180" aria-describedby="note-help" disabled placeholder="z. B. Rollstuhlplatz oder stufenloser Zugang"></textarea>
@@ -83,20 +83,45 @@
             <p>Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Nur wenn du die Karte vor Ort kaufst, zahlst du in bar oder mit Karte.</p>
           </div>
           <p class="small" id="cancel-info" role="status"></p>
-          <button class="btn" id="submit-ticket" disabled>Kostenlos reservieren</button>
+          <button class="btn" id="submit-ticket" disabled>Weiter zu den Angaben →</button>
           <p role="alert" id="booking-error"></p>
-          <section id="receipt" hidden>
-            <h3>Testreservierung bestätigt</h3><p id="confirmation"></p>
-            <small>Stornocode sicher aufbewahren</small><code id="booking-id"></code>
-            <a id="download" download="Kabaeuske-Bestaetigung.html">Bestätigung speichern</a>
-            <p class="small" id="delivery"></p>
-          </section>
+
           <details><summary>Testreservierung stornieren</summary><p>Der Code storniert alle Plätze dieser Reservierung gemeinsam.</p>
             <p id="cancel-state" class="small">Wähle die passende Vorstellung und gib deinen Stornocode ein.</p>
             <input id="code" type="text" aria-label="Stornocode" placeholder="Stornocode">
             <button class="btn ghost" type="button" id="undo">Reservierung stornieren</button>
           </details>
         </form>
+      </div>
+      </div>
+      <section id="checkout" hidden>
+        <div class="intro-text"><div class="venue">Kabäuske · Reservierung</div>
+          <h1>Wer kommt mit?</h1><p id="checkout-date"></p>
+        </div>
+        <form id="checkout-form" class="book-panel" autocomplete="off">
+          <h2>Wer reserviert?</h2>
+          <p class="small muted">Testbetrieb · Bitte verwende nur erfundene Namen. Die Plätze sind erst nach der Bestätigung reserviert.</p>
+          <label>Name der buchenden Person<input required maxlength="70" id="booker" placeholder="Vor- und Nachname"></label>
+          <label id="mail-field">E-Mail für die Bestätigung (optional)<input type="email" id="email" maxlength="254" placeholder="Nur deine eigene Adresse"></label>
+          <p id="mail-status" class="small muted"></p>
+          <h2>Gäste und Plätze</h2>
+          <label class="same"><input type="checkbox" id="same" checked> Ich nutze den ersten Platz selbst</label>
+          <div id="guest-names"></div>
+          <div class="ticket"><strong id="checkout-total"></strong><p id="checkout-deadline"></p></div>
+          <p class="small">Kostenlose Reservierung ohne Kaufverpflichtung. Die Testdaten verfallen nach 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
+          <p id="checkout-error" role="alert"></p>
+          <div class="checkout-actions"><button type="button" class="btn ghost" id="back-pick">Zurück zur Auswahl</button>
+          <button class="btn" id="finish">Kostenlos reservieren</button></div>
+        </form>
+      </section>
+      <div id="success-page" hidden>
+          <section id="receipt" hidden>
+            <h3>Testreservierung bestätigt</h3><p id="confirmation"></p>
+            <small>Stornocode sicher aufbewahren</small><code id="booking-id"></code>
+            <a id="download" download="Kabaeuske-Bestaetigung.html">Bestätigung speichern</a>
+            <p class="small" id="delivery"></p>
+          </section>
+        <button class="btn" id="again">Weitere Reservierung</button>
       </div>
     </section>
   </main>
@@ -106,11 +131,11 @@
     <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></nav>
   </footer>
 
-  <script src="js/parse.js?v=20261221b"></script>
-  <script src="js/furniture.js?v=20261221b"></script>
-  <script src="js/season.js?v=20261221b"></script>
-  <script src="js/booking.js?v=20261221b"></script>
-  <script src="js/hall.js?v=20261221b"></script>
-  <script src="js/guide.js?v=20261221b"></script>
+  <script src="js/parse.js?v=room4"></script>
+  <script src="js/furniture.js?v=room4"></script>
+  <script src="js/season.js?v=room4"></script>
+  <script src="js/booking.js?v=room4"></script>
+  <script src="js/hall.js?v=room4"></script>
+  <script src="js/guide.js?v=room4"></script>
 </body>
 </html>

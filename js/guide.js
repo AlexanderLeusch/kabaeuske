@@ -7,7 +7,7 @@
     ['Vorstellung wählen','Wähle im Reiter „Buchung“ einen Termin. Die Zahl der verfügbaren Tickets gilt nur für diese Vorstellung.','<b>10. OKT</b><span>Samstag · 20 Uhr</span>'],
     ['Platz oder Ticket wählen','Mit „Platz selbst wählen“ bestimmst du Tisch und Stuhl. Bei „Nur Ticket reservieren“ übernimmt das Theater die Platzvergabe später. Wähle eine bis acht Personen. Du kannst einen fiktiven Platzwunsch unter „Besondere Hinweise“ eintragen.','<div class="guide-table">'+KabFurniture.tischSvg({nr:4,cap:8})+'</div>'],
     ['Deinen Stuhl auswählen','Bei freier Platzwahl klickst du zuerst auf den Tisch und dann auf eine Stuhlnummer. Grün bedeutet frei, Rot bedeutet belegt. Mit „Alle Tische“ kommst du zurück. Über „Plan“ wechselst du zur Übersicht in 2D. Deine Auswahl ist violett markiert. Bei einem flexiblen Ticket entfällt dieser Schritt.','<svg viewBox="0 0 30 34" width="54" aria-hidden="true"><use href="#wood-chair" x="15" y="1"/></svg><span>Tisch 4 · Platz 6</span>'],
-    ['Angaben prüfen','Prüfe Termin und Platz. Den Testnamen vergeben wir automatisch. Klicke auf „Kostenlos reservieren“. Die Reservierung ist kostenlos und ohne Kaufverpflichtung.','<b>12,00 €</b><span>Vor Ort · bar oder Karte</span>'],
+    ['Angaben prüfen','Prüfe Termin und Platz. Klicke auf „Weiter zu den Angaben“. Trage deinen fiktiven Namen und die Namen aller Mitgäste ein. Die E-Mail-Adresse ist optional. Klicke auf „Kostenlos reservieren“. Die Reservierung ist kostenlos und ohne Kaufverpflichtung.','<b>12,00 €</b><span>Vor Ort · bar oder Karte</span>'],
     ['Bestätigung sichern','Erst die Bestätigung sichert deine Buchung. Speichere sie direkt. Wenn der Versand verfügbar ist, kannst du zusätzlich deine E-Mail-Adresse angeben. Bis 14 Tage vor Beginn kannst du mit deinem Code die gesamte Reservierung stornieren. Für 2026 ist diese Frist abgelaufen.','<b>✓</b><span>Bestätigung</span>']
   ];
   const admin = [
@@ -38,6 +38,7 @@
       if (!document.body.classList.contains('visitor')) return;
       history.replaceState(null,'',button===tab?'#anleitung':'#buchung');
       visitorView(button===tab);
+      window.dispatchEvent(new Event('booking-navigation'));
     });
   }
   window.addEventListener('hashchange',()=>visitorView(location.hash==='#anleitung'));

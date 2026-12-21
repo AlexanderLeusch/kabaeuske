@@ -49,7 +49,7 @@
     }
     all.disabled = !focus;
     stage.disabled = focus === 'stage';
-    panel.querySelector('strong').textContent = detail ? 'Tisch '+focus : focus ? 'Blick von der Bühne' : 'Bühne ↓';
+    panel.querySelector('strong').textContent = detail ? 'Tisch '+focus : focus ? 'Blick zur Bühne' : 'Bühne ↓';
     view.draw(focus, (nr,n)=>{
       const table = data.get(nr);
       const target = n && !admin ? document.querySelector('#chairs [data-seat="'+n+'"]') : table;
@@ -78,7 +78,7 @@
     }
     try {
       if (!view) {
-        loading ||= import('./viewer.js?v=20261221b').then(m=>m.viewer(panel,rows,draw));
+        loading ||= import('./viewer.js?v=room4').then(m=>m.viewer(panel,rows,draw));
         view = await loading;
       }
       spatial.hidden = false;

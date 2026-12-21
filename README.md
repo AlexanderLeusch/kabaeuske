@@ -8,6 +8,8 @@ Theaterkreis -KABÄUSKE- e. V. · Neuss-Reuschenberg
 | Termin auswählen, Platz sichern oder später zuteilen lassen | Excel importieren, Sitzwünsche prüfen und Tischkarten drucken |
 | [Anleitung in fünf Schritten](https://alexanderleusch.github.io/kabaeuske/#anleitung) | [Projektanleitung](docs/WALKTHROUGH.md) · [Regelbuch](RULES.md) |
 
+[Gesamtes Projektwissen und Betriebsanleitung](PROJEKTWISSEN.md)
+
 ## Reservierungen für Besucher
 
 Die Terminauswahl zeigt die freien Karten je Vorstellung. Über **Aktualisieren** lädst du alle Zahlen neu. Die 3D-Ansicht zeigt den Saal von der Bühne aus. Wähle eine Tischnummer und dann einen freien Stuhl. Über **Plan** erreichst du die zweidimensionale Übersicht. Erst die Bestätigung sichert deine Reservierung für 24 Stunden im Testbetrieb.
@@ -47,7 +49,7 @@ GitHub Pages liefert die Oberfläche. Der separate Sites-Worker läuft mit D1 (B
 
 Den geheimen Wert BOOKING_ADMIN nur im Hosting hinterlegen. Vor einem Schlüsselwechsel lokale Pläne exportieren. Der Schlüssel dient auch zur Verschlüsselung des lokalen Plans.
 
-Für den geplanten Versand über GMX gibt es eine [Anleitung zur Einrichtung](backend/GMX.md). Bis zur Freischaltung bleibt der Download der Bestätigung verfügbar.
+Im Schritt **Weiter zu den Angaben** trägst du fiktive Namen für die buchende Person und alle Gäste ein. Bei aktivem [Windows-Versand über GMX](backend/GMX.md) kannst du die Bestätigung zusätzlich an deine eigene E-Mail-Adresse senden lassen. Der Download bleibt verfügbar.
 
 Der alternative [Resend-Versand](https://resend.com/docs/api-reference/emails/send-email) ist ausgeschaltet. Nach Einrichtung der Absenderdomain RESEND_API_KEY als Secret und MAIL_FROM als verifizierten Absender konfigurieren. Erst nach Einrichtung von Missbrauchsschutz, Prüfung der Vorlagen und Datenschutzinformationen SEND_CONFIRMATIONS auf 1 setzen und den Dienst neu veröffentlichen. Die E-Mail-Adresse wird dann für den Versand abgefragt. Sie wird nicht in der Buchungstabelle gespeichert. Ein Fehler im Versand macht die Buchung nicht rückgängig.
 
@@ -55,7 +57,7 @@ Der gemeinnützige Verein bietet ausschließlich kostenlose Reservierungen ohne 
 
 ## Datenschutz
 
-Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert Testname, Vorstellung, Sitzwahl, den Prüfwert des Buchungscodes, Zeitpunkt und Testbedingungen zentral. Öffentlich abrufbar sind nur freie Kapazität und belegte Platznummern. Keine echten Gästelisten oder Schlüssel ins Repository einchecken.
+Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert fiktive Namen, Gruppenzuordnung, optionale Hinweise, Vorstellung, Sitzwahl, den Prüfwert des Buchungscodes, Zeitpunkt und Testbedingungen zentral. Öffentlich abrufbar sind nur freie Kapazität und belegte Platznummern. Keine echten Gästelisten oder Schlüssel ins Repository einchecken.
 
 [Datenschutzhinweise](datenschutz.html) und [Impressum](impressum.html) sind öffentlich verfügbar. Testbuchungen verfallen nach 24 Stunden und werden beim nächsten Dienstzugriff aus der aktiven Datenbank gelöscht. Die Masteranmeldung endet nach 15 Minuten Inaktivität.
 

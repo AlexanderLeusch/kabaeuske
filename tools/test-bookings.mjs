@@ -57,6 +57,24 @@ assert.notEqual(adminRow.id,t.id);
 assert.match(adminRow.name,/^Testgast [A-F0-9]{8}$/);
 assert.notEqual(db.prepare('SELECT id FROM bookings LIMIT 1').get().id,t.id);
 const group = (seats,note='') => ({...ticket(seats[0]),seats,note});
+const named = {...group(['8-1','8-2']),booker:'Jörg Müller',names:['Aïcha O’Neil','Eva-Maria Weiß']};
+for (const bad of [null, 8, '', '  ', 'a'.repeat(71),' =SUM(A1)', '+Peter', '@Anna', '-2','<b>Eva</b>', 'Eva\nMeier']) {
+  assert.equal((await call({...named,booker:bad})).status,400);
+  assert.equal((await call({...named,names:['Paul',bad]})).status,400);
+}
+for (const mismatch of [{names:undefined},{booker:undefined},{names:['Paul']}]) {
+  assert.equal((await call({...named,...mismatch})).status,400);
+}
+assert.equal((await call(named)).status,201);
+assert.equal((await (await call(named)).json()).mail,'duplicate');
+assert.equal((await call({...named,booker:'Monika'})).status,409);
+assert.equal((await call({...named,names:[...named.names].reverse()})).status,409);
+const guests = (await (await call(undefined,undefined,env.BOOKING_ADMIN)).json()).filter(r=>r.group);
+assert.deepEqual(guests.map(r=>r.name),named.names);
+assert.deepEqual(guests.map(r=>r.seat),named.seats);
+assert.ok(guests.every(r=>r.booker === named.booker));
+assert.doesNotMatch(await (await call()).text(),/Müller|Weiß/);
+await call({id:named.id,cancel:true});
 for (const seats of [[],[null,'1-2'],['1-2','1-2'],Array(9).fill(null),['18-8']]) {
   assert.equal((await call(group(seats))).status,400);
 }
@@ -128,6 +146,8 @@ assert.match(Buffer.from(sent.at(-1).split('\r\n\r\n')[1],'base64').toString(),/
 env.sendGMX = async () => { throw new Error('SMTP'); };
 assert.equal((await (await call({...ticket(null),email:reservation.email})).json()).mail,'failed');
 assert.equal((await (await call()).json()).free,134);
+assert.equal((await (await call({...ticket(null),booker:'Marie',names:['Tina']})).json()).mail,'off');
+assert.doesNotMatch(JSON.stringify(db.prepare('SELECT * FROM bookings').all()),/guest@example.invalid/);
 Date.now = realNow;
 db.close();
 console.log('Buchungen, Bestätigung, Kapazität und Zugriffsrechte geprüft.');

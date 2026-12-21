@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const template = import('./receipt.mjs?v=20261221b').catch(()=>null);
+  const template = import('./receipt.mjs?v=room4').catch(()=>null);
   const {request} = KabSeason;
   const el = id => document.getElementById(id);
   const event = el('performance');
@@ -48,13 +48,15 @@
     const senior = event.value === '2026-09-28';
     el('pick').hidden = !fixed || senior;
     el('conditions').hidden = senior;
-    el('mail-field').hidden = senior || !inventory?.mail;
-    el('email').disabled = el('mail-field').hidden;
+    el('mail-field').hidden = senior;
+    el('mail-status').textContent = inventory?.mail ? 'Wir senden eine Bestätigung an diese Adresse.' : 'Der Versand-PC ist nicht verbunden. Du kannst die Bestätigung anschließend herunterladen.';
+    el('email').disabled = !inventory?.mail;
+
     el('date-label').textContent = date();
     const participants = count===1 ? '1 Person' : count+' Personen';
     el('summary').textContent = senior ? 'Seniorenvorstellung · Buchung noch nicht freigeschaltet' :
       participants+' · '+(fixed ? (selected.map(labelSeat).join(', ') || 'Bitte Platz wählen') : 'Platzvergabe durch das Team');
-    el('submit-ticket').textContent = senior ? 'Noch nicht buchbar' : 'Kostenlos reservieren';
+    el('submit-ticket').textContent = senior ? 'Noch nicht buchbar' : 'Weiter zu den Angaben →';
     el('submit-ticket').disabled = senior || sending || !inventory?.free || inventory.free < count || (fixed && selected.length !== count) || (!groupMode && (count>1 || note.value.trim()));
     if (!inventory) return;
     el('available').textContent = senior ? 'Noch nicht buchbar' : inventory.free ? inventory.free + ' von 136 Tickets verfügbar'+(count>inventory.free?' · Bitte Personenzahl reduzieren':'') : 'Ausgebucht';
@@ -150,39 +152,103 @@
     render();
     el('chairs').querySelector('[data-seat="'+e.target.dataset.seat+'"]').focus({preventScroll:true});
   };
-  el('reserve').onsubmit = async e => {
+  let ready=false;
+  const checkout=el('checkout-form');
+  function page() {
+    if (location.hash!=='#angaben') ready=false;
+    const details=location.hash==='#angaben' && ready;
+    const done=location.hash==='#bestaetigung' && !el('receipt').hidden;
+    el('seat-page').hidden=details || done;
+    el('checkout').hidden=!details;
+    el('success-page').hidden=!done;
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',page);
+  window.addEventListener('booking-navigation',page);
+  el('back-pick').onclick=()=>{location.hash='buchung';};
+  el('again').onclick=()=>{el('receipt').hidden=true;location.hash='buchung';};
+  function copyBooker() {
+    const first=el('guest-names').querySelector('input');
+    if (!first) return;
+    first.readOnly=el('same').checked;
+    if (first.readOnly) first.value=el('booker').value;
+  }
+  el('same').onchange=copyBooker;
+  el('booker').oninput=copyBooker;
+  el('reserve').onsubmit=e=>{
     e.preventDefault();
     if (el('submit-ticket').disabled) return;
+    const previous=new Map([...el('guest-names').querySelectorAll('input')].map(i=>[i.dataset.key,i.value]));
+    el('guest-names').replaceChildren();
+    for(let i=0;i<Number(quantity.value);i++){
+      const label=document.createElement('label'), input=document.createElement('input');
+      const key=fixed ? selected[i] : 'guest-'+i;
+      label.textContent=fixed ? labelSeat(key) : 'Gast '+(i+1)+' · spätere Zuteilung';
+      input.dataset.key=key;
+      input.value=previous.get(key)||'';
+      input.required=true; input.maxLength=70; input.placeholder='Vor- und Nachname';
+      label.append(input);
+      el('guest-names').append(label);
+    }
+    copyBooker();
+    el('checkout-date').textContent=date();
+    el('checkout-total').textContent=quantity.selectedOptions[0].text+' · Eintritt vor Ort '+el('total').textContent;
+    el('checkout-deadline').textContent=el('cancel-info').textContent;
+    el('checkout-error').textContent='';
+    ready=true;
+    location.hash='angaben';
+    page();
+  };
+  checkout.onsubmit = async e => {
+    e.preventDefault();
+    if (el('submit-ticket').disabled) return;
+    if (!ready || sending || el('checkout').hidden) return;
+    const booker=el('booker').value.trim();
+    const names=[...el('guest-names').querySelectorAll('input')].map(i=>i.value.trim());
+    if ([booker,...names].some(n=>!n || /^[=+@<>-]/.test(n) || /[<>]/.test(n))) {
+      el('checkout-error').textContent='Bitte gib für jede Person einen gültigen Namen ein.';
+      return;
+    }
     const seats = fixed ? [...selected] : Array(Number(quantity.value)).fill(null);
     const chosen = seats[0];
     const hint = note.value.trim();
     const email = inventory.mail ? el('email').value.trim() || undefined : undefined;
-    const signature = JSON.stringify([event.value,seats,hint,email]);
+    const signature = JSON.stringify([event.value,seats,hint,email,booker,names]);
     if (pending?.signature !== signature) pending = {signature,id:crypto.randomUUID()};
     sending = event.disabled = quantity.disabled = note.disabled = el('refresh').disabled = true;
     document.querySelectorAll('[name=choice]').forEach(input=>input.disabled=true);
     el('submit-ticket').disabled = true;
+    checkout.inert=true;
+    el('checkout-error').textContent='';
     const info = date()+' · '+el('summary').textContent;
     message('');
     try {
-      const result = await post({id:pending.id,email,terms:"reservation-only-test",seat:chosen,seats,note:hint});
+      const result = await post({id:pending.id,email,booker,names,terms:"reservation-only-test",seat:chosen,seats,note:hint});
       el('confirmation').textContent = info;
       el('receipt').hidden = false;
       el('booking-id').textContent = el('code').value = result.id;
       if (receiptURL) URL.revokeObjectURL(receiptURL);
-      const name = result.html.match(/Testgast [A-F0-9]{8}/)?.[0];
-      const receipt = (await template)?.confirmation({id:result.id,seat:chosen,seats,name},event.value);
-      receiptURL = URL.createObjectURL(new Blob([receipt?.html ?? result.html],{type:'text/html;charset=utf-8'}));
+      receiptURL = URL.createObjectURL(new Blob([result.html],{type:'text/html;charset=utf-8'}));
       el('download').href = receiptURL;
       el('delivery').textContent = result.mail === 'queued' ? 'Bestätigung zum Versand vorgemerkt. Bitte zusätzlich speichern.' :
         result.mail === 'accepted' ? 'Bestätigung an den Versanddienst übergeben.' :
         !email ? 'Bitte die Bestätigung hier speichern.' : 'Bitte die Bestätigung hier speichern. Versand nicht bestätigt.';
       el('email').value = '';
       pending = null; selected=[]; note.value=''; quantity.value='1';
-      el('receipt').scrollIntoView({block:'nearest'});
+      checkout.reset();
+      el('guest-names').replaceChildren();
+      ready=false;
+      history.replaceState(null,'','#bestaetigung');
+      page();
     } catch (err) {
-      message(err.message === '409' ? 'Dieser Platz oder Termin ist inzwischen ausgebucht.' : 'Keine Bestätigung erhalten. Bitte mit denselben Daten erneut versuchen.');
+      if (err.message==='409') {
+        message('Die gewählten Plätze sind nicht mehr gemeinsam verfügbar. Bitte prüfe die Auswahl.');
+        ready=false; location.hash='buchung';
+      } else {
+        el('checkout-error').textContent=err.message==='400'?'Bitte prüfe die Namen und die E-Mail-Adresse.':'Keine Bestätigung erhalten. Bitte mit denselben Daten erneut versuchen.';
+      }
     } finally {
+      checkout.inert=false;
       sending = event.disabled = el('refresh').disabled = false;
       document.querySelectorAll('[name=choice]').forEach(input=>input.disabled=false);
       await refresh();
