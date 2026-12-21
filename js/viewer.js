@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildRoom} from './auditorium.js?v=20261221c';
+import {buildRoom} from './auditorium.js?v=20261221d';
 
 export function viewer(panel,rows,resize) {
   const canvas=panel.querySelector('canvas'), pins=panel.querySelector('.pins');
@@ -39,9 +39,10 @@ export function viewer(panel,rows,resize) {
       camera.lookAt(0,2.03,6.1);
       camera.fov=2*Math.atan(Math.max(.31,.478/camera.aspect))*180/Math.PI;
     } else {
-      camera.position.set(0,9.45,12.4);
-      camera.lookAt(0,1.15,.42);
-      camera.fov=2*Math.atan(Math.max(.38,.60/camera.aspect))*180/Math.PI;
+      // Blick von der Bühne in den Saal, oben mit den Deckenbindern
+      camera.position.set(-.5,9.45,12.4);
+      camera.lookAt(-.5,2.52,.4);
+      camera.fov=2*Math.atan(Math.max(.425,.63/camera.aspect))*180/Math.PI;
     }
     camera.updateProjectionMatrix();
     renderer.render(scene,camera);

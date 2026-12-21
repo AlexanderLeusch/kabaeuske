@@ -58,7 +58,7 @@ Die Konfliktzahl erfasst unerwünschte Tischgemeinschaften und unerfüllte Anfor
 | Empore 3 | 15–18 | 7 | 28 |
 | **Saal** | **18 Tische** | | **136** |
 
-Die Übersicht blickt von der Bühne in den Saal. Hinten links liegt die leere Durchreiche mit der Aufschrift „Kellnerbar“. Eine Tischnummer öffnet die Stühle. „Alle Tische“ führt zurück. „Bühnenblick“ dreht die Perspektive um. Das bereitgestellte Bühnenfoto bildet die Beispielkulisse hinter den dreidimensionalen Möbeln. Die Stockwerke, Gänge, Türen, Geländer und Stuhlprofile orientieren sich an Fotos. Die Maße sind geschätzt. Für die tatsächliche Bestuhlung und Zugänglichkeit ist eine Prüfung vor Ort nötig.
+Die Übersicht blickt von der Bühne in den Saal. Links hinter der Doppeltür springt die Wand ein. Dort liegt die Kellnerbar mit Rollladen. Ein erhöhter Gang führt an ihr vorbei und hinter Empore 3 entlang. Darüber liegen die gebogenen Holzbinder. Eine Tischnummer öffnet die Stühle. „Alle Tische“ führt zurück. „Bühnenblick“ dreht die Perspektive um. Das bereitgestellte Bühnenfoto bildet die Beispielkulisse hinter den dreidimensionalen Möbeln. Die Stockwerke, Gänge, Türen, Geländer und Stuhlprofile orientieren sich an Fotos. Die Maße sind geschätzt. Für die tatsächliche Bestuhlung und Zugänglichkeit ist eine Prüfung vor Ort nötig.
 
 Ohne WebGL steht der zweidimensionale Plan bereit. Original-Logo, Violetttöne, warme Holztöne und Fensterrahmen verbinden Website, Tab-Symbol, Tischkarten und Bestätigungen.
 
