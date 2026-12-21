@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {setTimeout as pause} from 'node:timers/promises';
 import {sendGMX} from '../backend/gmx.mjs';
 
-const endpoint='https://kabaeuske-platzreservierung.alexander-leusch01.chatgpt.site/bridge';
+const endpoint='https://uefttrpgvbsfykjagcqg.supabase.co/functions/v1/buchung/bridge';
 function connect({hostname,port}) {
   const socket=tls.connect({host:hostname,servername:hostname,port,minVersion:'TLSv1.2',rejectUnauthorized:true});
   const streams=Duplex.toWeb(socket);

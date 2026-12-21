@@ -47,7 +47,7 @@ Vorlagen: [leere Vorlage](vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx) · [Beispi
 
 ## Betrieb und E-Mail
 
-GitHub Pages liefert die Oberfläche. Der separate Sites-Worker läuft mit D1 (Binding DB). GitHub-Pushes aktualisieren nur das Frontend automatisch. Für eine neue Datenbank zuerst backend/schema.sql und danach backend/0001_terms.sql sowie backend/0002_outbox.sql anwenden. Der Worker unter backend/worker.mjs verwendet backend/confirmation.mjs. Für Sites den Worker samt Abhängigkeiten aus backend/ und js/receipt.mjs als ein ES-Modul bündeln, den Worker separat veröffentlichen und die erlaubte Herkunft mit der GitHub-Pages-Domain abgleichen.
+GitHub Pages liefert die Oberfläche. Der Buchungsdienst läuft als Supabase Edge Function mit einer Postgres-Datenbank in Frankfurt. GitHub-Pushes aktualisieren nur das Frontend automatisch. Für eine neue Datenbank backend/supabase.sql im SQL-Editor ausführen. tools/Supabase-Einrichten.ps1 überträgt die Schlüssel und veröffentlicht den Dienst, nach Änderungen an backend/ oder js/receipt.mjs genügt der Schalter -NurFunktion.
 
 Den geheimen Wert BOOKING_ADMIN nur im Hosting hinterlegen. Vor einem Schlüsselwechsel lokale Pläne exportieren. Der Schlüssel dient auch zur Verschlüsselung des lokalen Plans.
 
@@ -55,7 +55,7 @@ Im Schritt **Weiter zu den Angaben** trägst du fiktive Namen für die buchende 
 
 Der alternative [Resend-Versand](https://resend.com/docs/api-reference/emails/send-email) ist ausgeschaltet. Nach Einrichtung der Absenderdomain RESEND_API_KEY als Secret und MAIL_FROM als verifizierten Absender konfigurieren. Erst nach Einrichtung von Missbrauchsschutz, Prüfung der Vorlagen und Datenschutzinformationen SEND_CONFIRMATIONS auf 1 setzen und den Dienst neu veröffentlichen. Die E-Mail-Adresse wird dann für den Versand abgefragt. Sie wird nicht in der Buchungstabelle gespeichert. Ein Fehler im Versand macht die Buchung nicht rückgängig.
 
-Der gemeinnützige Verein bietet ausschließlich kostenlose Reservierungen ohne Kaufverpflichtung an. Vor der nächsten Saison die [Hostingbedingungen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) und die Verarbeitung mit allen Dienstleistern klären. Außerdem die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Worker aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor der Freigabe mit der tatsächlichen Bestuhlung abgleichen.
+Der gemeinnützige Verein bietet ausschließlich kostenlose Reservierungen ohne Kaufverpflichtung an. Vor der nächsten Saison die [Hostingbedingungen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) und die Verarbeitung mit allen Dienstleistern klären. Außerdem die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Buchungsdienst aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor der Freigabe mit der tatsächlichen Bestuhlung abgleichen.
 
 ## Datenschutz
 

@@ -84,7 +84,7 @@ Der Browser speichert den aktuellen Plan verschlüsselt auf dem Gerät. Der Mast
 ```text
 GitHub Pages
   ├─ Öffentliche Buchung und Anleitung
-  │    └─ HTTPS → Sites-Worker → D1-Datenbank je Vorstellung gefiltert
+  │    └─ HTTPS → Supabase Edge Function → Postgres-Datenbank je Vorstellung gefiltert
   │                     └─ Bestätigung als HTML und E-Mail
   └─ Masterzugang
        ├─ Geschützter Abruf → lokale Kopie der Buchungen
@@ -114,10 +114,10 @@ GitHub Pages
 ## Prüfung und Veröffentlichung
 
 1. Installiere mit npm install die Entwicklungsabhängigkeiten. Verwende für die Buchungstests Node.js ab 22.13.
-2. Führe npm test aus. Die Buchungstests arbeiten mit einer temporären SQLite-Datenbank und prüfen unter anderem die 137. Buchung, Doppelplätze, getrennte Termine, Bestätigung und Zugriffsrechte.
+2. Führe npm test aus. Die Buchungstests arbeiten mit temporären Datenbanken (SQLite und Postgres) und prüfen unter anderem die 137. Buchung, Doppelplätze, getrennte Termine, Bestätigung und Zugriffsrechte.
 3. Starte die Oberfläche bei Bedarf mit node tools/serve.mjs. Der öffentliche Dienst erlaubt Browserzugriffe von der GitHub-Pages-Domain. Für lokale Tests der Buchung node tools/serve.mjs --test verwenden. Der Buchungsdienst läuft dann im Arbeitsspeicher, der Masterschlüssel lautet test.
 4. Prüfe am Desktop und auf dem Handy die beiden Buchungswege, einen bereits vergebenen Stuhl, einen Terminwechsel, die abgelaufene Stornofrist und die Masteransicht. Verwende ausschließlich fiktive Testdaten und entferne nur deine eigenen Testbuchungen.
-5. GitHub Pages veröffentlicht die Oberfläche aus main. Der Worker wird separat über Sites veröffentlicht. Bei Backend-Änderungen den Code aus backend als ES-Modul bündeln, ausstehende Datenbankänderungen einbeziehen und die aktive Version prüfen. Einzelheiten zur Konfiguration stehen in der [README](../README.md#betrieb-und-e-mail).
+5. GitHub Pages veröffentlicht die Oberfläche aus main. Der Buchungsdienst wird separat mit tools/Supabase-Einrichten.ps1 -NurFunktion veröffentlicht. Bei Backend-Änderungen ausstehende Datenbankänderungen einbeziehen und die aktive Version prüfen. Einzelheiten zur Konfiguration stehen in der [README](../README.md#betrieb-und-e-mail).
 6. Bei Änderungen an Rollen, Terminen, Preisen, Abläufen oder Schnittstellen auch Regelbuch, diese Anleitung und den visuellen Reiter prüfen. Beim Saisonwechsel Datumsliste, serverseitige Terminprüfung, Preise, Texte, Uhrzeiten und Tests gemeinsam aktualisieren.
 
 ## Datenschutz und Testbetrieb

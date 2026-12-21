@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const base = 'https://kabaeuske-platzreservierung.alexander-leusch01.chatgpt.site';
+  const base = 'https://uefttrpgvbsfykjagcqg.supabase.co/functions/v1/buchung';
   const el = id => document.getElementById(id);
   const event = el('performance');
   const dates = ['09-25','09-26','09-27','09-28','10-02','10-03','10-04','10-08','10-09','10-10','10-11','10-15','10-16','10-17','10-18'];

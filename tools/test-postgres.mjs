@@ -1,0 +1,90 @@
+// node tools/test-postgres.mjs. Prüft den Buchungsdienst gegen Postgres (PGlite, im Arbeitsspeicher).
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
+import worker from '../backend/worker.mjs';
+import { postgresDB } from '../backend/postgres.mjs';
+import { newCode } from '../js/receipt.mjs';
+
+const realNow = Date.now;
+Date.now = () => Date.parse('2026-09-01T12:00:00Z'); // innerhalb der Stornofrist
+const pg = new PGlite();
+const schema = readFileSync(new URL('../backend/supabase.sql', import.meta.url), 'utf8');
+await pg.exec(schema);
+await pg.exec(schema); // zweite Ausführung ohne Fehler
+await pg.exec('SET search_path = kabaeuske');
+const env = {
+  BOOKING_ADMIN: crypto.randomUUID(), MAIL_BRIDGE_TOKEN: crypto.randomUUID(),
+  DB: postgresDB(work => pg.transaction(tx => work(async (text, values) => {
+    const r = await tx.query(text, values);
+    return { rows: r.rows, count: r.affectedRows };
+  })))
+};
+const show = '2026-09-25';
+const call = (path, { data, headers = {}, method = data ? 'POST' : 'GET' } = {}) => worker.fetch(new Request('https://x.test' + path + '?show=' + show, {
+  method, headers: { 'Content-Type': 'application/json', ...headers }, body: data && JSON.stringify(data) }), env);
+let guest = 0;
+const book = (seats, extra = {}) => {
+  const data = { id: newCode(), email: `gast${++guest}@example.invalid`, terms: 'reservation-only-test', seat: seats[0], seats,
+    booker: 'Anna Becker', names: seats.map((_, i) => 'Gast Nummer' + 'abcdefgh'[i]), note: 'Wünsche: vorne', ...extra };
+  return call('/tickets', { data }).then(r => ({ data, status: r.status, r }));
+};
+const state = async () => (await call('/tickets')).json();
+const bridge = token => call('/bridge', { method: 'POST', headers: { Authorization: 'Bearer ' + (token || env.MAIL_BRIDGE_TOKEN) } });
+
+assert.deepEqual(await state(), { groups: true, shortCodes: true, mail: false, free: 136, taken: [] });
+assert.equal((await bridge('falsch')).status, 403);
+assert.deepEqual(await (await bridge()).json(), {});
+assert.deepEqual(await (await bridge()).json(), {}); // zweites Lebenszeichen
+assert.equal((await state()).mail, true);
+
+// Gruppe mit Plätzen, Wiederholung, Konflikt ohne Teilbuchung
+const first = await book(['4-5', '4-6']);
+assert.equal(first.status, 201);
+assert.equal((await first.r.json()).mail, 'queued');
+const again = await call('/tickets', { data: first.data });
+assert.equal(again.status, 201);
+assert.equal((await again.json()).mail, 'duplicate');
+assert.equal((await book(['4-7', '4-6'])).status, 409);
+assert.deepEqual((await state()).taken.sort(), ['4-5', '4-6']);
+assert.equal((await book(['5-1'], { email: undefined })).status, 400);
+
+// Verwaltung und Mailauftrag
+assert.equal((await call('/admin', { headers: { 'X-Booking-Key': 'falsch' } })).status, 403);
+const list = await (await call('/admin', { headers: { 'X-Booking-Key': env.BOOKING_ADMIN } })).json();
+assert.deepEqual(list.map(x => [x.booker, x.seat, x.note, x.group]), [['Anna Becker', '4-5', 'Wünsche: vorne', 'Gruppe 1'], ['Anna Becker', '4-6', 'Wünsche: vorne', 'Gruppe 1']]);
+const stored = JSON.stringify((await pg.query('SELECT * FROM bridge_jobs')).rows) + JSON.stringify((await pg.query('SELECT * FROM bookings')).rows);
+assert.ok(!stored.includes(first.data.id) && !stored.includes(first.data.email));
+const job = await (await bridge()).json();
+assert.equal(job.to, first.data.email);
+assert.ok(job.html.includes(first.data.id));
+assert.deepEqual(await (await bridge()).json(), {});
+
+// Stornierung entfernt Plätze und wartende Mail
+const second = await book([null, null, null]);
+assert.equal(second.status, 201);
+assert.equal((await call('/tickets', { data: { id: second.data.id, cancel: true } })).status, 200);
+assert.deepEqual(await (await bridge()).json(), {});
+assert.equal((await state()).free, 134);
+
+// 20 gleichzeitige Achtergruppen auf 134 Plätze, danach ein Stuhl für zwei
+const rush = await Promise.all(Array.from({ length: 20 }, () => book(Array(8).fill(null))));
+assert.equal(rush.filter(x => x.status === 201).length, 16);
+assert.equal(rush.filter(x => x.status === 409).length, 4);
+assert.equal((await state()).free, 6);
+const race = await Promise.all([book(['9-1']), book(['9-1'])]);
+assert.deepEqual(race.map(x => x.status).sort(), [201, 409]);
+
+// Ablauf nach 24 Stunden
+await pg.exec('UPDATE bookings SET created = created - 86401');
+assert.equal((await state()).free, 136);
+assert.equal((await pg.query('SELECT count(*)::int AS n FROM bridge_jobs')).rows[0].n, 0);
+
+// Öffentliche Rollen kommen nicht an die Daten
+await pg.exec('CREATE ROLE anon');
+await pg.exec('SET ROLE anon');
+await assert.rejects(pg.query('SELECT * FROM kabaeuske.bookings'), /permission denied/);
+await pg.exec('RESET ROLE');
+Date.now = realNow;
+console.log('Buchungsdienst mit Postgres geprüft.');
+await pg.close();

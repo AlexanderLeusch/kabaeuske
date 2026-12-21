@@ -72,11 +72,12 @@ Ohne WebGL steht der zweidimensionale Plan bereit. Original-Logo, Violetttöne, 
 | `js/parse.js`, `js/allocate.js` | Listen einlesen, Wünsche erkennen und Gruppen verteilen |
 | `js/auditorium.js`, `js/viewer.js`, `js/hall.js`, `js/furniture.js` | 3D-Geometrie, Kamera, Auswahl und Plan |
 | `css/`, `images/` | Gestaltung, Logo und Bildvorlagen |
-| `backend/worker.mjs`, `backend/*.sql` | Verfügbarkeit, Reservierung, Fristen, Verwaltung und D1-Datenbank |
+| `backend/worker.mjs` | Verfügbarkeit, Reservierung, Fristen und Verwaltung |
+| `backend/supabase.sql`, `backend/supabase.mjs`, `backend/postgres.mjs` | Tabellen, Einstieg der Edge Function und Verbindung zu Postgres |
 | `js/receipt.mjs`, `backend/confirmation.mjs` | Gemeinsame deutschsprachige Vorlage für Download und Mail |
 | `backend/outbox.mjs`, `backend/gmx.mjs`, `tools/GMX-Start.ps1`, `tools/mail-pc.mjs` | Geschützte Warteschlange und Versand auf dem Windows-PC |
 
-GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Der separate Sites-Dienst unter `kabaeuske-platzreservierung.alexander-leusch01.chatgpt.site` verwaltet die Daten. Eine Änderung auf GitHub aktualisiert den Dienst nicht automatisch. Bei einer neuen Datenbank zuerst schema.sql, dann 0001_terms.sql und 0002_outbox.sql anwenden. Den Worker mit seinen Abhängigkeiten einschließlich receipt.mjs bündeln und separat veröffentlichen. DB, erlaubte Herkunft und die Geheimnisse BOOKING_ADMIN und MAIL_BRIDGE_TOKEN prüfen. Niemals Schlüssel, echte Listen oder Kennwörter veröffentlichen.
+GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Die Supabase Edge Function `buchung` im Projekt „Kabaeuske Reservierung“ (Frankfurt) verwaltet die Daten. Das Schema `kabaeuske` ist nicht über die Data API erreichbar. Eine Änderung auf GitHub aktualisiert den Dienst nicht automatisch. Bei einer neuen Datenbank `backend/supabase.sql` im SQL-Editor ausführen. `tools/Supabase-Einrichten.ps1` überträgt die Geheimnisse BOOKING_ADMIN und MAIL_BRIDGE_TOKEN und veröffentlicht den Dienst, nach Änderungen genügt der Schalter `-NurFunktion`. Kostenlose Projekte pausiert Supabase nach etwa sieben Tagen ohne Nutzung. Dann im Supabase-Dashboard wieder starten. schema.sql, 0001_terms.sql und 0002_outbox.sql gehören zum früheren Dienst und zu den SQLite-Tests. Niemals Schlüssel, echte Listen oder Kennwörter veröffentlichen.
 
 **Datenschutz.** Öffentlich sieht man nur Kontingente und belegte Nummern. Intern werden fiktive Namen, Gruppe, Termin, Plätze, Hinweise, Zeitpunkt, Testbedingungen und ein Prüfwert des Codes verarbeitet. Der lokale Plan ist mit dem Masterschlüssel geschützt. Die E-Mail-Adresse wird für den Versand verwendet und nicht in der Buchungstabelle abgelegt. Hinweise fehlen bewusst in der Mail. Für Downloads, Ausdrucke und Postfächer gelten eigene Löschwege. Siehe [Datenschutz](https://alexanderleusch.github.io/kabaeuske/datenschutz.html) und [Impressum](https://alexanderleusch.github.io/kabaeuske/impressum.html).
 
@@ -84,7 +85,7 @@ GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Der separate Sites
 
 Auf dem eingerichteten Windows-PC im Projektordner `pwsh -NoProfile -STA -File .\tools\GMX-Start.ps1` ausführen. Im Fenster anmelden und es geöffnet lassen. Der PC muss aktiv und online bleiben. Das Passwort gehört ausschließlich in die lokale Anmeldung. Der Helfer meldet sich regelmäßig beim Server. Nach 45 Sekunden ohne Lebenszeichen weist die Seite auf den fehlenden Versand hin.
 
-Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten und einmalig abgeholt. Diese Frist, die serverseitige E-Mail-Pflicht und die kurzen Stornocodes (Format K7MF-3QX9) gelten erst, wenn der Worker neu veröffentlicht ist. Bis dahin verfallen Aufträge nach zehn Minuten. Es gelten höchstens drei Nachrichten je Empfänger und 30 insgesamt pro zehn Minuten. Die Annahme durch GMX ist keine Zustellgarantie. Bei einem Problem den Download verwenden und keine zweite Reservierung anlegen. [Einrichtung und Fehlerhilfe](backend/GMX.md).
+Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten und einmalig abgeholt. Es gelten höchstens drei Nachrichten je Empfänger und 30 insgesamt pro zehn Minuten. Die Annahme durch GMX ist keine Zustellgarantie. Bei einem Problem den Download verwenden und keine zweite Reservierung anlegen. [Einrichtung und Fehlerhilfe](backend/GMX.md).
 
 ## 7. Prüfen und weiterentwickeln
 

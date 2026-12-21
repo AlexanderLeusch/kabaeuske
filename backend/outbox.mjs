@@ -60,7 +60,7 @@ export async function bridge(req,env) {
   if (!bridgeConfigured(env) || req.headers.get('Authorization') !== 'Bearer ' + env.MAIL_BRIDGE_TOKEN) return respond({},403);
   try {
     const db = env.DB;
-    await db.prepare('INSERT OR REPLACE INTO bridge_heartbeat(id,seen) VALUES(1,unixepoch())').run();
+    await db.prepare('INSERT INTO bridge_heartbeat(id,seen) VALUES(1,unixepoch()) ON CONFLICT(id) DO UPDATE SET seen=excluded.seen').run();
     await bridgeCleanup(db);
     // DELETE RETURNING entnimmt auch bei paralleler Abholung höchstens einmal.
     const row = await db.prepare(`DELETE FROM bridge_jobs WHERE booking=(
