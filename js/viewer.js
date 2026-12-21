@@ -1,5 +1,5 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildRoom} from './auditorium.js';
+import {buildRoom} from './auditorium.js?v=20261221c';
 
 export function viewer(panel,rows,resize) {
   const canvas=panel.querySelector('canvas'), pins=panel.querySelector('.pins');
@@ -8,6 +8,17 @@ export function viewer(panel,rows,resize) {
   Object.assign(renderer.shadowMap,{enabled:true,autoUpdate:false,needsUpdate:true,type:T.PCFSoftShadowMap});
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(45,1,.05,60);
   const {positions,roof,front}=buildRoom(scene,rows,resize);
+  const scenery = new T.Mesh(new T.PlaneGeometry(12.75,5.24),new T.MeshBasicMaterial({color:0x421832}));
+  scenery.rotation.y=Math.PI;
+  scenery.position.set(0,2.7,6.1);
+  scene.add(scenery);
+  new T.TextureLoader().load('images/buehne.webp',texture=>{
+    texture.colorSpace=T.SRGBColorSpace;
+    scenery.material.map=texture;
+    scenery.material.color.set(0xffffff);
+    scenery.material.needsUpdate=true;
+    resize();
+  });
   new ResizeObserver(resize).observe(canvas.parentElement);
   function draw(focus,get,admin) {
     const w=canvas.clientWidth,h=canvas.clientHeight;
@@ -15,24 +26,22 @@ export function viewer(panel,rows,resize) {
     if (canvas.width!==Math.floor(w*renderer.getPixelRatio()) || canvas.height!==Math.floor(h*renderer.getPixelRatio())) renderer.setSize(w,h,false);
     const detail=positions.find(p=>p.nr===focus);
     camera.aspect=w/h;
-    // Bühnenblick: Kulisse und Dach zeigen, das von hinten gesehene Podium ausblenden.
     roof.visible=focus==='stage';
+    scenery.visible=roof.visible;
     front.visible=!roof.visible;
-    renderer.shadowMap.needsUpdate=true;
     if (detail) {
       const {x,y,z}=detail.center;
       camera.position.set(x,y+2.55,z+2.55);
       camera.lookAt(x,y-.22,z+.17);
       camera.fov=2*Math.atan(Math.max(.315,.39/camera.aspect))*180/Math.PI;
     } else if (roof.visible) {
-      // Augenhöhe auf Empore 3, zwischen den beiden mittleren Tischen von Empore 2
-      camera.position.set(0,2.95,-4.75);
-      camera.lookAt(0,1.55,7.4);
-      camera.fov=2*Math.atan(Math.max(.31,.5/camera.aspect))*180/Math.PI;
+      camera.position.set(0,2.96,-7.82);
+      camera.lookAt(0,2.03,6.1);
+      camera.fov=2*Math.atan(Math.max(.31,.478/camera.aspect))*180/Math.PI;
     } else {
-      camera.position.set(0,8.5,12.8);
-      camera.lookAt(0,1.06,1.25);
-      camera.fov=2*Math.atan(Math.max(.345,.565/camera.aspect))*180/Math.PI;
+      camera.position.set(0,9.45,12.4);
+      camera.lookAt(0,1.15,.42);
+      camera.fov=2*Math.atan(Math.max(.38,.60/camera.aspect))*180/Math.PI;
     }
     camera.updateProjectionMatrix();
     renderer.render(scene,camera);

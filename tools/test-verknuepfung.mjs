@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const XLSX = require('../vendor/xlsx.full.min.js');
 const P = require('../js/parse.js');
 const A = require('../js/allocate.js');
-const { toGuests, workbook } = require('../js/gaesteliste.js');
+const { toGuests, workbook, packNote, unpackNote, splitName, NOTE_LIMIT } = require('../js/gaesteliste.js');
 
 const db = new DatabaseSync(':memory:');
 for (const file of ['schema.sql', '0001_terms.sql', '0002_outbox.sql']) db.exec(readFileSync(new URL('../backend/' + file, import.meta.url), 'utf8'));
@@ -26,27 +26,28 @@ const post = data => worker.fetch(new Request(url('tickets'), {
   method: 'POST', headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify({ id: crypto.randomUUID(), terms: 'reservation-only-test', ...data })
 }), env);
-const person = name => { const p = name.split(' '); return { vorname: p[0], nachname: p.slice(1).join(' ') }; };
-const book = (names, wishes, seats = names.map(() => null), note = '') =>
-  post({ seat: seats[0], seats, note, guests: names.map(person), wishes });
+const book = (names, wishes = {}, hint = '', seats = names.map(() => null), booker = names[0]) => {
+  const note = packNote(wishes, hint);
+  assert.ok(note.length <= NOTE_LIMIT);
+  return post({ email: crypto.randomUUID().slice(0, 8) + '@example.invalid', seat: seats[0], seats, note, booker, names });
+};
 
-// Gültige Reservierungen
-for (const [names, wishes, seats, note] of [
-  [['Anna Becker', 'Paul Becker', 'Mia Becker'], { mit: ['Gabi Roth'], verein: 'Kegelclub Alle Neune', bereich: 'vorne' }, undefined, 'Geburtstag'],
+// Wünsche überstehen den Weg durch das Hinweisfeld
+assert.deepEqual(unpackNote(packNote({ mit: ['Gabi Roth'], nicht: ['Uwe Brandt'], bereich: 'empore', rand: true, verein: 'Club 9' }, 'Torte | Kerzen')),
+  { wishes: ['mit Gabi Roth', 'nicht mit Uwe Brandt', 'Empore', 'Randplatz'], verein: 'Club 9', hint: 'Torte | Kerzen' });
+assert.equal(packNote({}, 'Nur ein Hinweis'), 'Nur ein Hinweis');
+assert.deepEqual(splitName('Karin von der Heide'), { vorname: 'Karin', nachname: 'von der Heide' });
+assert.deepEqual(splitName('Anna Lena Becker'), { vorname: 'Anna Lena', nachname: 'Becker' });
+
+for (const [names, ...rest] of [
+  [['Anna Becker', 'Paul Becker', 'Mia Becker'], { mit: ['Gabi Roth'], verein: 'Kegelclub Alle Neune', bereich: 'vorne' }, 'Geburtstag', undefined, 'Petra Becker'],
   [['Gabi Roth', 'Jens Roth'], { nicht: ['Uwe Brandt'] }],
   [['Uwe Brandt'], { rand: true }],
   [['Karin von der Heide', 'Max von der Heide'], { stufenlos: true }],
-  [['Lea Sommer', 'Tim Sommer'], { verein: 'Kegelclub Alle Neune' }],
-  [['Ole Winter'], { verein: 'kegelclub alle neune', mit: ['Karin von der Heide'] }],
-  [['Rosa Klein', 'Emil Klein'], {}, ['12-3', '12-4']]
-]) assert.equal((await book(names, wishes, seats, note)).status, 201, names[0]);
-
-// Unzulässige Angaben werden abgelehnt
-for (const [names, wishes] of [
-  [['=1+1 Formel'], {}], [['Nur '], {}], [['Ute Test'], { bereich: 'balkon' }], [['Ute Test'], { mit: ['a', 'b', 'c', 'd'] }],
-  [['Ute Test'], { verein: '=HYPERLINK("x")' }], [['Ute Test'], { stufenlos: true, bereich: 'empore' }]
-]) assert.equal((await book(names, wishes)).status, 400, JSON.stringify([names, wishes]));
-assert.equal((await post({ seat: null, seats: [null, null], guests: [person('Ute Test')] })).status, 400);
+  [['Lea Sommer', 'Tim Sommer'], { verein: 'Tennis 09' }],
+  [['Ole Winter'], { verein: 'tennis 09', mit: ['Karin von der Heide'] }],
+  [['Rosa Klein', 'Emil Klein'], {}, '', ['12-3', '12-4']]
+]) assert.equal((await book(names, ...rest)).status, 201, names[0]);
 
 const rows = await (await worker.fetch(new Request(url('admin'), { headers: { 'X-Booking-Key': 'test' } }), env)).json();
 assert.equal(rows.length, 13);
@@ -61,6 +62,8 @@ const pick = g => [g.vorname, g.nachname, g.gruppe, g.praef, g.bemerkung];
 assert.deepEqual(data.guests.map(pick), toGuests(rows).map(pick));
 
 const at = (name, list = data.guests) => list.findIndex(g => `${g.vorname} ${g.nachname}` === name);
+assert.equal(data.guests[at('Anna Becker')].bemerkung, 'Reserviert von Petra Becker · Geburtstag');
+assert.equal(data.guests[at('Paul Becker')].praef + data.guests[at('Paul Becker')].bemerkung, '');
 const prefs = P.analyze(data.guests);
 assert.deepEqual(prefs.flatMap(p => p.warnings), []);
 const names = refs => refs.flatMap(t => t.ids.map(i => `${data.guests[i].vorname} ${data.guests[i].nachname}`));

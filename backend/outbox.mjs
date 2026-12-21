@@ -1,3 +1,4 @@
+// Ein Auftrag wartet so lange wie seine Testbuchung, falls der Versand-PC gerade nicht läuft.
 // Der Windows-PC holt Aufträge ab. Der Browser erhält keinen Zugriff auf die Queue.
 const bridgeEncoder = new TextEncoder();
 const bridgeBytes = text => Uint8Array.from(atob(text), c => c.charCodeAt(0));
@@ -15,7 +16,7 @@ async function bridgeKey(env) {
   return crypto.subtle.importKey('raw', hash, 'AES-GCM', false, ['encrypt','decrypt']);
 }
 async function bridgeCleanup(db) {
-  await db.prepare('DELETE FROM bridge_jobs WHERE created<=unixepoch()-600').run();
+  await db.prepare('DELETE FROM bridge_jobs WHERE created<=unixepoch()-86400').run();
   await db.prepare(`DELETE FROM bridge_history WHERE created<=unixepoch()-600
     AND NOT EXISTS (SELECT 1 FROM bookings WHERE id=bridge_history.booking)`).run();
 }
@@ -42,11 +43,10 @@ export async function enqueue(env, email, receipt, key) {
     const hmac = await crypto.subtle.importKey('raw',bridgeEncoder.encode(env.MAIL_BRIDGE_TOKEN),
       {name:'HMAC',hash:'SHA-256'},false,['sign']);
     const recipient = bridgeBase64(await crypto.subtle.sign('HMAC',hmac,bridgeEncoder.encode(email.toLowerCase())));
-    // Ein Schreibvorgang prüft Heartbeat, Buchung, Doppelversand und beide Limits.
+    // Ein Schreibvorgang prüft Buchung, Doppelversand und beide Limits.
     const result = await db.prepare(`INSERT INTO bridge_jobs(booking,payload,nonce,recipient)
       SELECT ?,?,?,?
-      WHERE EXISTS (SELECT 1 FROM bridge_heartbeat WHERE id=1 AND seen>unixepoch()-45)
-      AND EXISTS (SELECT 1 FROM bookings WHERE id=? AND created>unixepoch()-86400)
+      WHERE EXISTS (SELECT 1 FROM bookings WHERE id=? AND created>unixepoch()-86400)
       AND NOT EXISTS (SELECT 1 FROM bridge_history WHERE booking=?)
       AND (SELECT count(*) FROM bridge_history WHERE created>unixepoch()-600)<30
       AND (SELECT count(*) FROM bridge_history WHERE created>unixepoch()-600 AND recipient=?)<3`)
@@ -65,7 +65,7 @@ export async function bridge(req,env) {
     // DELETE RETURNING entnimmt auch bei paralleler Abholung höchstens einmal.
     const row = await db.prepare(`DELETE FROM bridge_jobs WHERE booking=(
       SELECT j.booking FROM bridge_jobs j JOIN bookings b ON b.id=j.booking
-      WHERE j.created>unixepoch()-600 AND b.created>unixepoch()-86400
+      WHERE j.created>unixepoch()-86400 AND b.created>unixepoch()-86400
       ORDER BY j.created,j.rowid LIMIT 1
     ) RETURNING booking,nonce,payload`).first();
     if (!row) return respond();

@@ -8,6 +8,8 @@ Theaterkreis -KABÄUSKE- e. V. · Neuss-Reuschenberg
 | Termin auswählen, Platz sichern oder später zuteilen lassen | Excel importieren, Sitzwünsche prüfen und Tischkarten drucken |
 | [Anleitung in fünf Schritten](https://alexanderleusch.github.io/kabaeuske/#anleitung) | [Projektanleitung](docs/WALKTHROUGH.md) · [Regelbuch](RULES.md) |
 
+[Gesamtes Projektwissen und Betriebsanleitung](PROJEKTWISSEN.md)
+
 ## Reservierungen für Besucher
 
 Die Terminauswahl zeigt die freien Karten je Vorstellung. Über **Aktualisieren** lädst du alle Zahlen neu. Die 3D-Ansicht zeigt den Saal von der Bühne aus. Wähle eine Tischnummer und dann einen freien Stuhl. Über **Plan** erreichst du die zweidimensionale Übersicht. Erst die Bestätigung sichert deine Reservierung für 24 Stunden im Testbetrieb.
@@ -20,7 +22,7 @@ Je Vorstellung stehen 136 Plätze zur Verfügung. Besucher wählen einen nummeri
 
 Die Startseite **Wer sitzt wo?** zeigt **Excel-Import** und Vorlagen sofort. Erst zum Einlesen oder Bearbeiten meldest du dich an. Direkt daneben findest du die **Anleitung**. Über **Gästeliste**, **Tische** und **Saalplan** bearbeitest du die Verteilung.
 
-Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html) mit dem Masterschlüssel anmelden. Im Saalplan die Vorstellung auswählen und **Laden & verteilen** drücken. Das übernimmt die Reservierungen und verteilt flexible Tickets automatisch. Bestehende Pläne werden erst nach Rückfrage ersetzt. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
+Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html) mit dem Masterschlüssel anmelden. Im Saalplan die Vorstellung auswählen und **Laden & verteilen** drücken. Das übernimmt die Reservierungen und verteilt flexible Tickets automatisch. Mit **Als Excel speichern** entsteht aus denselben Reservierungen eine Gästeliste, die der Excel-Import direkt öffnet. Bestehende Pläne werden erst nach Rückfrage ersetzt. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
 
 ### Von der Excel-Datei zur Tischkarte
 
@@ -38,6 +40,8 @@ Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.ht
 | Gruppe / Buchung | nein | gleicher Eintrag = sitzt sicher am selben Tisch |
 | Präferenzen | nein | Freitext, z. B. `mit Familie Becker; vorne`, `nicht neben Uwe Brandt`, `barrierefrei`, `Tisch 12` |
 | Bemerkung | nein | wird nur angezeigt und exportiert |
+| Fester Tisch, Fester Platz | nein | selbst gewählter Stuhl aus der Reservierung, bleibt gesperrt |
+| Verein | nein | Information aus der Reservierung |
 
 Vorlagen: [leere Vorlage](vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx) · [Beispiel mit fiktiven Gästen](vorlage/Kabaeuske_Gaesteliste_Beispiel.xlsx). Das Blatt „Anleitung“ erklärt alle erkannten Formulierungen.
 
@@ -47,7 +51,7 @@ GitHub Pages liefert die Oberfläche. Der separate Sites-Worker läuft mit D1 (B
 
 Den geheimen Wert BOOKING_ADMIN nur im Hosting hinterlegen. Vor einem Schlüsselwechsel lokale Pläne exportieren. Der Schlüssel dient auch zur Verschlüsselung des lokalen Plans.
 
-Für den geplanten Versand über GMX gibt es eine [Anleitung zur Einrichtung](backend/GMX.md). Bis zur Freischaltung bleibt der Download der Bestätigung verfügbar.
+Im Schritt **Weiter zu den Angaben** trägst du fiktive Namen für die buchende Person und alle Gäste ein. Die E-Mail-Adresse ist Pflicht. Der [Windows-Versand über GMX](backend/GMX.md) schickt die Bestätigung dorthin. Dafür muss der Versand-PC angemeldet sein. Der Download bleibt verfügbar.
 
 Der alternative [Resend-Versand](https://resend.com/docs/api-reference/emails/send-email) ist ausgeschaltet. Nach Einrichtung der Absenderdomain RESEND_API_KEY als Secret und MAIL_FROM als verifizierten Absender konfigurieren. Erst nach Einrichtung von Missbrauchsschutz, Prüfung der Vorlagen und Datenschutzinformationen SEND_CONFIRMATIONS auf 1 setzen und den Dienst neu veröffentlichen. Die E-Mail-Adresse wird dann für den Versand abgefragt. Sie wird nicht in der Buchungstabelle gespeichert. Ein Fehler im Versand macht die Buchung nicht rückgängig.
 
@@ -55,7 +59,7 @@ Der gemeinnützige Verein bietet ausschließlich kostenlose Reservierungen ohne 
 
 ## Datenschutz
 
-Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert Testname, Vorstellung, Sitzwahl, den Prüfwert des Buchungscodes, Zeitpunkt und Testbedingungen zentral. Öffentlich abrufbar sind nur freie Kapazität und belegte Platznummern. Keine echten Gästelisten oder Schlüssel ins Repository einchecken.
+Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert fiktive Namen, Gruppenzuordnung, optionale Hinweise, Vorstellung, Sitzwahl, den Prüfwert des Buchungscodes, Zeitpunkt und Testbedingungen zentral. Öffentlich abrufbar sind nur freie Kapazität und belegte Platznummern. Keine echten Gästelisten oder Schlüssel ins Repository einchecken.
 
 [Datenschutzhinweise](datenschutz.html) und [Impressum](impressum.html) sind öffentlich verfügbar. Testbuchungen verfallen nach 24 Stunden und werden beim nächsten Dienstzugriff aus der aktiven Datenbank gelöscht. Die Masteranmeldung endet nach 15 Minuten Inaktivität.
 
@@ -65,6 +69,7 @@ Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert 
 index.html                 Öffentliche Reservierung
 planer.html                Interner Tischplaner
 css/style.css              Gestaltung (Lila wie kabaeuske.de, Saal wie der Zuschauerraum)
+js/gaesteliste.js          Verknüpfung Reservierung → Excel-Gästeliste
 js/parse.js                Excel einlesen, Präferenzen erkennen, Namen zuordnen
 js/allocate.js             Verteilung (gierige Startlösung + Simulated Annealing), Bewertung
 js/app.js                  Bedienung, Saalplan, Drag & Drop, Export, Druck
@@ -81,10 +86,10 @@ Voraussetzung: Node.js.
 
 ```bash
 npm install                # nur für Beispiel-Erzeugung und Tests
-npm test                   # prüft Präferenz-Erkennung und Verteilung mit dem Beispiel
-node tools/test-bookings.mjs  # lokaler Buchungstest mit SQLite ab Node 22.13
+npm test                   # alle Prüfungen: Erkennung, Verteilung, Verknüpfung, Buchung, Versand (ab Node 22.13)
 npm run sample             # erzeugt die Excel-Dateien in vorlage/ neu
 node tools/serve.mjs       # lokal starten: http://localhost:5173
+node tools/serve.mjs --test  # zusätzlich mit Buchungsdienst im Arbeitsspeicher (Schlüssel: test)
 ```
 
 Die PDF-Erklärung wird aus `docs/Funktionsweise.html` erzeugt, z. B. mit

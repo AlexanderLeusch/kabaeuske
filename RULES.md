@@ -2,7 +2,7 @@
 
 Stand 21. Dezember 2026 · [Anleitung und Technik](docs/WALKTHROUGH.md) · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung)
 
-Dieses Regelbuch beschreibt das Verhalten der Software. Es ist keine Verkaufsbedingung. Die [Termine der Saison 2026](https://www.kabaeuske.de/termine) liegen in der Vergangenheit. Für Onlinebuchungen erzeugt das System einen Testnamen.
+Dieses Regelbuch beschreibt das Verhalten der Software. Es ist keine Verkaufsbedingung. Die [Termine der Saison 2026](https://www.kabaeuske.de/termine) liegen in der Vergangenheit. Nach der Auswahl führt „Weiter zu den Angaben“ zu einer eigenen Seite. Für die buchende Person und jeden Platz ist ein fiktiver Name erforderlich. Die buchende Person kann als erster Gast übernommen werden. Eine eigene E-Mail-Adresse ist optional. Erst „Kostenlos reservieren“ sendet die Anfrage.
 
 ## 1. Wer darf was?
 
@@ -28,7 +28,21 @@ Der Buchungsdienst prüft den Masterschlüssel vor der Ausgabe personenbezogener
 
 **Gruppen** werden vollständig oder gar nicht eingebucht. Ist ein ausgewählter Stuhl schon belegt oder reicht das Kontingent nicht mehr, erhält die Gruppe keine Teilbuchung. Bei freier Platzwahl können die Stühle auch an verschiedenen Tischen liegen. Flexible Gruppen werden gemeinsam importiert. Zusammenhängende Plätze sind nicht garantiert.
 
-**Besondere Hinweise** sind optional, auf 180 Zeichen begrenzt und nur für das Team vorgesehen. Bitte im Test nur fiktive Wünsche wie „Stufenloser Zugang“ angeben. Keine Diagnosen oder persönlichen Daten eingeben. Ein Hinweis reserviert keinen speziellen Platz. Das Team prüft ihn bei der Planung.
+**Angaben für die Tischplanung.** Diese Daten fragt die Reservierung ab, weil die Gästeliste sie braucht.
+
+| Angabe | Pflicht | Spalte in der Excel-Liste |
+|---|---|---|
+| Vor- und Nachname jeder Person | Ja | Vorname, Nachname |
+| Gemeinsame Reservierung | Automatisch | Gruppe / Buchung |
+| Gerne am selben Tisch mit (bis zu 3 Namen) | Nein | Präferenzen · „mit …“ |
+| Lieber nicht am selben Tisch mit (bis zu 3 Namen) | Nein | Präferenzen · „nicht mit …“ |
+| Bevorzugter Bereich, Tisch am Rand | Nein | Präferenzen · „vorne“, „hinten“, „Empore“, „Randplatz“ |
+| Platz ohne Stufen | Nein | Präferenzen · „barrierefrei“ |
+| Verein, Firma oder Freundeskreis | Nein | Verein. Reservierungen mit gleichem Namen werden gegenseitig als „mit …“ eingetragen |
+| Selbst gewählter Stuhl | Je nach Weg | Fester Tisch, Fester Platz |
+| Besonderer Hinweis | Nein | Bemerkung. Wird angezeigt, aber nicht automatisch ausgewertet |
+
+Bei fester Platzwahl entfallen die Wünsche zu Tischnachbarn und Bereich. Wünsche und Hinweis dürfen zusammen 180 Zeichen lang sein. Im Test nur fiktive Namen und Wünsche verwenden, keine Gründe oder Diagnosen. Ein Wunsch reserviert keinen Platz. Das Team prüft ihn bei der Planung.
 
 ### Wenn zwei Gäste denselben Platz möchten
 
@@ -67,7 +81,7 @@ Die Stornierung ist für beide Reservierungsarten kostenlos. Eine Umbuchung erfo
 
 - Der vorgesehene Preis für Erwachsene beträgt **12,00 €**. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte. Das Tool verarbeitet keine Zahlungsdaten.
 - Die Testbestätigung ist keine Eintrittskarte.
-- Die Bestätigung enthält Termin, Uhrzeit, Spielstätte, Platz oder spätere Zuteilung, Preis, Zahlungsweise und Stornocode. E-Mail ist optional und nur bei aktivem Versand-PC verfügbar. Die Vormerkung bestätigt keine Zustellung. Die Bestätigung kann lokal gespeichert werden.
+- Die Bestätigung enthält Termin, Uhrzeit, Spielstätte, Platz oder spätere Zuteilung, Preis, Zahlungsweise und Stornocode. Eine E-Mail-Adresse ist für jede Reservierung Pflicht. Die Bestätigung geht über den Versand-PC an diese Adresse. Die Vormerkung bestätigt keine Zustellung. Die Bestätigung kann lokal gespeichert werden.
 
 ## 4. Standardbestuhlung
 
@@ -98,7 +112,7 @@ Die Verwaltung prüft zuerst die aktuelle Vorstellung, dann die Zahl platzierter
 
 ### E-Mail-Versand
 
-Der Versand-PC meldet sich regelmäßig. Nach 45 Sekunden ohne Lebenszeichen entfällt das E-Mail-Feld beim nächsten Laden. Maximal drei Nachrichten pro Empfänger und 30 insgesamt pro zehn Minuten sind vorgesehen. Die Warteschlange enthält verschlüsselte Aufträge für maximal zehn Minuten. Die Entnahme ist einmalig. Bei Störungen die Bestätigung lokal speichern. Die Buchung bleibt gültig.
+Der Versand-PC meldet sich regelmäßig. Nach 45 Sekunden ohne Lebenszeichen weist die Seite auf den fehlenden Versand hin. Reservieren bleibt möglich. Maximal drei Nachrichten pro Empfänger und 30 insgesamt pro zehn Minuten sind vorgesehen. Die Warteschlange hält verschlüsselte Aufträge bis zu 24 Stunden vor, damit sie nach der nächsten Anmeldung des Versand-PCs hinausgehen. Die Entnahme ist einmalig. Bei Störungen die Bestätigung lokal speichern. Die Buchung bleibt gültig.
 
 ## 7. Vor Freigabe einer neuen Saison
 

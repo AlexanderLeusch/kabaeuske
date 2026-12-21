@@ -34,13 +34,14 @@ const call = (data, show='2026-09-25', admin) => worker.fetch(
     headers:{'Content-Type':'application/json','X-Booking-Key':admin||''},
     body:JSON.stringify(data)
   }),env);
-const ticket = seat => ({id:crypto.randomUUID(),terms:'reservation-only-test',name:'<Test>',seat});
+const ticket = seat => ({email:'guest@example.invalid',id:crypto.randomUUID(),terms:'reservation-only-test',name:'<Test>',seat});
 const t = ticket('4-6');
 assert.equal((await call({...t,terms:null})).status,400);
+for (const email of [undefined,'','keine-adresse']) assert.equal((await call({...t,email})).status,400);
 assert.equal((await call(t,'2026-09-28')).status,400);
 assert.equal((await call(ticket('11-8'))).status,400);
 const result = await (await call(t)).json();
-assert.equal(result.mail,'off');
+assert.equal(result.mail,'failed'); // ohne eingerichteten Versand bleibt die Buchung gültig
 assert.match(result.html,/images\/kabaeuske.png/);
 assert.match(result.html,/24 Stunden/);
 assert.match(result.html,/Tisch 4 · Platz 6/);
@@ -50,13 +51,31 @@ assert.match(result.html,/Testgast [A-F0-9]{8}/);
 assert.equal((await call(t)).status,201);
 assert.equal((await call(ticket(t.seat))).status,409);
 assert.equal((await call(ticket(t.seat),'2026-09-26')).status,201);
-assert.deepEqual(await (await call()).json(),{groups:true,details:true,free:135,mail:false,taken:['4-6']});
+assert.deepEqual(await (await call()).json(),{groups:true,free:135,mail:false,taken:['4-6']});
 assert.equal((await call(undefined,undefined,'wrong')).status,403);
 const adminRow = (await (await call(undefined,undefined,env.BOOKING_ADMIN)).json())[0];
 assert.notEqual(adminRow.id,t.id);
 assert.match(adminRow.name,/^Testgast [A-F0-9]{8}$/);
 assert.notEqual(db.prepare('SELECT id FROM bookings LIMIT 1').get().id,t.id);
 const group = (seats,note='') => ({...ticket(seats[0]),seats,note});
+const named = {...group(['8-1','8-2']),booker:'Jörg Müller',names:['Aïcha O’Neil','Eva-Maria Weiß']};
+for (const bad of [null, 8, '', '  ', 'a'.repeat(71),' =SUM(A1)', '+Peter', '@Anna', '-2','<b>Eva</b>', 'Eva\nMeier']) {
+  assert.equal((await call({...named,booker:bad})).status,400);
+  assert.equal((await call({...named,names:['Paul',bad]})).status,400);
+}
+for (const mismatch of [{names:undefined},{booker:undefined},{names:['Paul']}]) {
+  assert.equal((await call({...named,...mismatch})).status,400);
+}
+assert.equal((await call(named)).status,201);
+assert.equal((await (await call(named)).json()).mail,'duplicate');
+assert.equal((await call({...named,booker:'Monika'})).status,409);
+assert.equal((await call({...named,names:[...named.names].reverse()})).status,409);
+const guests = (await (await call(undefined,undefined,env.BOOKING_ADMIN)).json()).filter(r=>r.group);
+assert.deepEqual(guests.map(r=>r.name),named.names);
+assert.deepEqual(guests.map(r=>r.seat),named.seats);
+assert.ok(guests.every(r=>r.booker === named.booker));
+assert.doesNotMatch(await (await call()).text(),/Müller|Weiß/);
+await call({id:named.id,cancel:true});
 for (const seats of [[],[null,'1-2'],['1-2','1-2'],Array(9).fill(null),['18-8']]) {
   assert.equal((await call(group(seats))).status,400);
 }
@@ -128,6 +147,7 @@ assert.match(Buffer.from(sent.at(-1).split('\r\n\r\n')[1],'base64').toString(),/
 env.sendGMX = async () => { throw new Error('SMTP'); };
 assert.equal((await (await call({...ticket(null),email:reservation.email})).json()).mail,'failed');
 assert.equal((await (await call()).json()).free,134);
+assert.doesNotMatch(JSON.stringify(db.prepare('SELECT * FROM bookings').all()),/guest@example.invalid/);
 Date.now = realNow;
 db.close();
 console.log('Buchungen, Bestätigung, Kapazität und Zugriffsrechte geprüft.');

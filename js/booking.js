@@ -1,13 +1,11 @@
 (() => {
   'use strict';
-  const template = import('./receipt.mjs?v=20261221b').catch(()=>null);
+  const template = import('./receipt.mjs?v=20261221c').catch(()=>null);
   const {request} = KabSeason;
   const el = id => document.getElementById(id);
   const event = el('performance');
   const tables = KabParse.defaultTables();
   let receiptURL, table = 1, selected = [], fixed = true, inventory = null, pending = null, sending = false;
-  let step = 1; // 1 Vorstellung und Plätze, 2 Angaben für die Tischplanung
-  const names = []; // Eingaben bleiben erhalten, wenn sich die Personenzahl ändert
   const message = text => { el('booking-error').textContent = text; };
   const labels = new Map([...event.options].map(opt => [opt.value,opt.text]));
   const date = () => labels.get(event.value);
@@ -33,57 +31,27 @@
   const post = data => request('/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const quantity = el('quantity'), note = el('note');
   const labelSeat = key => 'Tisch '+key.split('-')[0]+' · Platz '+key.split('-')[1];
-  function people(count) {
-    const holder = el('people');
-    while (holder.children.length > count) holder.lastChild.remove();
-    while (holder.children.length < count) {
-      const i = holder.children.length;
-      const row = document.createElement('div');
-      row.className = 'person';
-      const who = i ? 'Person '+(i+1) : 'Du (Person 1)';
-      row.innerHTML = '<strong></strong>'+['Vorname','Nachname'].map(label=>
-        '<input type="text" required maxlength="40" autocomplete="off" pattern="\\p{L}[\\p{L}\\p{M} .\'’\\-]*" title="Buchstaben, Leerzeichen, Punkt, Apostroph und Bindestrich" placeholder="'+label+'" aria-label="'+who+', '+label+'">').join('');
-      row.firstChild.textContent = who;
-      names[i] ||= ['',''];
-      row.querySelectorAll('input').forEach((input,n)=>{
-        input.value = names[i][n];
-        input.oninput = () => { names[i][n] = input.value; };
-      });
-      holder.append(row);
-    }
+  const list = id => el(id).value.split(/[,;]+/).map(v=>v.trim()).filter(Boolean);
+  // Die Wünsche reisen im Hinweisfeld mit, siehe gaesteliste.js.
+  function fullNote() {
+    const seating = fixed ? {} : {mit:list('with'),nicht:list('without'),bereich:el('zone').value,rand:el('edge').checked,verein:el('club').value.trim()};
+    return KabGaesteliste.packNote({...seating,stufenlos:el('step-free').checked},note.value.trim());
   }
-  const nameList = id => el(id).value.split(/[,;]+/).map(v=>v.trim()).filter(Boolean);
   function checkWishes() {
     for (const id of ['with','without']) {
-      const list = nameList(id);
-      el(id).setCustomValidity(list.length > 3 ? 'Bitte höchstens drei Namen eintragen.' :
-        list.some(v=>v.length > 60 || !/^\p{L}[\p{L}\p{M} .'’&-]*$/u.test(v)) ? 'Bitte nur Namen eintragen, getrennt durch Kommas.' : '');
+      const names = fixed ? [] : list(id);
+      el(id).setCustomValidity(names.length > 3 ? 'Bitte höchstens drei Namen eintragen.' :
+        names.some(v=>!/^\p{L}[\p{L}\p{M} .'’&-]*$/u.test(v)) ? 'Bitte nur Namen eintragen, getrennt durch Kommas.' : '');
     }
-    el('club').setCustomValidity(/^[\p{L}\p{M}\p{N} .'’&-]*$/u.test(el('club').value) ? '' : 'Bitte nur Buchstaben, Ziffern und einfache Zeichen verwenden.');
+    el('club').setCustomValidity(fixed || /^[\p{L}\p{M}\p{N} .'’&-]*$/u.test(el('club').value) ? '' : 'Bitte nur Buchstaben, Ziffern und einfache Zeichen verwenden.');
     // Stufenlos ist nur das Parkett. Ein widersprüchlicher Bereich entfällt.
     const free = el('step-free').checked;
     for (const opt of el('zone').options) opt.disabled = free && ['hinten','empore'].includes(opt.value);
     if (el('zone').selectedOptions[0].disabled) el('zone').value = '';
     const high = free && fixed && selected.some(key=>Number(key.split('-')[0]) > 5);
-    el('step-free').setCustomValidity(high ? 'Mindestens ein gewählter Platz liegt auf einer Empore und ist nur über Stufen erreichbar. Bitte Plätze an Tisch 1 bis 5 wählen.' : '');
-  }
-  function planning() {
-    if (!inventory.details) return {};
-    const count = Number(quantity.value);
-    const wishes = {stufenlos:el('step-free').checked};
-    if (!fixed) Object.assign(wishes,{mit:nameList('with'),nicht:nameList('without'),bereich:el('zone').value,rand:el('edge').checked,verein:el('club').value.trim()});
-    return {guests:names.slice(0,count).map(([vorname,nachname])=>({vorname:vorname.trim(),nachname:nachname.trim()})),wishes};
-  }
-  function clearDetails() {
-    names.length = 0;
-    el('people').replaceChildren();
-    for (const id of ['with','without','club','zone']) el(id).value = '';
-    el('edge').checked = el('step-free').checked = false;
-  }
-  function go(to) {
-    step = to; message(''); render();
-    el('reserve').scrollIntoView({block:'start'});
-    if (to === 2) el('people').querySelector('input').focus({preventScroll:true});
+    el('step-free').setCustomValidity(high ? 'Mindestens ein gewählter Platz liegt auf einer Empore und ist nur über Stufen erreichbar. Bitte wähle Plätze an Tisch 1 bis 5.' : '');
+    const over = fullNote().length - KabGaesteliste.NOTE_LIMIT;
+    note.setCustomValidity(over > 0 ? 'Wünsche und Hinweis sind zusammen '+over+' Zeichen zu lang. Bitte kürzen.' : '');
   }
   function render() {
     const count = Number(quantity.value);
@@ -100,26 +68,19 @@
       el('selection').append(remove);
     });
     const senior = event.value === '2026-09-28';
-    const details = !!inventory?.details && !senior;
-    // Während des Neuladens bleibt der zweite Schritt sichtbar.
-    if (inventory && !details) step = 1;
-    document.querySelector('.book-grid').classList.toggle('entering',step===2);
-    el('details').hidden = step !== 2;
-    el('details').disabled = step !== 2 || sending;
-    el('wishes').hidden = fixed;
-    el('name-info').firstChild.textContent = details ? 'Name und Wünsche sieht nur das Team. Deine Buchung gilt 24 Stunden. ' : 'Wir vergeben automatisch einen Testnamen. Deine Buchung gilt 24 Stunden. ';
-    if (details) { people(count); checkWishes(); note.placeholder = 'z. B. Geburtstag oder Kinderstuhl'; }
     el('pick').hidden = !fixed || senior;
-    const first = details && step === 1;
-    el('conditions').hidden = senior || first;
-    el('mail-field').hidden = senior || first || !inventory?.mail;
-    el('email').disabled = el('mail-field').hidden;
+    el('conditions').hidden = senior;
+    el('mail-field').hidden = senior;
+    el('mail-status').textContent = inventory?.mail ? 'Wir senden dir die Kabäuske-Bestätigung an diese Adresse.' : 'Der E-Mail-Versand ist gerade nicht verbunden. Deine Reservierung funktioniert trotzdem. Bitte speichere die Bestätigung im nächsten Schritt.';
+    el('wishes').hidden = fixed;
+    checkWishes();
+
     el('date-label').textContent = date();
     const participants = count===1 ? '1 Person' : count+' Personen';
     el('summary').textContent = senior ? 'Seniorenvorstellung · Buchung noch nicht freigeschaltet' :
       participants+' · '+(fixed ? (selected.map(labelSeat).join(', ') || 'Bitte Platz wählen') : 'Platzvergabe durch das Team');
-    el('submit-ticket').textContent = senior ? 'Noch nicht buchbar' : first ? 'Weiter zu den Angaben' : 'Kostenlos reservieren';
-    el('submit-ticket').disabled = senior || sending || !inventory?.free || inventory.free < count || (fixed && selected.length !== count) || (!groupMode && (count>1 || note.value.trim()));
+    el('submit-ticket').textContent = senior ? 'Noch nicht buchbar' : 'Weiter zu den Angaben →';
+    el('submit-ticket').disabled = senior || sending || !inventory?.free || inventory.free < count || (fixed && selected.length !== count) || (!groupMode && count>1);
     if (!inventory) return;
     el('available').textContent = senior ? 'Noch nicht buchbar' : inventory.free ? inventory.free + ' von 136 Tickets verfügbar'+(count>inventory.free?' · Bitte Personenzahl reduzieren':'') : 'Ausgebucht';
     const rows = [...new Set(tables.map(t => t.bereich))].reverse();
@@ -214,44 +175,110 @@
     render();
     el('chairs').querySelector('[data-seat="'+e.target.dataset.seat+'"]').focus({preventScroll:true});
   };
-  el('reserve').onsubmit = async e => {
+  let ready=false;
+  const checkout=el('checkout-form');
+  function page() {
+    if (location.hash!=='#angaben') ready=false;
+    const details=location.hash==='#angaben' && ready;
+    const done=location.hash==='#bestaetigung' && !el('receipt').hidden;
+    el('seat-page').hidden=details || done;
+    el('checkout').hidden=!details;
+    el('success-page').hidden=!done;
+    window.scrollTo(0,0);
+  }
+  window.addEventListener('hashchange',page);
+  window.addEventListener('booking-navigation',page);
+  el('back-pick').onclick=()=>{location.hash='buchung';};
+  el('again').onclick=()=>{el('receipt').hidden=true;location.hash='buchung';};
+  function copyBooker() {
+    const first=el('guest-names').querySelector('input');
+    if (!first) return;
+    first.readOnly=el('same').checked;
+    if (first.readOnly) first.value=el('booker').value;
+  }
+  checkout.addEventListener('input',checkWishes);
+  checkout.addEventListener('change',checkWishes);
+  el('same').onchange=copyBooker;
+  el('booker').oninput=copyBooker;
+  el('reserve').onsubmit=e=>{
     e.preventDefault();
     if (el('submit-ticket').disabled) return;
-    if (inventory.details && step === 1) return go(2);
+    const previous=new Map([...el('guest-names').querySelectorAll('input')].map(i=>[i.dataset.key,i.value]));
+    el('guest-names').replaceChildren();
+    for(let i=0;i<Number(quantity.value);i++){
+      const label=document.createElement('label'), input=document.createElement('input');
+      const key=fixed ? selected[i] : 'guest-'+i;
+      label.textContent=fixed ? labelSeat(key) : 'Gast '+(i+1)+' · spätere Zuteilung';
+      input.dataset.key=key;
+      input.value=previous.get(key)||'';
+      input.required=true; input.maxLength=70; input.placeholder='Vor- und Nachname';
+      label.append(input);
+      el('guest-names').append(label);
+    }
+    copyBooker();
+    el('checkout-date').textContent=date();
+    el('checkout-total').textContent=quantity.selectedOptions[0].text+' · Eintritt vor Ort '+el('total').textContent;
+    el('checkout-deadline').textContent=el('cancel-info').textContent;
+    el('checkout-error').textContent='';
+    ready=true;
+    location.hash='angaben';
+    page();
+  };
+  checkout.onsubmit = async e => {
+    e.preventDefault();
+    if (el('submit-ticket').disabled) return;
+    if (!ready || sending || el('checkout').hidden) return;
+    const booker=el('booker').value.trim();
+    const names=[...el('guest-names').querySelectorAll('input')].map(i=>i.value.trim());
+    if ([booker,...names].some(n=>!n || /^[=+@<>-]/.test(n) || /[<>]/.test(n))) {
+      el('checkout-error').textContent='Bitte gib für jede Person einen gültigen Namen ein.';
+      return;
+    }
+    // Für Gästeliste und Tischplan werden beide Namen gebraucht.
+    if (names.some(n=>!/\s/.test(n))) {
+      el('checkout-error').textContent='Bitte gib für jede Person Vor- und Nachnamen ein.';
+      return;
+    }
     const seats = fixed ? [...selected] : Array(Number(quantity.value)).fill(null);
     const chosen = seats[0];
-    const hint = note.value.trim();
-    const email = inventory.mail ? el('email').value.trim() || undefined : undefined;
-    const plan = planning();
-    const signature = JSON.stringify([event.value,seats,hint,email,plan]);
+    const hint = fullNote();
+    const email = el('email').value.trim();
+    const signature = JSON.stringify([event.value,seats,hint,email,booker,names]);
     if (pending?.signature !== signature) pending = {signature,id:crypto.randomUUID()};
     sending = event.disabled = quantity.disabled = note.disabled = el('refresh').disabled = true;
     document.querySelectorAll('[name=choice]').forEach(input=>input.disabled=true);
-    el('submit-ticket').disabled = el('details').disabled = true;
+    el('submit-ticket').disabled = true;
+    checkout.inert=true;
+    el('checkout-error').textContent='';
     const info = date()+' · '+el('summary').textContent;
     message('');
     try {
-      const result = await post({id:pending.id,email,terms:"reservation-only-test",seat:chosen,seats,note:hint,...plan});
+      const result = await post({id:pending.id,email,booker,names,terms:"reservation-only-test",seat:chosen,seats,note:hint});
       el('confirmation').textContent = info;
       el('receipt').hidden = false;
       el('booking-id').textContent = el('code').value = result.id;
       if (receiptURL) URL.revokeObjectURL(receiptURL);
-      const name = plan.guests ? Object.values(plan.guests[0]).join(' ') : result.html.match(/Testgast [A-F0-9]{8}/)?.[0];
-      const receipt = (await template)?.confirmation({id:result.id,seat:chosen,seats,name},event.value);
-      receiptURL = URL.createObjectURL(new Blob([receipt?.html ?? result.html],{type:'text/html;charset=utf-8'}));
+      receiptURL = URL.createObjectURL(new Blob([result.html],{type:'text/html;charset=utf-8'}));
       el('download').href = receiptURL;
-      el('delivery').textContent = result.mail === 'queued' ? 'Bestätigung zum Versand vorgemerkt. Bitte zusätzlich speichern.' :
+      el('delivery').textContent = result.mail === 'queued' ? 'Die Bestätigung geht per E-Mail an '+email+'. Bitte zusätzlich speichern.' :
         result.mail === 'accepted' ? 'Bestätigung an den Versanddienst übergeben.' :
-        !email ? 'Bitte die Bestätigung hier speichern.' : 'Bitte die Bestätigung hier speichern. Versand nicht bestätigt.';
-      el('email').value = '';
+        result.mail === 'duplicate' ? 'Diese Reservierung war bereits gespeichert. Bitte die Bestätigung hier speichern.' :
+        'Die E-Mail konnte nicht versendet werden. Bitte die Bestätigung hier speichern.';
       pending = null; selected=[]; note.value=''; quantity.value='1';
-      clearDetails(); step = 1;
-      el('receipt').scrollIntoView({block:'nearest'});
+      checkout.reset();
+      el('guest-names').replaceChildren();
+      ready=false;
+      history.replaceState(null,'','#bestaetigung');
+      page();
     } catch (err) {
-      message(err.message === '409' ? 'Dieser Platz oder Termin ist inzwischen ausgebucht. Bitte neu wählen, deine Angaben bleiben erhalten.' :
-        err.message === '400' ? 'Der Server hat die Angaben nicht angenommen. Bitte Namen und Wünsche prüfen.' : 'Keine Bestätigung erhalten. Bitte mit denselben Daten erneut versuchen.');
-      if (err.message === '409') step = 1;
+      if (err.message==='409') {
+        message('Die gewählten Plätze sind nicht mehr gemeinsam verfügbar. Bitte prüfe die Auswahl.');
+        ready=false; location.hash='buchung';
+      } else {
+        el('checkout-error').textContent=err.message==='400'?'Bitte prüfe die Namen und die E-Mail-Adresse.':'Keine Bestätigung erhalten. Bitte mit denselben Daten erneut versuchen.';
+      }
     } finally {
+      checkout.inert=false;
       sending = event.disabled = el('refresh').disabled = false;
       document.querySelectorAll('[name=choice]').forEach(input=>input.disabled=false);
       await refresh();
@@ -272,9 +299,6 @@
     } catch (err) { message(err.message==='403'?'Die Stornofrist ist abgelaufen.':'Stornierung fehlgeschlagen.'); }
   };
 
-  el('back').onclick = () => go(1);
-  el('details').addEventListener('input',checkWishes);
-  el('details').addEventListener('change',checkWishes);
   el('code').onkeydown = e => { if (e.key === 'Enter') {e.preventDefault(); el('undo').click();} };
   refresh();
   loadCounts();

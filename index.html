@@ -8,11 +8,11 @@
   <title>Kabäuske · Platz reservieren</title>
   <meta name="description" content="Kostenlos einen Platz beim Theaterkreis Kabäuske reservieren.">
   <link rel="icon" href="images/kabaeuske.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css?v=20261221b">
-  <link rel="stylesheet" href="css/room.css?v=20261221b">
-  <link rel="stylesheet" href="css/booking.css?v=20261221b">
-  <link rel="stylesheet" href="css/guide.css?v=20261221b">
-  <link rel="stylesheet" href="css/theater.css?v=20261221b">
+  <link rel="stylesheet" href="css/style.css?v=20261221c">
+  <link rel="stylesheet" href="css/room.css?v=20261221c">
+  <link rel="stylesheet" href="css/booking.css?v=20261221c">
+  <link rel="stylesheet" href="css/guide.css?v=20261221c">
+  <link rel="stylesheet" href="css/theater.css?v=20261221c">
 </head>
 <body class="visitor">
   <header class="topbar">
@@ -41,12 +41,13 @@
       </div>
     </section>
     <section class="view active" id="view-buchung">
+      <div id="seat-page">
       <div class="intro-text">
         <div class="venue">Theaterkreis Kabäuske · Saison 2026</div>
         <h1>Platz reservieren</h1>
         <p>Pastor-Bouwmans-Haus · Neuss-Reuschenberg</p>
       </div>
-      <p class="notice"><strong>Testbetrieb</strong> Alle Termine 2026 sind vorbei. Probiere die Reservierung mit einem Testnamen aus. Es entsteht keine gültige Karte.</p>
+      <p class="notice"><strong>Testbetrieb</strong> Alle Termine 2026 sind vorbei. Probiere die Reservierung mit fiktiven Namen aus. Es entsteht keine gültige Karte.</p>
       <div class="book-grid">
         <section class="book-panel">
           <h2>Vorstellung wählen</h2>
@@ -73,51 +74,68 @@
         <form class="book-panel" id="reserve">
           <h2>Deine Reservierung</h2>
           <div class="ticket"><strong id="date-label"></strong><p id="summary"></p></div>
-          <fieldset id="details" hidden disabled>
-            <button type="button" class="linklike" id="back">← Vorstellung oder Plätze ändern</button>
-            <h3>Wer kommt?</h3>
-            <p class="small muted">Im Testbetrieb bitte nur erfundene Namen eintragen.</p>
-            <div id="people"></div>
-            <div id="wishes">
-              <h3>Mit wem möchtet ihr sitzen?</h3>
-              <p class="small muted">Ihr sitzt als Gruppe zusammen, soweit der Tisch reicht. Hier geht es um Gäste aus anderen Reservierungen. Das Team versucht, die Wünsche zu erfüllen.</p>
-              <label>Gerne am selben Tisch mit <small>(optional, bis zu 3 Namen mit Komma)</small><input type="text" id="with" maxlength="180" placeholder="z. B. Familie Becker, Gabi Roth"></label>
-              <label>Verein, Firma oder Freundeskreis <small>(optional)</small><input type="text" id="club" maxlength="60" placeholder="z. B. Kegelclub Alle Neune"></label>
-              <p class="small muted">Ihr kommt mit mehreren Reservierungen? Tragt überall denselben Namen ein.</p>
-              <label for="zone">Bevorzugter Bereich</label>
-              <select id="zone"><option value="">Egal</option><option value="vorne">Vorne, nah an der Bühne</option><option value="hinten">Weiter hinten</option><option value="empore">Auf der Empore</option></select>
-              <label class="tick"><input type="checkbox" id="edge"> Tisch am Rand oder Gang</label>
-              <details><summary>Lieber nicht am selben Tisch mit …</summary>
-                <label>Namen <small>(optional, bis zu 3, nur für das Team sichtbar)</small><input type="text" id="without" maxlength="180" placeholder="z. B. Uwe Brandt"></label>
-              </details>
-            </div>
-            <label class="tick"><input type="checkbox" id="step-free"> Wir brauchen einen Platz ohne Stufen</label>
-            <p class="small muted">Nur das Parkett (Tische 1 bis 5) ist ohne Stufen erreichbar. Bitte keine Gründe oder Diagnosen angeben.</p>
-          </fieldset>
-          <p class="small muted" id="name-info">Wir vergeben automatisch einen Testnamen. Deine Buchung gilt 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a></p>
-          <label id="mail-field" hidden>E-Mail für die Bestätigung (optional)<input type="email" id="email" maxlength="254" placeholder="Nur deine eigene Adresse"></label>
+          <p class="small muted">Bitte nutze im Test erfundene Namen. Deine Buchung gilt 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a></p>
           <div id="conditions">
-            <label for="note">Besondere Hinweise <small>(optional)</small></label>
-            <textarea id="note" rows="2" maxlength="180" aria-describedby="note-help" disabled placeholder="z. B. Rollstuhlplatz oder stufenloser Zugang"></textarea>
-            <p class="small muted" id="note-help">Nur fiktive Wünsche im Test, keine Namen oder Gesundheitsdaten. Das Team prüft deinen Wunsch. Die Reservierung garantiert keinen Rollstuhlplatz.</p>
             <div class="book-line"><strong>Eintritt für Erwachsene vor Ort</strong><strong id="total">12,00 €</strong></div>
             <p>Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Nur wenn du die Karte vor Ort kaufst, zahlst du in bar oder mit Karte.</p>
           </div>
           <p class="small" id="cancel-info" role="status"></p>
-          <button class="btn" id="submit-ticket" disabled>Kostenlos reservieren</button>
+          <button class="btn" id="submit-ticket" disabled>Weiter zu den Angaben →</button>
           <p role="alert" id="booking-error"></p>
-          <section id="receipt" hidden>
-            <h3>Testreservierung bestätigt</h3><p id="confirmation"></p>
-            <small>Stornocode sicher aufbewahren</small><code id="booking-id"></code>
-            <a id="download" download="Kabaeuske-Bestaetigung.html">Bestätigung speichern</a>
-            <p class="small" id="delivery"></p>
-          </section>
+
           <details><summary>Testreservierung stornieren</summary><p>Der Code storniert alle Plätze dieser Reservierung gemeinsam.</p>
             <p id="cancel-state" class="small">Wähle die passende Vorstellung und gib deinen Stornocode ein.</p>
             <input id="code" type="text" aria-label="Stornocode" placeholder="Stornocode">
             <button class="btn ghost" type="button" id="undo">Reservierung stornieren</button>
           </details>
         </form>
+      </div>
+      </div>
+      <section id="checkout" hidden>
+        <div class="intro-text"><div class="venue">Kabäuske · Reservierung</div>
+          <h1>Wer kommt mit?</h1><p id="checkout-date"></p>
+        </div>
+        <form id="checkout-form" class="book-panel" autocomplete="off">
+          <h2>Wer reserviert?</h2>
+          <p class="small muted">Testbetrieb · Bitte verwende nur erfundene Namen. Die Plätze sind erst nach der Bestätigung reserviert.</p>
+          <label>Name der buchenden Person<input required maxlength="70" id="booker" placeholder="Vor- und Nachname"></label>
+          <label id="mail-field">E-Mail für die Bestätigung<input type="email" id="email" required maxlength="254" autocomplete="email" placeholder="Nur deine eigene Adresse"></label>
+          <p id="mail-status" class="small muted"></p>
+          <h2>Gäste und Plätze</h2>
+          <label class="same"><input type="checkbox" id="same" checked> Ich nutze den ersten Platz selbst</label>
+          <div id="guest-names"></div>
+          <div id="wishes">
+            <h2>Mit wem möchtet ihr sitzen?</h2>
+            <p class="small muted">Deine Gruppe bleibt möglichst zusammen. Hier geht es um Gäste aus anderen Reservierungen. Das Team versucht, die Wünsche zu erfüllen.</p>
+            <label>Gerne am selben Tisch mit <small>(optional, bis zu 3 Namen mit Komma)</small><input type="text" id="with" placeholder="z. B. Familie Becker, Gabi Roth"></label>
+            <label>Verein, Firma oder Freundeskreis <small>(optional)</small><input type="text" id="club" maxlength="60" placeholder="z. B. Kegelclub Alle Neune"></label>
+            <p class="small muted">Ihr kommt mit mehreren Reservierungen? Tragt überall denselben Namen ein.</p>
+            <label>Bevorzugter Bereich<select id="zone"><option value="">Egal</option><option value="vorne">Vorne, nah an der Bühne</option><option value="hinten">Weiter hinten</option><option value="empore">Auf der Empore</option></select></label>
+            <label class="same"><input type="checkbox" id="edge"> Tisch am Rand oder Gang</label>
+            <details><summary>Lieber nicht am selben Tisch mit …</summary>
+              <label>Namen <small>(optional, bis zu 3, nur für das Team sichtbar)</small><input type="text" id="without" placeholder="z. B. Uwe Brandt"></label>
+            </details>
+          </div>
+          <h2>Gut zu wissen</h2>
+          <label class="same"><input type="checkbox" id="step-free"> Wir brauchen einen Platz ohne Stufen</label>
+          <p class="small muted">Nur das Parkett (Tische 1 bis 5) ist ohne Stufen erreichbar. Das Team prüft die Angabe. Bitte keine Gründe oder Diagnosen nennen.</p>
+          <label for="note">Besondere Hinweise <small>(optional)</small></label>
+          <textarea id="note" rows="2" maxlength="180" disabled placeholder="z. B. Geburtstag oder Kinderstuhl"></textarea>
+          <div class="ticket"><strong id="checkout-total"></strong><p id="checkout-deadline"></p></div>
+          <p class="small">Kostenlose Reservierung ohne Kaufverpflichtung. Die Testdaten verfallen nach 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
+          <p id="checkout-error" role="alert"></p>
+          <div class="checkout-actions"><button type="button" class="btn ghost" id="back-pick">Zurück zur Auswahl</button>
+          <button class="btn" id="finish">Kostenlos reservieren</button></div>
+        </form>
+      </section>
+      <div id="success-page" hidden>
+          <section id="receipt" hidden>
+            <h3>Testreservierung bestätigt</h3><p id="confirmation"></p>
+            <small>Stornocode sicher aufbewahren</small><code id="booking-id"></code>
+            <a id="download" download="Kabaeuske-Bestaetigung.html">Bestätigung speichern</a>
+            <p class="small" id="delivery"></p>
+          </section>
+        <button class="btn" id="again">Weitere Reservierung</button>
       </div>
     </section>
   </main>
@@ -127,11 +145,12 @@
     <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></nav>
   </footer>
 
-  <script src="js/parse.js?v=20261221b"></script>
-  <script src="js/furniture.js?v=20261221b"></script>
-  <script src="js/season.js?v=20261221b"></script>
-  <script src="js/booking.js?v=20261221b"></script>
-  <script src="js/hall.js?v=20261221b"></script>
-  <script src="js/guide.js?v=20261221b"></script>
+  <script src="js/parse.js?v=20261221c"></script>
+  <script src="js/furniture.js?v=20261221c"></script>
+  <script src="js/season.js?v=20261221c"></script>
+  <script src="js/gaesteliste.js?v=20261221c"></script>
+  <script src="js/booking.js?v=20261221c"></script>
+  <script src="js/hall.js?v=20261221c"></script>
+  <script src="js/guide.js?v=20261221c"></script>
 </body>
 </html>

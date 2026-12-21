@@ -1,10 +1,22 @@
-# Bestätigungen über GMX vorbereiten
+# Kabäuske · Versand über den Windows-PC
 
-Der Versand bleibt standardmäßig deaktiviert. Der alternative Einstieg [worker-gmx.mjs](worker-gmx.mjs) benötigt eine Cloudflare-Workers-Laufzeit mit [ausgehenden TLS-Verbindungen](https://developers.cloudflare.com/workers/runtime-apis/tcp-sockets/) und der bestehenden Datenbankbindung `DB`. Ob der aktuelle Sites-Host diese Verbindungen zulässt, ist noch offen. Vor einer Umstellung in einer getrennten Testumgebung prüfen. Bei fehlender Unterstützung den bisherigen Dienst unverändert lassen.
+Stand 21. Dezember 2026
 
-1. Das Team richtet bei GMX einen Absender und ein anwendungsspezifisches Passwort ein. [GMX-Serverdaten](https://hilfe.gmx.net/pop-imap/imap/imap-serverdaten.html) gelten für `mail.gmx.net` auf Port 465 mit direktem TLS.
-2. Im Dienst die vollständige Anmeldeadresse als `MAIL_FROM` und das Anwendungspasswort als `GMX_APP_PASSWORD` ausschließlich als serverseitige Secrets hinterlegen. Der Absender ist zugleich der Anmeldename. Den bisherigen Masterschlüssel `BOOKING_ADMIN` getrennt halten. Keine Zugangsdaten in Git, Chat oder Browsercode eintragen.
-3. Den alternativen Einstieg zunächst ohne `SEND_CONFIRMATIONS` testen. Er setzt den Anbieter intern auf `gmx`. Ein paralleler Versand über Resend entfällt. Der lokale Test `node tools/test-bookings.mjs` simuliert den SMTP-Dialog.
-4. Vor öffentlicher Aktivierung Missbrauchsschutz, Versandlimits, Datenschutzinformationen und Texte einrichten. In einer geschützten Testumgebung mit `SEND_CONFIRMATIONS=1` eine eigene Testadresse prüfen. Erst nach Freigabe den Schalter öffentlich setzen. Zum Abschalten die Variable entfernen.
+## Versand starten
 
-Eine SMTP-Annahme ist keine Zustellgarantie. Bei einem Versandfehler bleibt die Reservierung gültig. Die Bestätigung mit Stornocode direkt herunterladen. Es gibt keinen automatischen Zweitversand.
+1. Am eingerichteten Windows-PC mit dem üblichen Benutzerkonto anmelden. Internet, Node.js und PowerShell mit Windows Forms werden benötigt.
+2. Im Projektordner PowerShell öffnen und `pwsh -NoProfile -STA -File .\tools\GMX-Start.ps1` ausführen.
+3. Das [GMX-App-Passwort](https://hilfe.gmx.net/sicherheit/2fa/anwendungsspezifisches-passwort.html) ausschließlich im lokalen Anmeldefenster eingeben oder den gespeicherten Zugang verwenden. Speichern nur auf dem geschützten Vereinsrechner auswählen.
+4. Anmeldung starten und die Erfolgsmeldung abwarten. Fenster geöffnet lassen. Ruhezustand und Ausschalten unterbrechen den Versand.
+5. Die Reservierungsseite neu laden. Die E-Mail-Adresse ist im zweiten Schritt Pflicht. Bei aktivem Dienst steht darunter „Wir senden dir die Kabäuske-Bestätigung an diese Adresse“. Für Tests nur das eigene Postfach verwenden. Den Eingang dort einschließlich Spamordner prüfen.
+
+Das Schließen des Fensters beendet den Versand. Nach 45 Sekunden ohne Lebenszeichen weist die Seite auf den fehlenden Versand hin. Neue Aufträge warten bis zu 24 Stunden auf die nächste Anmeldung. Die Reservierung und ihr Download funktionieren unabhängig davon.
+
+## Konfiguration und Datenschutz
+
+- Die lokale, ignorierte Datei `.dev.vars` enthält `MAIL_FROM` mit der Absenderadresse. Das GMX-Passwort gehört weder dort hinein noch in Chat, Git oder die Website.
+- Im Windows-Profil unter `%LOCALAPPDATA%\KabaeuskeMail` liegen das geschützte Verbindungsgeheimnis `bridge.protected` und bei gewählter Speicherung `gmx.xml`. Ein vorhandenes gespeichertes Passwort lässt sich durch Entfernen der Datei gmx.xml bei geschlossenem Fenster löschen.
+- Auf einem neuen Rechner muss die Verwaltung denselben privaten Wert wie im Server-Geheimnis `MAIL_BRIDGE_TOKEN` im richtigen Windows-Konto über eine geschützte Eingabe mit `Read-Host -AsSecureString` und `ConvertFrom-SecureString` als bridge.protected hinterlegen. Vor einem Wechsel die Warteschlange leeren. Die Dateien sind an das Windows-Profil gebunden.
+- [Windows-Helfer](../tools/mail-pc.mjs) und [Server](outbox.mjs) kommunizieren über HTTPS. Der PC holt verschlüsselt zwischengespeicherte Nachrichten ab und sendet über [GMX](https://hilfe.gmx.net/pop-imap/imap/imap-serverdaten.html) mit SMTP und TLS auf Port 465. Es werden keine E-Mails gelesen.
+- Aufträge verfallen nach 24 Stunden. Lehnt GMX eine Adresse ab, läuft der Helfer weiter. Nach drei Fehlern in Folge beendet er sich. Ein abgeholter Auftrag wird vor dem Versand entfernt. Bei Fehlern gibt es keinen automatischen zweiten Versuch. Die Bestätigung immer lokal sichern. Die Annahme durch GMX belegt noch keinen Posteingang.
+- Bei dem Hinweis auf fehlenden Versand zuerst die Anmeldung, die Internetverbindung und die Aktualität der Buchungsseite prüfen. Bei Versandfehlern keine zweite Reservierung auslösen. Keine Stornocodes, privaten Namen oder Zugangsdaten in Fehlermeldungen weitergeben.

@@ -11,7 +11,7 @@ export function deadline(show) {
   return {time,until:nominal-offset*3600000,label:local.split('-').reverse().join('.')+' um '+time+' Uhr'};
 }
 
-export function confirmation({name, seat, seats = [seat], id}, show) {
+export function confirmation({name, seat, seats = [seat], names, id}, show) {
   const date = show.split('-').reverse().join('.');
   const {time,label} = deadline(show);
   const count = seats.length;
@@ -35,7 +35,7 @@ export function confirmation({name, seat, seats = [seat], id}, show) {
 <p>vielen Dank für Ihre Reservierung beim Kabäuske! ${seat ? (count===1?'Wir haben Ihren Wunschplatz für Sie vorgemerkt.':'Wir haben Ihre Wunschplätze für Sie vorgemerkt.') : 'Wir haben '+cards+' für Sie vorgemerkt. Unser Team übernimmt die Platzvergabe.'}</p>
 <div style="background:#fbf2f8;border:1px solid #ead3e3;border-radius:14px;padding:18px">
 <strong style="color:#762155;font-size:19px">${escapeHTML(date)} · ${time} Uhr</strong>
-<div style="font-size:18px;font-weight:bold;margin:5px 0 12px">${escapeHTML(place)}</div>
+<div style="font-size:18px;font-weight:bold;margin:5px 0 12px">${names ? names.map((guest,i)=>escapeHTML(guest)+' · '+(seats[i]?'Tisch '+escapeHTML(seats[i].replace('-',' · Platz ')):'Platz folgt')).join('<br>') : escapeHTML(place)}</div>
 Pastor-Bouwmans-Haus<br>Pastor-Doppelfeld-Platz 3, 41466 Neuss
 <div style="border-top:1px dashed #bb93ae;margin-top:14px;padding-top:12px">${cards} für Erwachsene · <b>${12*count},00 €</b></div>
 </div>

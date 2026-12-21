@@ -83,3 +83,17 @@
 #note-help { margin:6px 0 16px; }
 #selection { color:#792b61; margin-bottom:10px; font-size:14px; }
 #selection button { border:0; border-radius:9px; color:#792b61; background:#f7ecf4; margin:3px; padding:7px; cursor:pointer; }
+
+#checkout,#success-page { max-width:790px; margin:auto; }
+#checkout-form { margin-top:18px; }
+#checkout-form label { display:block; font-size:15px; font-weight:bold; margin-top:15px; }
+#checkout-form input:not([type=checkbox]) { display:block; width:100%; margin-top:6px; border:1px solid #dcd0da; border-radius:9px; padding:12px; font:400 16px Lato,sans-serif; }
+#checkout-form input:read-only:not([type=checkbox]), #checkout-form input:disabled { background:#f6f3f5; color:#63405b; }
+#checkout-form input[type=checkbox] { accent-color:#792b61; }
+#view-buchung #checkout-form h2:not(:first-child) { margin-top:24px; }
+#guest-names { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr)); gap:0 18px; }
+#checkout-form .ticket { border-top:1px dashed #caabc1; margin-top:24px; padding-top:18px; color:#732457; }
+.checkout-actions { display:flex; flex-wrap:wrap; gap:10px; justify-content:space-between; }
+#checkout-error { color:#a51b32; }
+#success-page #receipt { padding:clamp(22px,5vw,48px); }
+#success-page #receipt h3 { font:700 26px Raleway,sans-serif; margin-top:0; }

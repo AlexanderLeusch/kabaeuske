@@ -13,26 +13,15 @@ const headers = {
 };
 const reply = (value, status = 200) => Response.json(value, { status, headers });
 const capacity = 136;
+function validGuestName(value) {
+  return typeof value === 'string' && value.length <= 70 &&
+    /^ *\p{L}[\p{L}\p{M} .’'‐‑-]*$/u.test(value);
+}
 function validSeat(seat) {
   if (seat === null) return true;
   if (typeof seat !== 'string' || !/^([1-9]|1[0-8])-[1-8]$/.test(seat)) return false;
   const [table, number] = seat.split('-').map(Number);
   return table <= 10 || number <= 7;
-}
-const personName = v => typeof v === 'string' && v.length <= 40 && /^\p{L}[\p{L}\p{M} .'’-]*$/u.test(v);
-const wishName = v => typeof v === 'string' && v.length <= 60 && /^\p{L}[\p{L}\p{M} .'’&-]*$/u.test(v);
-// Angaben für die Tischplanung. Alles andere wird verworfen, null bedeutet ungültig.
-function planning(data,count) {
-  const {guests,wishes={}} = data;
-  if (!Array.isArray(guests) || guests.length !== count || !wishes || typeof wishes !== 'object') return null;
-  if (guests.some(g=>!g || !personName(g.vorname) || !personName(g.nachname))) return null;
-  const {mit=[],nicht=[],bereich='',rand=false,stufenlos=false,verein=''} = wishes;
-  for (const list of [mit,nicht]) if (!Array.isArray(list) || list.length > 3 || !list.every(wishName)) return null;
-  if (!['','vorne','hinten','empore'].includes(bereich) || typeof rand !== 'boolean' || typeof stufenlos !== 'boolean') return null;
-  if (typeof verein !== 'string' || verein.length > 60 || !/^[\p{L}\p{M}\p{N} .'’&-]*$/u.test(verein)) return null;
-  // Nur das Parkett ist ohne Stufen erreichbar.
-  if (stufenlos && ['hinten','empore'].includes(bereich)) return null;
-  return {people:guests.map(g=>[g.vorname.trim(),g.nachname.trim()]),wishes:{mit,nicht,bereich,rand,stufenlos},verein:verein.trim()};
 }
 async function bookingKey(code) {
   const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
@@ -59,16 +48,13 @@ export default {
         const key = id.split(':')[0];
         const meta = terms?.startsWith('{') ? JSON.parse(terms) : {};
         if (meta.size > 1 && !groups.has(key)) groups.set(key,'Gruppe ' + (groups.size + 1));
-        const index = Number(id.split(':')[1] || 1)-1;
-        const [vorname='',nachname=''] = meta.people?.[index] || [];
-        return {id:crypto.randomUUID(),name,vorname,nachname,seat,first:index===0,note:meta.note || '',group:groups.get(key) || '',
-          verein:meta.verein || '',wishes:index===0 ? meta.wishes || {} : {}};
+        return {id:crypto.randomUUID(),name,booker:meta.booker || '',seat,note:meta.note || '',group:groups.get(key) || ''};
       }));
     }
     if (path !== '/tickets') return reply({},404);
     if (req.method === 'GET') {
       const rows = (await db.prepare('SELECT seat FROM bookings WHERE show_id=?').bind(show).all()).results;
-      return reply({groups:true,details:true,mail:mailEnabled(env) || await bridgeActive(env),free:capacity-rows.length, taken:rows.map(r=>r.seat).filter(Boolean)});
+      return reply({groups:true,mail:mailEnabled(env) || await bridgeActive(env),free:capacity-rows.length, taken:rows.map(r=>r.seat).filter(Boolean)});
     }
     if (req.method !== 'POST' || !req.headers.get('content-type')?.startsWith('application/json')) return reply({},405);
     if (Number(req.headers.get('content-length')) > 8192) return reply({},413);
@@ -81,24 +67,25 @@ export default {
       return reply({cancelled:true});
     }
     const {id,seat} = data;
-    if (data.email && !validMailbox(data.email)) return reply({},400);
-    if (mailEnabled(env) && env.MAIL_PROVIDER === 'gmx' && !validMailbox(data.email)) return reply({},400);
+    // Jede Reservierung erhält ihre Bestätigung per E-Mail.
+    if (!validMailbox(data.email)) return reply({},400);
+    const name = 'Testgast ' + key.slice(5,13).toUpperCase();
     if (show === '2026-09-28' || data.terms !== 'reservation-only-test') return reply({},400);
-    if (mailEnabled(env) && (typeof data.email !== 'string' || data.email.length > 254 || !/^[^@,;<>\s]+@[^@,;<>\s]+\.[^@,;<>\s]+$/.test(data.email))) return reply({},400);
     const {seats=[seat],note=''} = data;
     if (!Array.isArray(seats) || !seats.length || seats.length > 8 || seats[0] !== seat ||
         seats.some(s => !validSeat(s) || (s === null) !== (seat === null)) ||
         (seat !== null && new Set(seats).size !== seats.length) ||
         typeof note !== 'string' || note.length > 180 || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(note)) return reply({},400);
-    // Ältere, noch geöffnete Seiten senden keine Namen und erhalten weiterhin einen Testnamen.
-    const plan = data.guests === undefined ? {} : planning(data,seats.length);
-    if (!plan) return reply({},400);
-    const name = plan.people ? plan.people[0].join(' ') : 'Testgast ' + key.slice(5,13).toUpperCase();
+    if ((data.booker !== undefined || data.names !== undefined) &&
+        (!validGuestName(data.booker) || !Array.isArray(data.names) ||
+         data.names.length !== seats.length || !data.names.every(validGuestName))) return reply({},400);
+    const booker = data.booker?.trim();
+    const names = data.names?.map(value=>value.trim());
     // Keep legacy single-ticket rows readable without a schema migration.
-    const terms = seats.length === 1 && !note.trim() && !plan.people ? data.terms :
-      JSON.stringify({terms:data.terms,size:seats.length,note:note.trim(),...plan});
+    const terms = !booker && seats.length === 1 && !note.trim() ? data.terms :
+      JSON.stringify({terms:data.terms,size:seats.length,note:note.trim(),booker});
     const rows = seats.map((s,i)=>[i ? key + ':' + (i+1) : key,
-      plan.people ? plan.people[i].join(' ') : seats.length > 1 ? name + ' · ' + (i+1) : name,s]);
+      names?.[i] ?? (seats.length > 1 ? name + ' · ' + (i+1) : name),s]);
     // One statement, one snapshot. Never skip individual rows on a conflict.
     const values = rows.map(()=>'(?,?,?)').join(',');
     const result = await db.prepare(`
@@ -114,10 +101,10 @@ export default {
       if (prior.results.length !== rows.length || prior.results.some((r,i)=>
         r.name !== rows[i][1] || r.seat !== seats[i] || r.terms !== terms)) return reply({},409);
     }
-    const receipt = confirmation({id,name,seat,seats},show);
+    const receipt = confirmation({id,name:booker || name,seat,seats,names},show);
     let mail = 'duplicate';
     if (result.meta.changes) {
-      mail = !mailEnabled(env) && data.email
+      mail = !mailEnabled(env)
         ? await enqueue(env,data.email,receipt,key)
         : await sendReceipt(env,data,receipt);
     }

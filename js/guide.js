@@ -5,13 +5,13 @@
   const bookTab = document.querySelector('[data-view="buchung"]');
   const steps = [
     ['Vorstellung wählen','Wähle im Reiter „Buchung“ einen Termin. Die Zahl der verfügbaren Tickets gilt nur für diese Vorstellung.','<b>10. OKT</b><span>Samstag · 20 Uhr</span>'],
-    ['Platz oder Ticket wählen','Mit „Platz selbst wählen“ bestimmst du Tisch und Stuhl. Bei „Nur Ticket reservieren“ übernimmt das Theater die Platzvergabe später. Wähle eine bis acht Personen. Du kannst einen fiktiven Platzwunsch unter „Besondere Hinweise“ eintragen.','<div class="guide-table">'+KabFurniture.tischSvg({nr:4,cap:8})+'</div>'],
+    ['Platz oder Ticket wählen','Mit „Platz selbst wählen“ bestimmst du Tisch und Stuhl. Bei „Nur Ticket reservieren“ übernimmt das Theater die Platzvergabe später. Wähle eine bis acht Personen.','<div class="guide-table">'+KabFurniture.tischSvg({nr:4,cap:8})+'</div>'],
     ['Deinen Stuhl auswählen','Bei freier Platzwahl klickst du zuerst auf den Tisch und dann auf eine Stuhlnummer. Grün bedeutet frei, Rot bedeutet belegt. Mit „Alle Tische“ kommst du zurück. Über „Plan“ wechselst du zur Übersicht in 2D. Deine Auswahl ist violett markiert. Bei einem flexiblen Ticket entfällt dieser Schritt.','<svg viewBox="0 0 30 34" width="54" aria-hidden="true"><use href="#wood-chair" x="15" y="1"/></svg><span>Tisch 4 · Platz 6</span>'],
-    ['Angaben prüfen','Prüfe Termin und Platz. Den Testnamen vergeben wir automatisch. Klicke auf „Kostenlos reservieren“. Die Reservierung ist kostenlos und ohne Kaufverpflichtung.','<b>12,00 €</b><span>Vor Ort · bar oder Karte</span>'],
-    ['Bestätigung sichern','Erst die Bestätigung sichert deine Buchung. Speichere sie direkt. Wenn der Versand verfügbar ist, kannst du zusätzlich deine E-Mail-Adresse angeben. Bis 14 Tage vor Beginn kannst du mit deinem Code die gesamte Reservierung stornieren. Für 2026 ist diese Frist abgelaufen.','<b>✓</b><span>Bestätigung</span>']
+    ['Angaben prüfen','Prüfe Termin und Platz. Klicke auf „Weiter zu den Angaben“. Trage deine E-Mail-Adresse und die fiktiven Vor- und Nachnamen aller Gäste ein. Ohne festen Platz kannst du angeben, mit wem ihr sitzen möchtet und welcher Bereich euch gefällt. Klicke auf „Kostenlos reservieren“. Die Reservierung ist kostenlos und ohne Kaufverpflichtung.','<b>12,00 €</b><span>Vor Ort · bar oder Karte</span>'],
+    ['Bestätigung sichern','Erst die Bestätigung sichert deine Buchung. Sie geht an deine E-Mail-Adresse. Speichere sie zusätzlich direkt auf der Seite. Bis 14 Tage vor Beginn kannst du mit deinem Code die gesamte Reservierung stornieren. Für 2026 ist diese Frist abgelaufen.','<b>✓</b><span>Bestätigung</span>']
   ];
   const admin = [
-    ['Daten laden','Wähle im Saalplan die Vorstellung und klicke auf „Laden & verteilen“. Freie Tickets werden automatisch zugeteilt. Alternativ öffnest du unter „Excel-Import“ eine Excel-Datei. Ein Import ersetzt die lokale Planung. Sichere sie vorher über „Excel“.','<b>Excel</b><span>Gästeliste</span>'],
+    ['Daten laden','Wähle im Saalplan die Vorstellung und klicke auf „Laden & verteilen“. Freie Tickets werden automatisch zugeteilt. Mit „Als Excel speichern“ erhältst du dieselben Daten als Gästeliste. Du kannst sie bearbeiten und unter „Excel-Import“ wieder öffnen. Ein Import ersetzt die lokale Planung. Sichere sie vorher über „Excel“.','<b>Excel</b><span>Gästeliste</span>'],
     ['Saal vorbereiten','Prüfe die Namen, Gruppen und Sitzwünsche. Unter „Tische“ siehst du die Kapazitäten. Die Online-Reservierung verwendet immer den Standardsaal.','<b>18</b><span>Tische · 136 Plätze</span>'],
     ['Gäste verteilen','Bei Bedarf kannst du über „Automatisch verteilen“ neu planen. Klicke auf einen Tisch, um seine Gäste zu sehen. In der Ansicht „Plan“ ziehst du einen Namen auf einen anderen Tisch oder öffnest die Gastdetails. Feste Reservierungen bleiben erhalten.','<div class="guide-table">'+KabFurniture.tischSvg({nr:8,cap:7})+'</div>'],
     ['Prüfen und ausgeben','Kontrolliere offene Wünsche, Konflikte und die Zahl der Gäste ohne Tisch. Die Planung ist eine lokale Kopie. Lade nach Buchungsschluss den aktuellen Stand, verteile die Plätze und exportiere oder drucke das Ergebnis. Melde dich anschließend ab.','<b>✓</b><span>Excel · Druck</span>']
@@ -38,6 +38,7 @@
       if (!document.body.classList.contains('visitor')) return;
       history.replaceState(null,'',button===tab?'#anleitung':'#buchung');
       visitorView(button===tab);
+      window.dispatchEvent(new Event('booking-navigation'));
     });
   }
   window.addEventListener('hashchange',()=>visitorView(location.hash==='#anleitung'));
