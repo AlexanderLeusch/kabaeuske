@@ -73,7 +73,28 @@
         <form class="book-panel" id="reserve">
           <h2>Deine Reservierung</h2>
           <div class="ticket"><strong id="date-label"></strong><p id="summary"></p></div>
-          <p class="small muted">Wir vergeben automatisch einen Testnamen. Deine Buchung gilt 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a></p>
+          <fieldset id="details" hidden disabled>
+            <button type="button" class="linklike" id="back">← Vorstellung oder Plätze ändern</button>
+            <h3>Wer kommt?</h3>
+            <p class="small muted">Im Testbetrieb bitte nur erfundene Namen eintragen.</p>
+            <div id="people"></div>
+            <div id="wishes">
+              <h3>Mit wem möchtet ihr sitzen?</h3>
+              <p class="small muted">Ihr sitzt als Gruppe zusammen, soweit der Tisch reicht. Hier geht es um Gäste aus anderen Reservierungen. Das Team versucht, die Wünsche zu erfüllen.</p>
+              <label>Gerne am selben Tisch mit <small>(optional, bis zu 3 Namen mit Komma)</small><input type="text" id="with" maxlength="180" placeholder="z. B. Familie Becker, Gabi Roth"></label>
+              <label>Verein, Firma oder Freundeskreis <small>(optional)</small><input type="text" id="club" maxlength="60" placeholder="z. B. Kegelclub Alle Neune"></label>
+              <p class="small muted">Ihr kommt mit mehreren Reservierungen? Tragt überall denselben Namen ein.</p>
+              <label for="zone">Bevorzugter Bereich</label>
+              <select id="zone"><option value="">Egal</option><option value="vorne">Vorne, nah an der Bühne</option><option value="hinten">Weiter hinten</option><option value="empore">Auf der Empore</option></select>
+              <label class="tick"><input type="checkbox" id="edge"> Tisch am Rand oder Gang</label>
+              <details><summary>Lieber nicht am selben Tisch mit …</summary>
+                <label>Namen <small>(optional, bis zu 3, nur für das Team sichtbar)</small><input type="text" id="without" maxlength="180" placeholder="z. B. Uwe Brandt"></label>
+              </details>
+            </div>
+            <label class="tick"><input type="checkbox" id="step-free"> Wir brauchen einen Platz ohne Stufen</label>
+            <p class="small muted">Nur das Parkett (Tische 1 bis 5) ist ohne Stufen erreichbar. Bitte keine Gründe oder Diagnosen angeben.</p>
+          </fieldset>
+          <p class="small muted" id="name-info">Wir vergeben automatisch einen Testnamen. Deine Buchung gilt 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutzhinweise</a></p>
           <label id="mail-field" hidden>E-Mail für die Bestätigung (optional)<input type="email" id="email" maxlength="254" placeholder="Nur deine eigene Adresse"></label>
           <div id="conditions">
             <label for="note">Besondere Hinweise <small>(optional)</small></label>

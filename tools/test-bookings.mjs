@@ -50,7 +50,7 @@ assert.match(result.html,/Testgast [A-F0-9]{8}/);
 assert.equal((await call(t)).status,201);
 assert.equal((await call(ticket(t.seat))).status,409);
 assert.equal((await call(ticket(t.seat),'2026-09-26')).status,201);
-assert.deepEqual(await (await call()).json(),{groups:true,free:135,mail:false,taken:['4-6']});
+assert.deepEqual(await (await call()).json(),{groups:true,details:true,free:135,mail:false,taken:['4-6']});
 assert.equal((await call(undefined,undefined,'wrong')).status,403);
 const adminRow = (await (await call(undefined,undefined,env.BOOKING_ADMIN)).json())[0];
 assert.notEqual(adminRow.id,t.id);

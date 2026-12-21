@@ -15,6 +15,7 @@
  *  + Bereichswunsch erfüllt           W.zone (barrierefrei: W.access)
  *  − Tisch überbelegt                 W.overflow je Person zu viel
  *  − ungleichmäßige Auslastung        W.balance · (Belegung − Soll)²
+ *                                     (bei schwach gebuchtem Saal entsprechend geringer)
  */
 (function (root, factory) {
   const api = factory();
@@ -118,9 +119,12 @@
     }
     const target = cap.map(c => (c * Math.min(G, totalCap)) / totalCap);
 
+    // Bei wenigen Gästen sind leere Tische normal. Dann darf der Ausgleich keinen Wunsch verdrängen.
+    const balance = W.balance * Math.min(1, G / totalCap);
+
     if (G > totalCap) info.push(`Achtung: ${G} Gäste, aber nur ${totalCap} Plätze – ${G - totalCap} Plätze fehlen.`);
 
-    return { guests, tables, prefs, G, T, U, units, unitOf, usize, cap, totalCap, wishes, touch, zoneVal, target, info };
+    return { guests, tables, prefs, G, T, U, units, unitOf, usize, cap, totalCap, wishes, touch, zoneVal, target, balance, info };
   }
 
   /* ---------- Bewertung ---------- */
@@ -136,7 +140,7 @@
   function tableTerm(m, t, occ) {
     const over = Math.max(0, occ - m.cap[t]);
     const d = occ - m.target[t];
-    return -W.overflow * over - W.balance * d * d;
+    return -W.overflow * over - m.balance * d * d;
   }
 
   function fullScore(m, tableOf, occ) {

@@ -97,6 +97,27 @@
       document.body.classList.remove('locked');
       for (const element of document.querySelectorAll('.top-actions, #btn-clear')) element.hidden = false;
       proceed?.();
+      // Dieselbe Vorstellung als Gästeliste für den Excel-Import, ohne den lokalen Plan zu ändern.
+      el('export-bookings').onclick = async () => {
+        const status = el('plan-status');
+        const {text,value} = event.selectedOptions[0];
+        const buttons = [event,el('import'),el('export-bookings')];
+        for (const b of buttons) b.disabled = true;
+        status.textContent = 'Reservierungen werden geladen …';
+        try {
+          const rows = await list(key);
+          if (!rows.length) {
+            status.textContent = 'Für diesen Termin gibt es keine Reservierungen.';
+            return;
+          }
+          XLSX.writeFile(KabGaesteliste.workbook(rows,text,KabParse.defaultTables(),XLSX),'Kabaeuske_Reservierungen_'+value+'.xlsx');
+          status.textContent = rows.length+(rows.length===1?' Person':' Personen')+' gespeichert. Die Datei lässt sich unter „Excel-Import“ öffnen.';
+        } catch {
+          status.textContent = 'Die Excel-Datei konnte nicht erstellt werden. Bitte prüfe die Verbindung und versuche es erneut.';
+        } finally {
+          for (const b of buttons) b.disabled = false;
+        }
+      };
       el('import').onclick = async () => {
         const status = el('plan-status');
         const selected = event.selectedOptions[0].text;

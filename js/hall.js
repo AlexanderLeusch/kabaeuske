@@ -49,7 +49,7 @@
     }
     all.disabled = !focus;
     stage.disabled = focus === 'stage';
-    panel.querySelector('strong').textContent = detail ? 'Tisch '+focus : focus ? 'Blick von der Bühne' : 'Bühne ↓';
+    panel.querySelector('strong').textContent = detail ? 'Tisch '+focus : focus ? 'Blick zur Bühne' : 'Bühne ↓';
     view.draw(focus, (nr,n)=>{
       const table = data.get(nr);
       const target = n && !admin ? document.querySelector('#chairs [data-seat="'+n+'"]') : table;

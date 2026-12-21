@@ -36,8 +36,10 @@ export function buildRoom(scene, rows, repaint) {
   const black=material(0x302831,.4), steel=material(0x413539,.48);
   const wall=material(0xfff9e3), purple=material(0x712956), lilac=material(0xb688c2,.85,grain(false,1,1));
   const linen=material(0xdac59e), cream=material(0xffefd7);
+  const curtain=material(0x85438f,.88), glass=material(0x5d1026,.16), signPink=material(0xe9418f,.7);
   const pink=material(0xdf4287), green=material(0x567546);
   const led=new T.MeshBasicMaterial({color:0xb991ff});
+  const truss=material(0xc3c3cb,.35);
   const lamp=new T.MeshBasicMaterial({color:0xfff0ce});
   const shadowCanvas=document.createElement('canvas');
   shadowCanvas.width=shadowCanvas.height=128;
@@ -53,6 +55,21 @@ export function buildRoom(scene, rows, repaint) {
     pose.position.set(x,y,z);pose.scale.set(w,h,d);
     pose.rotation.set(rx,ry,rz,'YXZ');pose.updateMatrix();
     batches.get(key).matrices.push(pose.matrix.clone());
+  }
+  // Kleine Beschriftungen wie Tischnummern und Stufenhinweise
+  function label(lines,w,h,bg,fg,border) {
+    const canvas=document.createElement('canvas');
+    canvas.width=w;canvas.height=h;
+    const c=canvas.getContext('2d');
+    c.fillStyle=border||bg;c.fillRect(0,0,w,h);
+    c.fillStyle=bg;c.fillRect(6,6,w-12,h-12);
+    c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';
+    const size=Math.min(h/lines.length*.7,w/Math.max(...lines.map(l=>l.length))*1.5);
+    c.font='bold '+size+'px Arial,sans-serif';
+    lines.forEach((l,i)=>c.fillText(l,w/2,h*(i+.5)/lines.length+2,w-18));
+    const tex=new T.CanvasTexture(canvas);
+    tex.colorSpace=T.SRGBColorSpace;
+    return new T.MeshStandardMaterial({map:tex,roughness:.8});
   }
   function shade(x,y,z,w,d) {part(shadow,x,y+.006,z,w,d,1,plane,0,-Math.PI/2);}
   const crown=new T.Shape();
@@ -102,7 +119,12 @@ export function buildRoom(scene, rows, repaint) {
     piece(0,.71,-.208,1,1,1,brace,-.105);
     piece(0,.777,-.228,1,1,1,topRail,-.105);
   }
-  function bistro(x,y,z) {
+  function flowers(x,y,z) {
+    // Weiße Vase mit rosa Blüten auf dem Beistelltisch
+    part(cream,x,y+.07,z,.09,.14,.09,round);
+    for(let i=0;i<6;i++) part(i%2?pink:purple,x+.045*Math.cos(i),y+.18+(i%3)*.02,z+.045*Math.sin(i),.08,.07,.08,ball);
+  }
+  function bistro(x,y,z,nr) {
     shade(x,y,z,1.58,1.42);
     part(black,x,y+.39,z,.072,.75,.072,round);
     for(const a of [-.8,.8])part(steel,x,y+.035,z,.8,.046,.048,box,a);
@@ -115,7 +137,14 @@ export function buildRoom(scene, rows, repaint) {
       part(i%2?purple:pink,x+.053*Math.cos(a),y+.962+random()*.045,z+.053*Math.sin(a),.086,.072,.082,ball);
     }
     part(cream,x+.20,y+.80,z+.12,.11,.036,.11,round);
+    // Dunkelrotes Windlicht und rosa Aufsteller mit Tischnummer
+    part(glass,x+.19,y+.836,z-.13,.075,.115,.075,round);
+    const card=label([String(nr)],96,72,'#e9418f','#ffffff','#fff2f8');
+    part(signPink,x-.19,y+.83,z+.15,.145,.094,.012);
+    part(card,x-.19,y+.83,z+.158,.14,.09,1,plane);
+    part(card,x-.19,y+.83,z+.142,.14,.09,1,plane,Math.PI);
   }
+  const stepSign=label(['ACHTUNG!','STUFE'],180,140,'#fff4fa','#b3226b','#e06aa5');
   // Sichtbare Podestkanten, seitliche Aufgänge und Metallgeländer.
   for(let level=0;level<4;level++){
     const row=rows[level], y=level*.42, z=3.9-level*2.6;
@@ -127,6 +156,9 @@ export function buildRoom(scene, rows, repaint) {
       for(const sign of [-1,1]){
         part(beam,sign*(width/2+.38),y-.32,z+.99,.76,.2,.61);
         part(steel,sign*(width/2-.055),y+.87,z,.043,.045,2.6);
+        // Hinweisschild an jedem Aufgang
+        part(stepSign,sign*(width/2-.055),y+.70,z+1.33,.27,.21,1,plane);
+        part(steel,sign*(width/2-.055),y+.45,z,.028,.03,2.6);
         for(let i=-1;i<=1;i++)part(steel,sign*(width/2-.055),y+.435,z+1.27*i,.036,.87,.036);
       }
     }
@@ -134,7 +166,7 @@ export function buildRoom(scene, rows, repaint) {
     row.forEach((t,index)=>{
       const x=(index-(row.length-1)/2)*2.34;
       const seats=[];
-      bistro(x,y,z);
+      bistro(x,y,z,t.nr);
       const n=t.cap, sides=Math.max(0,n-6), back=Math.ceil((n-sides)/2);
       function add(dx,dz,angle) {
         chair(x+dx,y,z+dz,angle);
@@ -149,7 +181,6 @@ export function buildRoom(scene, rows, repaint) {
   }
   // Parkett, Bühnenkante, Wände und Vorhänge
   for(let i=0;i<36;i++)part(i%4?beam:oak,0,-.058,6.8-i*.394,14,.1,.39);
-  part(beam,0,.16,6.5,14,.32,1.55);
   part(wall,0,2.85,-6.32,14,5.9,.18);
   part(wall,-6.94,2.85,0,.18,5.9,13);
   part(wall,6.94,2.85,0,.18,5.9,13);
@@ -180,7 +211,7 @@ export function buildRoom(scene, rows, repaint) {
       if(sign<0 && i!==6) continue;
       part(drape,sign*6.71,2.21,-5.27+i*1.72,1.72,3.98,1,fabric,-sign*Math.PI/2);
     }
-    for(let i=0;i<17;i++)part(purple,sign*(6.74-i*.065),2.95,5.7+(i%2)*.07,.21,6,.22,round,0,0,-sign*.10);
+    for(let i=0;i<17;i++)part(curtain,sign*(6.74-i*.065),2.95,5.7+(i%2)*.07,.21,6,.22,round,0,0,-sign*.10);
     for(const z of [-4,2.9]) {
       part(black,sign*6.45,3.79,z,.42,.71,.46);
       part(steel,sign*6.45,3.79,z+.236,.37,.66,.024);
@@ -198,7 +229,20 @@ export function buildRoom(scene, rows, repaint) {
   part(steel,0,2.38,-6.17,1.49,2.25,.1);
   part(linen,0,2.36,-6.1,1.4,2.19,.06);
   part(steel,0,2.36,-6.05,.014,2.18,.04);
-  part(exit,0,3.68,-6.07,.37,.18,1,plane);
+  part(exit,0,3.62,-6.07,.37,.18,1,plane);
+  part(steel,0,4.06,-6.09,.38,.47,.05);
+  part(sample(975,427,18,24),0,4.06,-6.05,.33,.42,1,plane);
+  // Durchreiche hinten links mit halb geöffnetem Rollladen
+  part(steel,-6.8,1.98,-4,.08,1.5,2.2);
+  part(black,-6.75,1.86,-4,.05,1.16,2.02);
+  for(let i=0;i<7;i++) part(linen,-6.71,2.62-i*.075,-4,.04,.062,2.02);
+  part(beam,-6.62,1.26,-4,.36,.06,2.3);
+  part(label(['Kellnerbar'],360,80,'#6b2a5c','#ffffff','#d5a9c9'),-6.72,2.92,-4,1.35,.3,1,plane,Math.PI/2);
+  // Beistelltisch rechts vor den Vorhängen, lila Läufer und Blumen
+  part(linen,6.3,.73,3.7,.62,.04,2.8);
+  for(const z of [2.45,4.95]) for(const x of [6.06,6.54]) part(steel,x,.36,z,.03,.72,.03);
+  part(lilac,6.3,.755,3.7,.3,.008,1.1);
+  flowers(6.3,.76,3.7);
   for(let i=0;i<5;i++){
     const x=[-3.1,-1.69,1.69,3.1,4.51][i];
     part(steel,x,3,-6.15,1.25,.9,.09);
@@ -222,13 +266,47 @@ export function buildRoom(scene, rows, repaint) {
       light.scale.set(.32,.08,.32);light.position.set(x,5.17,z);roof.add(light);
     }
   }
+  // Kulisse nach dem Bühnenfoto, sichtbar nur im Bühnenblick
+  const set=new T.TextureLoader().load('images/buehne.webp',repaint);
+  set.colorSpace=T.SRGBColorSpace;
+  set.anisotropy=8;
+  const scenery=new T.Mesh(plane,new T.MeshBasicMaterial({map:set}));
+  scenery.scale.set(12.9,12.9*822/2000,1);
+  scenery.position.set(0,12.9*411/2000,7.3);
+  scenery.rotation.y=Math.PI;
+  roof.add(scenery);
+  function add(group,mat,x,y,z,w,h,d,geo=box,rz=0,rx=0) {
+    const mesh=new T.Mesh(geo,mat);
+    mesh.position.set(x,y,z);mesh.scale.set(w,h,d);mesh.rotation.set(rx,0,rz);
+    group.add(mesh);
+  }
+  // Querbehang, Traverse und Scheinwerfer über der Bühnenkante
+  add(roof,curtain,0,5.52,6.9,14,.56,.12);
+  for(const [y,z] of [[5.52,6.0],[5.52,6.3],[5.24,6.15]]) add(roof,truss,0,y,z,.05,13.4,.05,round,Math.PI/2);
+  for(let i=0;i<26;i++) add(roof,truss,-6.25+i*.5,5.38,6.15,.025,.58,.025,round,i%2?.95:-.95);
+  for(const x of [-4.6,-2.8,2.8,4.6]) {
+    add(roof,black,x,5.0,6.1,.3,.34,.3,round,0,-.7);
+    add(roof,lamp,x,4.9,6.24,.23,.03,.23,round,0,-.7);
+  }
+  // Von hinten gesehenes Podium in der Übersicht: Bretter, Rüschen und Souffleurkasten
+  const front=new T.Group();
+  scene.add(front);
+  add(front,beam,0,.4,6.55,14,.8,1.5);
+  for(let i=0;i<5;i++) add(front,black,0,.803,5.95+i*.3,14,.004,.012);
+  add(front,curtain,0,.4,5.78,14,.78,.04);
+  for(let i=0;i<70;i++) add(front,curtain,-6.9+i*.2,.39,5.75,.1,.76,.09,round);
+  const prompt=material(0x4d3229,.8);
+  for(const s of [-1,1]) add(front,prompt,s*.62,1.0,6.05,.05,.42,.52);
+  add(front,black,0,1.0,5.82,1.24,.42,.05);
+  add(front,prompt,0,1.24,6.05,1.55,.045,.7,box,0,-.1);
+  add(front,material(0x6a3324,.5),0,1.0,6.02,.56,.34,.12);
   const ceiling=new T.Mesh(box,linen);
   ceiling.position.y=6;ceiling.scale.set(15,.1,15);roof.add(ceiling);
   for(const {geo,mat,matrices} of batches.values()) {
     const mesh=new T.InstancedMesh(geo,mat,matrices.length);
     matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
     mesh.receiveShadow=mat!==shadow;
-    mesh.castShadow=[seatWood,oak,black,steel,lilac,cream].includes(mat);
+    mesh.castShadow=[seatWood,oak,black,steel,lilac,cream,glass,signPink].includes(mat);
     scene.add(mesh);
   }
   scene.background=new T.Color(0xf2e5d7);
@@ -240,5 +318,5 @@ export function buildRoom(scene, rows, repaint) {
   sun.shadow.mapSize.set(2048,2048);
   sun.shadow.bias=-.00015;sun.shadow.normalBias=.012;
   scene.add(sun);
-  return {positions,roof};
+  return {positions,roof,front};
 }

@@ -94,7 +94,9 @@
     if (!s) return null;
     const family = FAMILY.test(s);
     let prev;
-    do { prev = s; s = s.replace(STRIP, ''); } while (s !== prev && s.length);
+    // Namenszusätze wie „von der Heide“ nicht abschneiden, wenn der volle Name in der Liste steht.
+    const known = t => idx.byFull.has(t) || idx.byLast.has(t) || idx.byGroup.has(t);
+    do { prev = s; if (!known(s)) s = s.replace(STRIP, ''); } while (s !== prev && s.length);
     s = s.replace(/\s+(und|mit) (familie|frau|mann|partner(in)?|anhang|kindern?)$/, '').trim();
     if (!s) return null;
     const self = id => id !== selfId;
@@ -102,7 +104,7 @@
     if (idx.byGroup.has(s)) return { ids: idx.byGroup.get(s).filter(self), kind: 'gruppe', fuzzy: false };
     if (idx.byFull.has(s)) return { ids: idx.byFull.get(s).filter(self), kind: 'person', fuzzy: false };
     const words = s.split(' ');
-    if ((family || words.length === 1) && idx.byLast.has(s)) {
+    if ((family || words.length === 1 || STRIP.test(s)) && idx.byLast.has(s)) {
       return { ids: idx.byLast.get(s).filter(self), kind: 'familie', fuzzy: false };
     }
     if (words.length === 1 && idx.byFirst.has(s)) {
@@ -234,6 +236,9 @@
     gruppe: /(gruppe|buchung|bestell|reservier|ticket|order|zusammen gebucht|gebucht mit)/,
     praef: /(praeferenz|wunsch|wuensche|sitzwunsch|anmerkung tisch|platzwunsch|tischwunsch|sitzplatz)/,
     bemerkung: /^(bemerkung|bemerkungen|notiz|notizen|kommentar|info|hinweis)/,
+    festTisch: /^(fester tisch|reservierter tisch)$/,
+    festPlatz: /^(fester platz|reservierter platz)$/,
+    verein: /^verein$/,
     anwesend: /^(anwesend|kommt|zusage|status|aktiv)$/,
   };
 
@@ -260,8 +265,11 @@
     let cN = colIndex(header, /^(nachname|familienname|last ?name|surname|nname)$/);
     if (cN < 0 && cV >= 0) cN = colIndex(header, /^name$/, [cV]);
     const cFull = cV < 0 ? colIndex(header, COLS.vollname) : -1;
-    const cG = colIndex(header, COLS.gruppe);
-    const cP = colIndex(header, COLS.praef);
+    const cT = colIndex(header, COLS.festTisch);
+    const cS = colIndex(header, COLS.festPlatz);
+    const cVer = colIndex(header, COLS.verein);
+    const cG = colIndex(header, COLS.gruppe, [cT, cS]);
+    const cP = colIndex(header, COLS.praef, [cT, cS]);
     const cB = colIndex(header, COLS.bemerkung, [cP]);
     const cA = colIndex(header, COLS.anwesend);
     if (cP < 0) warnings.push('Keine Spalte „Präferenzen“ gefunden – es werden nur Gruppen berücksichtigt.');
@@ -285,6 +293,9 @@
         praef: cP >= 0 ? String(row[cP] ?? '').trim() : '',
         bemerkung: cB >= 0 ? String(row[cB] ?? '').trim() : '',
         zeile: r + 1,
+        verein: cVer >= 0 ? String(row[cVer] ?? '').trim() : '',
+        festTisch: cT >= 0 ? parseInt(row[cT], 10) || null : null,
+        festPlatz: cS >= 0 ? parseInt(row[cS], 10) || null : null,
       });
     }
     // Doppelte Namen melden
@@ -338,6 +349,24 @@
     return t;
   }
 
+  /** Selbst gewählte Stühle aus der Reservierung prüfen. Liefert {Gast-ID: Tisch-ID}. */
+  function fixedSeats(guests, tables, warnings) {
+    const pins = {}, taken = new Set();
+    for (const g of guests) {
+      if (!g.festTisch) continue;
+      const t = tables.find(x => x.nr === g.festTisch);
+      const seat = g.festTisch + '-' + g.festPlatz;
+      if (!t || (g.festPlatz && (g.festPlatz < 1 || g.festPlatz > t.cap || taken.has(seat)))) {
+        warnings.push(`Zeile ${g.zeile}: Tisch ${g.festTisch}${g.festPlatz ? ', Platz ' + g.festPlatz : ''} ist ungültig oder doppelt vergeben. ${g.vorname} ${g.nachname} wird automatisch verteilt.`);
+        g.festTisch = g.festPlatz = null;
+        continue;
+      }
+      if (g.festPlatz) taken.add(seat);
+      pins[g.id] = t.id;
+    }
+    return pins;
+  }
+
   /**
    * Liest eine Arbeitsmappe (SheetJS) und liefert Gäste + Tische.
    */
@@ -357,7 +386,8 @@
     }
     const tablesFromFile = !!tables;
     if (!tables) tables = defaultTables();
-    return { guests, tables, tablesFromFile, warnings, sheet: guestSheet };
+    const pins = fixedSeats(guests, tables, warnings);
+    return { guests, tables, pins, tablesFromFile, warnings, sheet: guestSheet };
   }
 
   /** Wertet alle Präferenzen aus (nach Änderungen erneut aufrufen). */

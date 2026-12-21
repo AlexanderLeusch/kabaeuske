@@ -101,7 +101,7 @@ window.startPlanner = function (storage) {
     $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
     if (view === 'saal') {
       renderSaal();
-      if (state.guests.length && !hasPlan() && !hasBookings()) run();
+      if (state.guests.length && (state.fresh || (!hasPlan() && !hasBookings()))) run();
     }
     if (view === 'tische') renderTables();
     if (view === 'gaeste') renderGuests();
@@ -115,7 +115,7 @@ window.startPlanner = function (storage) {
   function resetAll() {
     if (state.guests.length && !confirm('Alles zurücksetzen?\n\nGästeliste, Tischplan, Fixierungen und geänderte Tische werden auf diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.\n\nTipp: Vorher über „Excel“ den Tischplan sichern.')) return;
     storage.removeItem(STORE);
-    Object.assign(state, { guests: [], tables: P.defaultTables(), assign: {}, pins: {}, fileName: '', fileWarnings: [], info: [] });
+    Object.assign(state, { guests: [], tables: P.defaultTables(), assign: {}, pins: {}, fileName: '', fileWarnings: [], info: [], fresh: false });
     $('#guest-search').value = '';
     $('#only-warn').checked = $('#only-pref').checked = false;
     reanalyze(); updateTopButtons();
@@ -132,6 +132,7 @@ window.startPlanner = function (storage) {
     if (busy) { toast('Bitte warte, bis die Verteilung abgeschlossen ist.'); return false; }
     if (!Array.isArray(rows) || !rows.length) { toast('Keine Buchungen zum Importieren.'); return false; }
     const tables = P.defaultTables(), guests = [], pins = {};
+    const list = window.KabGaesteliste.toGuests(rows);
     const ids = new Set(), seats = new Set();
     for (const row of rows) {
       const { id, name, seat } = row || {};
@@ -155,14 +156,13 @@ window.startPlanner = function (storage) {
         reservedSeat = Number(match[2]);
         pins[localId] = table.id;
       }
-      const parts = name.trim().split(/\s+/);
-      const nachname = parts.pop();
-      guests.push({ id: localId, vorname: parts.join(' '), nachname, gruppe: row.group || '', praef: '', bemerkung: row.note || '', reservedSeat });
+      const { vorname, nachname, gruppe, praef, bemerkung, verein } = list[ids.size - 1];
+      guests.push({ id: localId, vorname, nachname, gruppe, praef, bemerkung, verein, reservedSeat });
     }
     if ((state.guests.length || JSON.stringify(state.tables) !== JSON.stringify(P.defaultTables())) && !confirm(`${guests.length} Reservierungen für ${date} laden und verteilen?\n\nDie bisherige Gästeliste, Tischkonfiguration und Verteilung werden ersetzt. ${seats.size} feste Plätze bleiben reserviert. Änderungen im Plan gelten nur auf diesem Gerät.`)) return false;
     clearTimeout(prefTimer);
     const fileName = date ? `Buchungen · ${date}` : 'Buchungen';
-    Object.assign(state, { guests, tables, pins, assign: { ...pins }, fileName, fileWarnings: [], info: [] });
+    Object.assign(state, { guests, tables, pins, assign: { ...pins }, fileName, fileWarnings: [], info: [], fresh: false });
     selectedId = Object.values(pins)[0] || null;
     $('#guest-search').value = '';
     $('#only-warn').checked = $('#only-pref').checked = false;
@@ -190,7 +190,14 @@ window.startPlanner = function (storage) {
     homeMode = false;
     state.guests = data.guests;
     if (data.tablesFromFile) state.tables = data.tables;
-    state.assign = {}; state.pins = {}; state.info = [];
+    // Selbst gewählte Stühle aus dem Reservierungs-Export bleiben gesperrt, der Rest wird verteilt.
+    const fixed = data.guests.some(g => g.festPlatz);
+    for (const g of data.guests) {
+      if (fixed) g.reservedSeat = g.festPlatz;
+      delete g.festTisch; delete g.festPlatz;
+    }
+    state.pins = data.pins; state.assign = { ...data.pins }; state.info = [];
+    state.fresh = data.guests.length > Object.keys(data.pins).length;
     state.fileName = name;
     state.fileWarnings = data.warnings.concat(data.tablesFromFile ? [] : ['Kein Blatt „Tische“ gefunden – es wird die Standard-Belegung des Saals verwendet (änderbar unter „Tische“).']);
     reanalyze(); save();
@@ -542,6 +549,7 @@ window.startPlanner = function (storage) {
       });
       if (state.guests !== guests || state.tables !== tables) return;
       state.assign = { ...res.assign, ...state.pins };
+      state.fresh = false;
       if (hasBookings()) {
         // Der Optimierer toleriert Überbelegung. Tickets dürfen keinen fiktiven Platz erhalten.
         const remaining = new Map(tables.map(t => [t.id, t.cap]));
