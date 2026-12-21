@@ -9,13 +9,14 @@
   const panel = document.createElement('div');
   panel.className = 'hall';
   panel.hidden = true;
-  panel.innerHTML = '<div class="model"><canvas aria-hidden="true"></canvas><div class="pins"></div></div><div class="hall-bar"><button type="button">Alle Tische</button><strong></strong><button type="button">Bühnenblick</button></div>';
+  panel.innerHTML = '<div class="model"><canvas aria-hidden="true"></canvas><div class="pins"></div><div class="spots" role="group" aria-label="Sicht von Platz" hidden></div></div><div class="hall-bar"><button type="button">Alle Tische</button><strong></strong><button type="button">Bühnenblick</button></div>';
   flat.before(panel);
   const zones = document.createElement('div');
   zones.className = 'zone-strip';
   panel.prepend(zones);
   const [all,stage] = panel.querySelectorAll('button');
-  let view, focus, use3d = true, failed = false, loading;
+  const spots = panel.querySelector('.spots');
+  let view, focus, spot = null, use3d = true, failed = false, loading;
   function switchMode(on) {
     use3d = on;
     spatial.setAttribute('aria-pressed',String(on));
@@ -29,8 +30,18 @@
   }
   for(const button of [plan,document.getElementById('photo')]) button?.addEventListener('click',()=>switchMode(false));
   spatial.onclick = () => {focus = null; switchMode(true);};
-  all.onclick = () => {focus = null; draw();};
-  stage.onclick = () => {focus = 'stage'; draw();};
+  all.onclick = () => {
+    focus = focus === 'stage' && spot ? spot.nr : null;
+    draw();
+  };
+  // Vom Tisch oder gewählten Stuhl aus zeigt der Bühnenblick die Sicht dieses Platzes.
+  stage.onclick = () => {
+    const chosen = admin ? null : document.querySelector('#chairs [aria-pressed=true]');
+    const nr = focus || (chosen && Number(source.querySelector('[aria-pressed=true]')?.dataset.t));
+    spot = nr ? {nr,n:Number(chosen?.dataset.seat || 1)} : null;
+    focus = 'stage';
+    draw();
+  };
   if (!admin) document.getElementById('performance').addEventListener('change',()=>{focus=null;});
   function draw() {
     if (!view || panel.hidden || !source.children.length) return;
@@ -47,9 +58,26 @@
       item.append(label.querySelector('small').cloneNode(true));
       zones.append(item);
     }
+    const seated = focus === 'stage' && spot;
+    spots.hidden = !seated;
+    if (seated) {
+      const active = spots.contains(document.activeElement);
+      const cap = data.get(spot.nr).querySelectorAll('[data-chair]').length;
+      spots.replaceChildren(...Array.from({length:cap},(_,i)=>{
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = i+1;
+        b.setAttribute('aria-label','Sicht von Platz '+(i+1));
+        b.setAttribute('aria-pressed',String(spot.n===i+1));
+        b.onclick = () => {spot = {nr:spot.nr,n:i+1}; draw();};
+        return b;
+      }));
+      if (active) spots.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+    }
+    all.textContent = seated ? 'Zum Tisch' : 'Alle Tische';
     all.disabled = !focus;
     stage.disabled = focus === 'stage';
-    panel.querySelector('strong').textContent = detail ? 'Tisch '+focus : focus ? 'Blick zur Bühne' : 'Bühne ↓';
+    panel.querySelector('strong').textContent = detail ? 'Tisch '+focus : seated ? 'Sicht von Tisch '+spot.nr+' · Platz '+spot.n : focus ? 'Blick zur Bühne' : 'Bühne ↓';
     view.draw(focus, (nr,n)=>{
       const table = data.get(nr);
       const target = n && !admin ? document.querySelector('#chairs [data-seat="'+n+'"]') : table;
@@ -62,7 +90,7 @@
           target.click();
           if (admin) draw();
         }};
-    },admin);
+    },admin,spot);
   }
   async function sync() {
     const rows = [...source.querySelectorAll(admin?'.tier-tables':':scope > div')].reverse().map(row=>
@@ -78,7 +106,7 @@
     }
     try {
       if (!view) {
-        loading ||= import('./viewer.js?v=20261221e').then(m=>m.viewer(panel,rows,draw));
+        loading ||= import('./viewer.js?v=20261221g').then(m=>m.viewer(panel,rows,draw));
         view = await loading;
       }
       spatial.hidden = false;

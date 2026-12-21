@@ -286,7 +286,7 @@ export function buildRoom(scene, rows, repaint) {
   // Vorhang neben der Bühne
   for(const sign of [-1,1]) {
     const edge=sign<0?LEFT:RIGHT, folds=sign<0?58:32;
-    for(let i=0;i<folds;i++) part(purple,edge-sign*(.16+i*.065),2.95,5.7+(i%2)*.07,.21,6,.22,round,0,0,-sign*.10);
+    for(let i=0;i<folds;i++) part(curtain,edge-sign*(.16+i*.065),2.95,5.7+(i%2)*.07,.21,6,.22,round,0,0,-sign*.10);
   }
   // Einspringende Wand mit Doppeltür, Kreuz, Fluchtwegzeichen und Aushang
   const face=JOG+.02, door=-8.3;

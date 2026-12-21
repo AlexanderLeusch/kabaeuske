@@ -97,3 +97,7 @@
 #checkout-error { color:#a51b32; }
 #success-page #receipt { padding:clamp(22px,5vw,48px); }
 #success-page #receipt h3 { font:700 26px Raleway,sans-serif; margin-top:0; }
+/* Platzwechsel im Bühnenblick */
+.spots:not([hidden]) { position:absolute; inset:auto 0 10px; display:flex; justify-content:center; gap:6px; }
+.spots button { width:clamp(28px,6cqw,38px); aspect-ratio:1; padding:0; border-radius:50%; border:1px solid #fff9; background:#361932e6; color:white; font:bold 14px Lato,sans-serif; cursor:pointer; }
+.spots [aria-pressed=true],.spots button:hover { background:#8d236d; outline:2px solid #fff; }
