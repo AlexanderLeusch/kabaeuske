@@ -101,3 +101,12 @@
 .spots:not([hidden]) { position:absolute; inset:auto 0 10px; display:flex; justify-content:center; gap:6px; }
 .spots button { width:clamp(28px,6cqw,38px); aspect-ratio:1; padding:0; border-radius:50%; border:1px solid #fff9; background:#361932e6; color:white; font:bold 14px Lato,sans-serif; cursor:pointer; }
 .spots [aria-pressed=true],.spots button:hover { background:#8d236d; outline:2px solid #fff; }
+/* Schritte der Buchung */
+.stepper { list-style:none; display:flex; gap:8px; margin:0 0 18px; padding:0; counter-reset:step; }
+.stepper li { flex:1; counter-increment:step; border-top:3px solid #e2d6df; padding-top:8px; font-size:14px; color:#6d5b68; }
+.stepper li:not([hidden])::before { content:counter(step) " · "; }
+.stepper [aria-current] { border-color:#8d236d; color:#5d1c4b; font-weight:700; }
+.stepper .done { border-color:#c08fb0; }
+.pick-head { display:flex; flex-wrap:wrap; align-items:baseline; justify-content:space-between; gap:4px 14px; margin-bottom:10px; }
+/* Hinweis im Bühnenblick */
+.demo { position:absolute; top:8px; left:10px; right:10px; width:fit-content; margin:0; padding:3px 9px; border-radius:7px; background:#1d0d1a99; color:#fffc; font-size:clamp(10px,1.7cqw,13px); line-height:1.4; pointer-events:none; }

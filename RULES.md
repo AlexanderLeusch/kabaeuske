@@ -2,7 +2,7 @@
 
 Stand 21. Dezember 2026 · [Anleitung und Technik](docs/WALKTHROUGH.md) · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung)
 
-Dieses Regelbuch beschreibt das Verhalten der Software. Es ist keine Verkaufsbedingung. Die [Termine der Saison 2026](https://www.kabaeuske.de/termine) liegen in der Vergangenheit. Nach der Auswahl führt „Weiter zu den Angaben“ zu einer eigenen Seite. Für die buchende Person und jeden Platz ist ein fiktiver Name erforderlich. Die buchende Person kann als erster Gast übernommen werden. Eine eigene E-Mail-Adresse ist optional. Erst „Kostenlos reservieren“ sendet die Anfrage.
+Dieses Regelbuch beschreibt das Verhalten der Software. Es ist keine Verkaufsbedingung. Die [Termine der Saison 2026](https://www.kabaeuske.de/termine) liegen in der Vergangenheit. Zuerst werden Termin, Personenzahl und Art der Reservierung gewählt. „Weiter zur Platzwahl“ öffnet den Saal, danach führt „Weiter zu den Angaben“ zu einer eigenen Seite. Für die buchende Person und jeden Platz ist ein fiktiver Name erforderlich. Die buchende Person kann als erster Gast übernommen werden. Die eigene E-Mail-Adresse ist Pflicht. Erst „Kostenlos reservieren“ sendet die Anfrage.
 
 ## 1. Wer darf was?
 

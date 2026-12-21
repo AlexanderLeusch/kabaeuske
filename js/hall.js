@@ -9,7 +9,7 @@
   const panel = document.createElement('div');
   panel.className = 'hall';
   panel.hidden = true;
-  panel.innerHTML = '<div class="model"><canvas aria-hidden="true"></canvas><div class="pins"></div><div class="spots" role="group" aria-label="Sicht von Platz" hidden></div></div><div class="hall-bar"><button type="button">Alle Tische</button><strong></strong><button type="button">Bühnenblick</button></div>';
+  panel.innerHTML = '<div class="model"><canvas aria-hidden="true"></canvas><div class="pins"></div><div class="spots" role="group" aria-label="Sicht von Platz" hidden></div><p class="demo" hidden>Demo-Bild der Bühne · Kulisse dieses Jahr anders</p></div><div class="hall-bar"><button type="button">Alle Tische</button><strong></strong><button type="button">Bühnenblick</button></div>';
   flat.before(panel);
   const zones = document.createElement('div');
   zones.className = 'zone-strip';
@@ -74,6 +74,7 @@
       }));
       if (active) spots.querySelector('[aria-pressed=true]').focus({preventScroll:true});
     }
+    panel.querySelector('.demo').hidden = focus !== 'stage';
     all.textContent = seated ? 'Zum Tisch' : 'Alle Tische';
     all.disabled = !focus;
     stage.disabled = focus === 'stage';
@@ -106,7 +107,7 @@
     }
     try {
       if (!view) {
-        loading ||= import('./viewer.js?v=20261221h').then(m=>m.viewer(panel,rows,draw));
+        loading ||= import('./viewer.js?v=20261221j').then(m=>m.viewer(panel,rows,draw));
         view = await loading;
       }
       spatial.hidden = false;

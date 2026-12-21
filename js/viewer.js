@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildRoom} from './auditorium.js?v=20261221h';
-import {stageSet} from './stage.js?v=20261221h';
+import {buildRoom} from './auditorium.js?v=20261221j';
+import {stageSet} from './stage.js?v=20261221j';
 
 export function viewer(panel,rows,resize) {
   const canvas=panel.querySelector('canvas'), pins=panel.querySelector('.pins');
@@ -33,9 +33,9 @@ export function viewer(panel,rows,resize) {
     camera.aspect=w/h;
     roof.visible=focus==='stage';
     const chair=roof.visible && set && spot && positions.find(p=>p.nr===spot.nr)?.seats[spot.n-1];
-    scenery.visible=roof.visible && !chair;
+    scenery.visible=roof.visible && !set;
     front.visible=!scenery.visible;
-    if(set) set.visible=!!chair;
+    if(set) set.visible=roof.visible;
     if (detail) {
       const {x,y,z}=detail.center;
       camera.position.set(x,y+2.55,z+2.55);
@@ -49,14 +49,14 @@ export function viewer(panel,rows,resize) {
       const width=Math.min(78,Math.max(40,2*Math.atan(6.6/(6.4-eye.z))*180/Math.PI));
       camera.fov=2*Math.atan(Math.tan(width*Math.PI/360)/camera.aspect)*180/Math.PI;
     } else if (roof.visible) {
-      camera.position.set(0,2.96,-7.82);
+      camera.position.set(0,2.96,-10.1);
       camera.lookAt(0,2.03,6.1);
-      camera.fov=2*Math.atan(Math.max(.31,.478/camera.aspect))*180/Math.PI;
+      camera.fov=2*Math.atan(Math.max(.266,.411/camera.aspect))*180/Math.PI;
     } else {
-      // Blick von der Bühne in den Saal, oben mit den Deckenbindern
-      camera.position.set(-.5,9.45,12.4);
-      camera.lookAt(-.5,2.52,.4);
-      camera.fov=2*Math.atan(Math.max(.425,.63/camera.aspect))*180/Math.PI;
+      // Blick von der Bühne in den Saal, ohne Dach
+      camera.position.set(-.6,12.6,15.2);
+      camera.lookAt(-.6,1.05,-2.9);
+      camera.fov=2*Math.atan(Math.max(.355,.53/camera.aspect))*180/Math.PI;
     }
     camera.updateProjectionMatrix();
     renderer.render(scene,camera);

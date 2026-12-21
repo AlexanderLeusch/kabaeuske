@@ -8,11 +8,11 @@
   <title>Kabäuske · Platz reservieren</title>
   <meta name="description" content="Kostenlos einen Platz beim Theaterkreis Kabäuske reservieren.">
   <link rel="icon" href="images/kabaeuske.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css?v=20261221h">
-  <link rel="stylesheet" href="css/room.css?v=20261221h">
-  <link rel="stylesheet" href="css/booking.css?v=20261221h">
-  <link rel="stylesheet" href="css/guide.css?v=20261221h">
-  <link rel="stylesheet" href="css/theater.css?v=20261221h">
+  <link rel="stylesheet" href="css/style.css?v=20261221j">
+  <link rel="stylesheet" href="css/room.css?v=20261221j">
+  <link rel="stylesheet" href="css/booking.css?v=20261221j">
+  <link rel="stylesheet" href="css/guide.css?v=20261221j">
+  <link rel="stylesheet" href="css/theater.css?v=20261221j">
 </head>
 <body class="visitor">
   <header class="topbar">
@@ -48,8 +48,10 @@
         <p>Pastor-Bouwmans-Haus · Neuss-Reuschenberg</p>
       </div>
       <p class="notice"><strong>Testbetrieb</strong> Alle Termine 2026 sind vorbei. Probiere die Reservierung mit fiktiven Namen aus. Es entsteht keine gültige Karte.</p>
+      <ol class="stepper" aria-label="Fortschritt"><li>Termin und Personen</li><li>Platz wählen</li><li>Namen und E-Mail</li></ol>
       <div class="book-grid">
         <section class="book-panel">
+          <div id="setup">
           <h2>Vorstellung wählen</h2>
           <select aria-label="Vorstellung" id="performance"></select>
           <div class="book-line"><span id="available" role="status"></span><button class="linklike" id="refresh">Aktualisieren</button></div>
@@ -58,11 +60,12 @@
           </div>
           <h2>Wie möchtest du sitzen?</h2>
           <div class="choices">
-            <label><input type="radio" name="choice" value="fixed" checked><span>Platz selbst wählen<small>Tisch und Stuhl reservieren</small></span></label>
+            <label><input type="radio" name="choice" value="fixed" checked><span>Platz selbst wählen<small>Freie Tische und Stühle im nächsten Schritt</small></span></label>
             <label><input type="radio" name="choice" value="later"><span>Nur Ticket reservieren<small>Wir teilen dir später einen Platz zu</small></span></label>
           </div>
-          <div id="pick">
-            <h3>Tisch wählen</h3><div id="selection" aria-live="polite"></div>
+          </div>
+          <div id="pick" hidden>
+            <div class="pick-head"><h2>Tisch und Platz wählen</h2><button type="button" class="linklike" id="back-setup">← Termin oder Personen ändern</button></div><div id="selection" aria-live="polite"></div>
             <div id="flat"><div class="seat-key"><span>Verfügbar</span><span>Belegt</span></div>
             <div id="mini-room"></div>
             <div class="stage">Bühne</div>
@@ -80,10 +83,10 @@
             <p>Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Nur wenn du die Karte vor Ort kaufst, zahlst du in bar oder mit Karte.</p>
           </div>
           <p class="small" id="cancel-info" role="status"></p>
-          <button class="btn" id="submit-ticket" disabled>Weiter zu den Angaben →</button>
+          <button class="btn" id="submit-ticket" disabled>Weiter zur Platzwahl →</button>
           <p role="alert" id="booking-error"></p>
 
-          <details><summary>Testreservierung stornieren</summary><p>Der Code storniert alle Plätze dieser Reservierung gemeinsam.</p>
+          <details id="cancel-box"><summary>Testreservierung stornieren</summary><p>Der Code storniert alle Plätze dieser Reservierung gemeinsam.</p>
             <p id="cancel-state" class="small">Wähle die passende Vorstellung und gib deinen Stornocode ein.</p>
             <input id="code" type="text" aria-label="Stornocode" placeholder="z. B. K7MF-3QX9" autocomplete="off">
             <button class="btn ghost" type="button" id="undo">Reservierung stornieren</button>
@@ -95,6 +98,7 @@
         <div class="intro-text"><div class="venue">Kabäuske · Reservierung</div>
           <h1>Wer kommt mit?</h1><p id="checkout-date"></p>
         </div>
+        <ol class="stepper" aria-label="Fortschritt"><li>Termin und Personen</li><li>Platz wählen</li><li>Namen und E-Mail</li></ol>
         <form id="checkout-form" class="book-panel" autocomplete="off">
           <h2>Wer reserviert?</h2>
           <p class="small muted">Testbetrieb · Bitte verwende nur erfundene Namen. Die Plätze sind erst nach der Bestätigung reserviert.</p>
@@ -145,12 +149,12 @@
     <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></nav>
   </footer>
 
-  <script src="js/parse.js?v=20261221h"></script>
-  <script src="js/furniture.js?v=20261221h"></script>
-  <script src="js/season.js?v=20261221h"></script>
-  <script src="js/gaesteliste.js?v=20261221h"></script>
-  <script src="js/booking.js?v=20261221h"></script>
-  <script src="js/hall.js?v=20261221h"></script>
-  <script src="js/guide.js?v=20261221h"></script>
+  <script src="js/parse.js?v=20261221j"></script>
+  <script src="js/furniture.js?v=20261221j"></script>
+  <script src="js/season.js?v=20261221j"></script>
+  <script src="js/gaesteliste.js?v=20261221j"></script>
+  <script src="js/booking.js?v=20261221j"></script>
+  <script src="js/hall.js?v=20261221j"></script>
+  <script src="js/guide.js?v=20261221j"></script>
 </body>
 </html>
