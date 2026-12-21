@@ -84,7 +84,7 @@ GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Der separate Sites
 
 Auf dem eingerichteten Windows-PC im Projektordner `pwsh -NoProfile -STA -File .\tools\GMX-Start.ps1` ausführen. Im Fenster anmelden und es geöffnet lassen. Der PC muss aktiv und online bleiben. Das Passwort gehört ausschließlich in die lokale Anmeldung. Der Helfer meldet sich regelmäßig beim Server. Nach 45 Sekunden ohne Lebenszeichen weist die Seite auf den fehlenden Versand hin.
 
-Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten und einmalig abgeholt. Diese Frist und die serverseitige E-Mail-Pflicht gelten erst, wenn der Worker neu veröffentlicht ist. Bis dahin verfallen Aufträge nach zehn Minuten. Es gelten höchstens drei Nachrichten je Empfänger und 30 insgesamt pro zehn Minuten. Die Annahme durch GMX ist keine Zustellgarantie. Bei einem Problem den Download verwenden und keine zweite Reservierung anlegen. [Einrichtung und Fehlerhilfe](backend/GMX.md).
+Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten und einmalig abgeholt. Diese Frist, die serverseitige E-Mail-Pflicht und die kurzen Stornocodes (Format K7MF-3QX9) gelten erst, wenn der Worker neu veröffentlicht ist. Bis dahin verfallen Aufträge nach zehn Minuten. Es gelten höchstens drei Nachrichten je Empfänger und 30 insgesamt pro zehn Minuten. Die Annahme durch GMX ist keine Zustellgarantie. Bei einem Problem den Download verwenden und keine zweite Reservierung anlegen. [Einrichtung und Fehlerhilfe](backend/GMX.md).
 
 ## 7. Prüfen und weiterentwickeln
 

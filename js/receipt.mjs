@@ -1,5 +1,21 @@
 const escapeHTML = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 
+// Kurzer Stornocode ohne leicht verwechselbare Zeichen (0, 1, I und O fehlen), zum Beispiel K7MF-3QX9
+const letters = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+export const shortCode = /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/;
+export function newCode() {
+  const code = Array.from(crypto.getRandomValues(new Uint8Array(8)), b => letters[b % 32]).join('');
+  return code.slice(0,4)+'-'+code.slice(4);
+}
+// Liest auch Eingaben in Kleinbuchstaben oder ohne Bindestrich. Ältere lange Codes bleiben gültig.
+export function readCode(text) {
+  const value = text.trim();
+  if (/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(value)) return value.toLowerCase();
+  const compact = value.toUpperCase().replace(/[\s-]/g,'');
+  const code = compact.slice(0,4)+'-'+compact.slice(4);
+  return shortCode.test(code) ? code : null;
+}
+
 export function deadline(show) {
   const day = new Date(show+'T12:00Z');
   const time = show === '2026-09-28' ? '14:30' : day.getUTCDay()===0 ? '17:00' : '20:00';
@@ -28,6 +44,10 @@ export function confirmation({name, seat, seats = [seat], names, id}, show) {
 <tr><td bgcolor="#481737" style="padding:24px;color:#fff;border-bottom:4px solid #b13983">
 <strong style="font-size:12px;letter-spacing:2px;color:#f5d399">THEATERKREIS KABÄUSKE · SAISON 2026</strong>
 <h1 style="font:normal 30px/1.2 Georgia,serif;margin:8px 0 0">Ihre Reservierung ist bestätigt</h1>
+<div style="margin-top:18px;padding:12px 16px;background:#5f2149;border:1px solid #b13983;border-radius:12px">
+<div style="font-size:12px;letter-spacing:1px;color:#f5d399;font-weight:bold">IHR STORNOCODE</div>
+<div style="font:bold ${id.length>12?16:28}px/1.35 'Courier New',monospace;letter-spacing:${id.length>12?0:3}px;color:#fff;word-break:break-word">${escapeHTML(id)}</div>
+</div>
 </td></tr>
 <tr><td style="padding:24px">
 <strong style="color:#922366">Testbetrieb · Keine gültige Eintrittskarte</strong>

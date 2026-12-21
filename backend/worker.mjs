@@ -1,4 +1,4 @@
-import {deadline} from '../js/receipt.mjs';
+import {deadline,shortCode} from '../js/receipt.mjs';
 import {bridge,bridgeActive,enqueue} from './outbox.mjs';
 import {mailEnabled,confirmation,sendReceipt} from './confirmation.mjs';
 import {validMailbox} from './gmx.mjs';
@@ -54,12 +54,13 @@ export default {
     if (path !== '/tickets') return reply({},404);
     if (req.method === 'GET') {
       const rows = (await db.prepare('SELECT seat FROM bookings WHERE show_id=?').bind(show).all()).results;
-      return reply({groups:true,mail:mailEnabled(env) || await bridgeActive(env),free:capacity-rows.length, taken:rows.map(r=>r.seat).filter(Boolean)});
+      return reply({groups:true,shortCodes:true,mail:mailEnabled(env) || await bridgeActive(env),free:capacity-rows.length, taken:rows.map(r=>r.seat).filter(Boolean)});
     }
     if (req.method !== 'POST' || !req.headers.get('content-type')?.startsWith('application/json')) return reply({},405);
     if (Number(req.headers.get('content-length')) > 8192) return reply({},413);
     const data = await req.json().catch(()=>null);
-    if (!data || typeof data.id !== 'string' || !/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.id)) return reply({},400);
+    if (!data || typeof data.id !== 'string' ||
+        !(shortCode.test(data.id) || /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.id))) return reply({},400);
     const key = await bookingKey(data.id);
     if (data.cancel === true) {
       if (Date.now() > deadline(show).until) return reply({error:'cancellation_closed'},403);

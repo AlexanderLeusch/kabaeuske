@@ -63,7 +63,7 @@
 #submit-ticket { justify-content:center; width:100%; padding:13px; font-size:16px; }
 #receipt { background:linear-gradient(115deg,#35152f,#792e64); color:white; overflow-wrap:anywhere; }
 #receipt h3 { margin-top:0; color:#fbd5ac; }
-#receipt code { display:block; user-select:all; font-size:14px; margin:6px 0 15px; }
+#receipt code { display:block; user-select:all; font:bold clamp(15px,4.2vw,26px)/1.4 'Courier New',monospace; letter-spacing:.06em; margin:6px 0 15px; }
 #receipt a { color:white; }
 #reserve summary { cursor:pointer; font-size:.92rem; color:var(--lila); }
 #booking-error,#auth-error { color:#9c2338; }

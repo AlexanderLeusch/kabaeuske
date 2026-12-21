@@ -34,6 +34,24 @@ const call = (data, show='2026-09-25', admin) => worker.fetch(
     headers:{'Content-Type':'application/json','X-Booking-Key':admin||''},
     body:JSON.stringify(data)
   }),env);
+// Kurzer Stornocode: buchen, falschen Code abweisen, stornieren
+{
+  const {newCode,readCode,shortCode} = await import('../js/receipt.mjs');
+  const id = newCode();
+  assert.match(id,shortCode);
+  assert.equal(readCode(' '+id.toLowerCase().replace('-','')+' '),id);
+  assert.equal(readCode('K7MF-3QX'),null);
+  assert.equal(readCode('K0MF-3QX9'),null);
+  const booked = await call({email:'kurz@example.invalid',id,terms:'reservation-only-test',seat:'9-1'});
+  assert.equal(booked.status,201);
+  assert.equal((await booked.json()).html.split(id).length,3);
+  assert.equal((await call({id:id.toLowerCase(),cancel:true})).status,400);
+  const taken = () => db.prepare("SELECT count(*) AS n FROM bookings WHERE seat='9-1'").get().n;
+  await call({id:id==='AAAA-AAAA'?'BBBB-BBBB':'AAAA-AAAA',cancel:true});
+  assert.equal(taken(),1);
+  assert.equal((await call({id,cancel:true})).status,200);
+  assert.equal(taken(),0);
+}
 const ticket = seat => ({email:'guest@example.invalid',id:crypto.randomUUID(),terms:'reservation-only-test',name:'<Test>',seat});
 const t = ticket('4-6');
 assert.equal((await call({...t,terms:null})).status,400);
@@ -51,7 +69,7 @@ assert.match(result.html,/Testgast [A-F0-9]{8}/);
 assert.equal((await call(t)).status,201);
 assert.equal((await call(ticket(t.seat))).status,409);
 assert.equal((await call(ticket(t.seat),'2026-09-26')).status,201);
-assert.deepEqual(await (await call()).json(),{groups:true,free:135,mail:false,taken:['4-6']});
+assert.deepEqual(await (await call()).json(),{groups:true,shortCodes:true,free:135,mail:false,taken:['4-6']});
 assert.equal((await call(undefined,undefined,'wrong')).status,403);
 const adminRow = (await (await call(undefined,undefined,env.BOOKING_ADMIN)).json())[0];
 assert.notEqual(adminRow.id,t.id);

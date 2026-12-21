@@ -70,7 +70,7 @@ Dasselbe gilt für die letzte verfügbare Karte, auch wenn eine Person einen fes
 Alle Fristen der Testsaison 2026 sind abgelaufen. Der automatische Ablauf der Testdaten nach 24 Stunden bleibt davon unabhängig. Die folgenden Schritte gelten innerhalb der Frist.
 
 1. Wähle die Vorstellung aus deiner Bestätigung und öffne **Testreservierung stornieren**.
-2. Gib den vollständigen Stornocode ein, klicke auf **Reservierung stornieren** und bestätige die Nachfrage.
+2. Gib den Stornocode ein, zum Beispiel K7MF-3QX9. Groß- und Kleinschreibung sowie der Bindestrich sind egal. Er steht oben im lila Feld der Bestätigung. Ältere lange Codes gelten weiter. Klicke danach auf **Reservierung stornieren** und bestätige die Nachfrage.
 3. Passen Termin und Code zusammen, werden alle Karten und zugehörigen Stühle dieser Reservierung gemeinsam freigegeben. Eine Teilstornierung ist nicht möglich. Bei einem falschen Termin oder bereits verwendeten Code bleibt der Bestand unverändert. Die allgemeine Rückmeldung verrät nicht, ob der Code gültig war.
 
 Die Stornierung ist für beide Reservierungsarten kostenlos. Eine Umbuchung erfordert Stornierung und neue Reservierung. Ein Ersatzplatz ist dabei nicht garantiert. Bei verlorenem Code gibt es im Test keine Wiederherstellung. **Nach 24 Stunden ab Reservierung** läuft der Testeintrag ab und wird beim nächsten Zugriff auf den Buchungsdienst gelöscht.

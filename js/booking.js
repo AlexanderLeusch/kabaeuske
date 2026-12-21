@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const template = import('./receipt.mjs?v=20261221d').catch(()=>null);
+  const template = import('./receipt.mjs?v=20261221e').catch(()=>null);
   const {request} = KabSeason;
   const el = id => document.getElementById(id);
   const event = el('performance');
@@ -244,7 +244,11 @@
     const hint = fullNote();
     const email = el('email').value.trim();
     const signature = JSON.stringify([event.value,seats,hint,email,booker,names]);
-    if (pending?.signature !== signature) pending = {signature,id:crypto.randomUUID()};
+    if (pending?.signature !== signature) {
+      // Erst der aktualisierte Buchungsdienst nimmt kurze Codes an.
+      const rules = inventory?.shortCodes ? await template : null;
+      pending = {signature,id:rules ? rules.newCode() : crypto.randomUUID()};
+    }
     sending = event.disabled = quantity.disabled = note.disabled = el('refresh').disabled = true;
     document.querySelectorAll('[name=choice]').forEach(input=>input.disabled=true);
     el('submit-ticket').disabled = true;
@@ -287,8 +291,8 @@
   el('undo').onclick = async () => {
     await checkDeadline();
     if (el('undo').disabled) return;
-    const id = el('code').value.trim();
-    if (!/^[a-f0-9-]{36}$/.test(id)) return message('Bitte den vollständigen Stornocode eintragen.');
+    const id = (await template)?.readCode(el('code').value);
+    if (!id) return message('Bitte den vollständigen Stornocode eintragen.');
     if (!confirm('Alle Plätze dieser Reservierung für '+date()+' stornieren?')) return;
     try {
       await post({id,cancel:true});
