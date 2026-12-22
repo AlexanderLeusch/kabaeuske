@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildRoom} from './auditorium.js?v=20261222c';
-import {stageSet} from './stage.js?v=20261222c';
+import {buildRoom} from './auditorium.js?v=20261222d';
+import {stageSet} from './stage.js?v=20261222d';
 
 export function viewer(panel,rows,resize) {
   const canvas=panel.querySelector('canvas'), pins=panel.querySelector('.pins');
@@ -82,7 +82,21 @@ export function viewer(panel,rows,resize) {
       if(previous===b.dataset.pin) b.focus({preventScroll:true});
     }
     if(detail) detail.seats.forEach((v,i)=>pin(v,focus,i+1));
-    else if (!roof.visible) positions.forEach(t=>pin(t.center,t.nr,0));
+    else if (!roof.visible) {
+      // Bereiche klein im rechten Gang neben ihrer Reihe
+      ['Parkett','Empore 1','Empore 2','Empore 3'].forEach((name,i)=>{
+        const {y,z}=positions.find(p=>p.nr===rows[i].at(-1).nr).center;
+        const spot=new T.Vector3(i<2?7.5:7.1,y-.7,i?z:z-1.5).project(camera);
+        const tag=document.createElement('span');
+        tag.className='zone-pin';
+        tag.setAttribute('aria-hidden','true');
+        tag.textContent=name;
+        tag.style.left=(spot.x+1)*50+'%';
+        tag.style.top=(1-spot.y)*50+'%';
+        pins.append(tag);
+      });
+      positions.forEach(t=>pin(t.center,t.nr,0));
+    }
   }
   return {draw};
 }

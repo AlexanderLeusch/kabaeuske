@@ -2,7 +2,7 @@
 
 Stand 21. Dezember 2026 · [Anleitung und Technik](docs/WALKTHROUGH.md) · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung)
 
-Dieses Regelbuch beschreibt das Verhalten der Software. Es ist keine Verkaufsbedingung. Die [Termine der Saison 2026](https://www.kabaeuske.de/termine) liegen in der Vergangenheit. Zuerst werden Termin, Personenzahl und Art der Reservierung gewählt. „Weiter zur Platzwahl“ öffnet den Saal, danach führt „Weiter zu den Angaben“ zu einer eigenen Seite. Für die buchende Person und jeden Platz ist ein fiktiver Name erforderlich. Die buchende Person kann als erster Gast übernommen werden. Die eigene E-Mail-Adresse ist Pflicht. Erst „Kostenlos reservieren“ sendet die Anfrage.
+Dieses Regelbuch beschreibt das Verhalten der Software. Es ist keine Verkaufsbedingung. Die [Termine der Saison 2026](https://www.kabaeuske.de/termine) liegen in der Vergangenheit. Zuerst werden Termin, Personenzahl und Art der Reservierung gewählt. „Weiter zur Platzwahl“ öffnet den Saal, danach führt „Weiter zu den Angaben“ zu einer eigenen Seite. Für die buchende Person und jeden Platz ist ein fiktiver Name erforderlich. Die buchende Person kann als erster Gast übernommen werden. Die eigene E-Mail-Adresse ist Pflicht. Erst „Zahlungspflichtig reservieren“ sendet die Anfrage.
 
 ## 1. Wer darf was?
 
@@ -20,7 +20,7 @@ Der Buchungsdienst prüft den Masterschlüssel vor der Ausgabe personenbezogener
 
 ## 2. Buchung und Kapazität
 
-1. Jede Buchung gilt für eine bis acht Personen und eine Vorstellung. Die 15 Termine haben getrennte Bestände. Die Seniorenvorstellung am 28. September bleibt gesperrt, bis ihre Bedingungen feststehen.
+1. Jede Buchung gilt für eine bis zehn Personen und eine Vorstellung. Die 15 Termine haben getrennte Bestände. Die Seniorenvorstellung am 28. September bleibt gesperrt, bis ihre Bedingungen feststehen.
 2. **Platz selbst wählen** reserviert je Person einen eigenen Stuhl. Erst die Bestätigung des Servers sichert den Platz. Bei zwei gleichzeitigen Anfragen erhält nur eine den Zuschlag.
 3. **Nur Ticket reservieren** verbraucht sofort pro Person eine Karte aus dem Kontingent. Die Platznummer bleibt bis zur Planung offen.
 4. Eine Vorstellung fasst 136 Gäste. Auch wenn noch freie Stühle angezeigt werden, kann das Kontingent durch Tickets ohne Platzwahl erschöpft sein.
@@ -60,7 +60,7 @@ Dasselbe gilt für die letzte verfügbare Karte, auch wenn eine Person einen fes
 
 ### Stornofrist und Ablauf
 
-**Eine Stornierung ist nur bis einschließlich 14 Kalendertage vor Vorstellungsbeginn möglich.** Maßgeblich ist der Eingang beim Buchungsdienst zur Ortszeit in Neuss (Europe/Berlin). Die gleiche Uhrzeit gilt auch bei einem Wechsel der Sommerzeit. Danach lehnt der Server Stornierungen für beide Buchungsarten ab. Das gilt auch bei kurzfristig eingegangenen Reservierungen. Die Regel begründet keine Kauf- oder Zahlungspflicht.
+**Eine Stornierung ist nur bis einschließlich 14 Kalendertage vor Vorstellungsbeginn möglich.** Maßgeblich ist der Eingang beim Buchungsdienst zur Ortszeit in Neuss (Europe/Berlin). Die gleiche Uhrzeit gilt auch bei einem Wechsel der Sommerzeit. Danach lehnt der Server Stornierungen für beide Buchungsarten ab. Das gilt auch bei kurzfristig eingegangenen Reservierungen. Nach Ablauf der Frist bleibt die Reservierung verbindlich. Im Testbetrieb entsteht keine Zahlungspflicht.
 
 | Vorstellungsbeginn | Letzter möglicher Stornozeitpunkt |
 | --- | --- |
@@ -79,7 +79,7 @@ Die Stornierung ist für beide Reservierungsarten kostenlos. Eine Umbuchung erfo
 
 ## 3. Preis und Bestätigung
 
-- Der vorgesehene Preis für Erwachsene beträgt **12,00 €**. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte. Das Tool verarbeitet keine Zahlungsdaten.
+- Der vorgesehene Preis für Erwachsene beträgt **12,00 €**. Die Reservierung ist verbindlich und verpflichtet zur Zahlung des Eintritts für alle reservierten Plätze vor Ort, in bar oder mit Karte. Wer ohne rechtzeitige Stornierung nicht erscheint, wird als No-Show vermerkt. Im Testbetrieb entsteht keine Zahlungspflicht. Die Software erfasst No-Shows noch nicht, das Team vermerkt sie bis dahin auf der Einlassliste. Das Tool verarbeitet keine Zahlungsdaten.
 - Die Testbestätigung ist keine Eintrittskarte.
 - Die Bestätigung enthält Termin, Uhrzeit, Spielstätte, Platz oder spätere Zuteilung, Preis, Zahlungsweise und Stornocode. Eine E-Mail-Adresse ist für jede Reservierung Pflicht. Die Bestätigung geht über den Versand-PC an diese Adresse. Die Vormerkung bestätigt keine Zustellung. Die Bestätigung kann lokal gespeichert werden.
 

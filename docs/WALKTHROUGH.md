@@ -4,16 +4,16 @@ Stand 21. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kab
 
 Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung für das Pastor-Bouwmans-Haus in Neuss-Reuschenberg. Gäste wählen einen Platz oder lassen sich später einen zuteilen. Die Verwaltung kann dieselben Buchungen im Saalplan prüfen, verteilen und für den Einlass ausgeben.
 
-**Testbetrieb** · Die [15 Termine aus dem Jahr 2026](https://www.kabaeuske.de/termine) sind vergangen. Verwende fiktive Namen. Die kostenlose Reservierung ist kein Kauf. Die Testbestätigung ist keine Eintrittskarte.
+**Testbetrieb** · Die [15 Termine aus dem Jahr 2026](https://www.kabaeuske.de/termine) sind vergangen. Verwende fiktive Namen. Im Test entsteht keine Zahlungspflicht. Die Testbestätigung ist keine Eintrittskarte.
 
 ## 1. Ein Ticket buchen
 
-1. Öffne **Buchung** und wähle eine Vorstellung. Kontrolliere Datum und Uhrzeit. Wähle eine bis acht Personen. Mit **Aktualisieren** lädst du den aktuellen Bestand. Die Seniorenvorstellung bleibt bis zur Preisfestlegung gesperrt.
+1. Öffne **Buchung** und wähle eine Vorstellung. Kontrolliere Datum und Uhrzeit. Wähle eine bis zehn Personen. Der Bestand erneuert sich alle 30 Sekunden von selbst, mit **Aktualisieren** sofort. Die Seniorenvorstellung bleibt bis zur Preisfestlegung gesperrt.
 2. Entscheide dich für einen der beiden Wege.
    - **Platz selbst wählen** · Klicke auf **Weiter zur Platzwahl**. Erst dort erscheinen Saal, freie Plätze und Bühnenblick. „Termin oder Personen ändern“ führt zurück. Wähle beispielsweise Tisch 4 im Parkett. Unterhalb der Bühne erscheint der Tisch im Detail. Klicke auf Stuhl 6. In der Zusammenfassung steht nun „Tisch 4 · Platz 6“. In der Übersicht kennzeichnen grüne Punkte freie Stühle und rote Kreuze belegte. Die Zahlen pro Tisch und Bereich zeigen die freien Stühle. Tickets ohne Platzwahl verringern das gesamte Ticketkontingent, bevor sie einem bestimmten Stuhl zugeteilt sind. In der Detailansicht steht unter jedem Stuhl „Verfügbar“ oder „Belegt“.
    - **Nur Ticket reservieren** · Die Stuhlauswahl entfällt. Jede Person zählt sofort zum Kontingent. Die Verwaltung teilt den Platz später im Saalplan zu.
-3. Wähle **Weiter zu den Angaben**. Trage fiktive Namen für die buchende Person und jeden Gast ein. Deine eigene E-Mail-Adresse ist Pflicht, denn dorthin geht die Bestätigung. Ohne feste Platzwahl kannst du Wünsche zu Tischnachbarn, Verein und Bereich angeben. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Die Reservierung ist kostenlos und ohne Kaufverpflichtung. Wer die Eintrittskarte vor Ort kauft, zahlt in bar oder mit Karte.
-4. Klicke auf **Kostenlos reservieren**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen freien Stuhl und prüfe die Zusammenfassung erneut.
+3. Wähle **Weiter zu den Angaben**. Trage fiktive Namen für die buchende Person und jeden Gast ein. Deine eigene E-Mail-Adresse ist Pflicht, denn dorthin geht die Bestätigung. Ohne feste Platzwahl kannst du Wünsche zu Tischnachbarn, Verein und Bereich angeben. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Die Reservierung ist verbindlich und verpflichtet zur Zahlung des Eintritts für alle reservierten Plätze vor Ort, in bar oder mit Karte. Wer ohne rechtzeitige Stornierung nicht erscheint, wird als No-Show vermerkt. Im Testbetrieb entsteht keine Zahlungspflicht.
+4. Klicke auf **Zahlungspflichtig reservieren**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen freien Stuhl und prüfe die Zusammenfassung erneut.
 5. Klicke nach erfolgreicher Buchung auf **Bestätigung speichern**. Die HTML-Datei lässt sich im Browser öffnen und drucken. Bewahre sie vor der nächsten Buchung auf. Die Reservierung bleibt auch bei einem Versandfehler bestehen.
 
 **Stornierung** · Bis einschließlich 14 Tage vor Beginn (Ortszeit Neuss) lässt sich die gesamte Reservierung aufheben. Danach ist der Vorgang gesperrt. Bei den Tests für 2026 ist die Frist bereits abgelaufen. Innerhalb der Frist gilt Folgendes. Wähle die ursprüngliche Vorstellung. Öffne „Testreservierung stornieren“, füge den persönlichen Code aus der Bestätigung ein und bestätige. Prüfe anschließend die Verfügbarkeit. Bei einem falschen Code oder Termin ändert sich der Bestand nicht.
@@ -53,7 +53,7 @@ Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilun
 
 ![Blick von der Bühne auf die drei Emporen](../images/zuschauerraum.png)
 
-Die Besucheransicht zeigt die freie Kartenzahl im Terminmenü. „Aktualisieren“ lädt die Zahlen für alle Termine neu. Flexible Reservierungen reduzieren das Kontingent, ohne schon einen bestimmten Stuhl zu belegen.
+Die Besucheransicht zeigt die freie Kartenzahl im Terminmenü. Der gewählte Termin erneuert sich alle 30 Sekunden, die übrigen alle fünf Minuten. „Aktualisieren“ lädt alle sofort neu. Flexible Reservierungen reduzieren das Kontingent, ohne schon einen bestimmten Stuhl zu belegen.
 
 Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Ein Klick auf die Tischnummer zeigt die Stühle. Besucher wählen dort ihre Platznummer, das Team sieht die Belegung und die zugehörige Liste. **Alle Tische** führt zurück. Bei geöffnetem Tisch zeigt **Bühnenblick** die Sicht von diesem Platz, über die Nummern im Bild wechselst du den Stuhl. Aus der Übersicht ohne gewählten Stuhl gilt die Sicht aus der Saalmitte. **Bühnenblick** zeigt aus dem Saal die Bühne mit einer Beispielkulisse, gekennzeichnet als Demo-Bild. Die Maße sind aus dem Foto geschätzt. **Plan** zeigt die Übersicht für das Verschieben von Gästen und steht auch ohne 3D zur Verfügung. Beim Drucken stehen die Namen und Platznummern im Fensterrahmen neben der Tischnummer.
 

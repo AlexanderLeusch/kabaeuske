@@ -184,7 +184,7 @@ export function buildRoom(scene, rows, repaint) {
       part(black,0,y-.227,z+edge-.01,width,.43,.045);
       part(led,0,y-.07,z+edge+.02,width,.023,.02);
       for(const sign of [-1,1]){
-        // Aufgänge sind Lücken im Geländer: rechts an jeder Empore mit Stufen, links vorn an Empore 1 ohne.
+        // Aufgänge sind Lücken im Geländer: rechts an jeder Empore, links vorn an Empore 1.
         const gap=sign>0 || level===1 ? 1.35 : 0;
         const x=sign*(width/2-.055), front=z+edge-gap, back=z-edge;
         part(black,sign*(width/2-.02),y/2-.11,z,.04,y-.2,DEPTH);
@@ -192,10 +192,10 @@ export function buildRoom(scene, rows, repaint) {
         part(steel,x,y+.45,(front+back)/2,.026,.028,front-back);
         part(stepSign,x,y+.70,front+.03,.27,.21,1,plane);
         for(let i=0;i<3;i++)part(steel,x,y+.435,back+.03+(front-back-.06)*i/2,.036,.87,.036);
-        if(sign>0) for(let i=1;i<level*2;i++) {
-          const height=y-i*.21, at=width/2+(i-.5)*.32;
+        if(gap) for(let i=1;i<level*2;i++) {
+          const height=y-i*.21, at=sign*(width/2+(i-.5)*.32);
           part(walnut,at,height/2,z+edge-.66,.32,height,1.24);
-          part(tread,at+.01,height+.012,z+edge-.66,.31,.03,1.26);
+          part(tread,at+sign*.01,height+.012,z+edge-.66,.31,.03,1.26);
         }
       }
     }
@@ -249,18 +249,14 @@ export function buildRoom(scene, rows, repaint) {
   part(wall,INNER-.09,CUT+1.2,(JOG+BACK)/2,.18,2.4,JOG-BACK);
   part(wall,RIGHT+.09,CUT+.9,(6.8+BACK)/2,.18,1.8,6.8-BACK);
   overhead=false;
-  // Links führt eine glatte Holzfläche ohne Stufen an der Kellnertheke vorbei zum Gang hinter Empore 3.
+  // Auf beiden Seiten führt eine glatte Holzfläche ohne Stufen zum ebenen Gang hinter Empore 3.
   const rise=z=>AISLE*(JOG-z)/(JOG-END);
   const strip=-5.45-INNER;
-  part(beam,INNER+strip/2,AISLE/2-.06,(JOG+END)/2,strip,.12,Math.hypot(JOG-END,AISLE),box,0,Math.atan(AISLE/(JOG-END)));
+  for(const [x,w] of [[INNER+strip/2,strip],[(5.45+RIGHT)/2,RIGHT-5.45]]) part(beam,x,AISLE/2-.06,(JOG+END)/2,w,.12,Math.hypot(JOG-END,AISLE),box,0,Math.atan(AISLE/(JOG-END)));
   part(carpet,REAR,AISLE/2-.01,(BACK+END)/2,REARWIDTH,AISLE,END-BACK);
-  for(let i=0;i<3;i++) part(beam,6.97,.315-i*.105,END+.16+i*.32,3,.63-i*.21,.32);
-  // Geländer hinter Empore 3 mit Durchgang rechts, Handlauf an der Treppe zum Gang
-  for(const h of [.9,.46]) part(steel,-.5,1.26+h,END+.03,9.8,.04,.04);
-  for(let i=0;i<7;i++) part(steel,-5.4+i*1.633,1.71,END+.03,.036,.9,.036);
-  part(steel,5.52,1.36,END+.55,.04,.04,1.34,box,0,.67);
-  part(steel,5.52,1.35,END+.03,.036,1.02,.036);
-  part(steel,5.52,.47,END+1.07,.036,.94,.036);
+  // Geländer hinter Empore 3
+  for(const h of [.9,.46]) part(steel,0,1.26+h,END+.03,10.8,.04,.04);
+  for(let i=0;i<7;i++) part(steel,-5.4+i*1.8,1.71,END+.03,.036,.9,.036);
   // Stoff und Schautafeln aus dem Saalfoto auf die passenden Flächen legen.
   const source=new T.TextureLoader().load('images/zuschauerraum.png',()=>{
     for(const {tex,mat} of samples) { tex.needsUpdate=true; mat.map=tex; mat.needsUpdate=true; }
@@ -339,8 +335,8 @@ export function buildRoom(scene, rows, repaint) {
   for(let i=0;i<8;i++) part(slat,side+.09,sill+2.22-i*.066,bar,.04,.058,barWidth-.04);
   part(golden,side+.24,sill+.95,bar,.52,.07,barWidth+.3);
   part(walnut,side+.03,sill+.46,bar,.05,.92,barWidth+.1);
-  part(label(['Kellnertheke'],640,120,'#582141','#ffe2a8','#c79a5d'),side+1,sill+2.35,bar+barWidth/2+.2,1.9,.36,1,plane);
-  part(walnut,side+1,sill+2.35,bar+barWidth/2+.17,1.96,.42,.04);
+  // Schriftzug direkt auf der Wand über der Theke
+  part(label(['Kellnertheke'],1024,190,'#fff9e3','#582141','#fff9e3'),INNER+.012,3.6,bar+.3,5.2,.85,1,plane,Math.PI/2);
   // Rückwand: zwei Tafeln links der Tür, drei rechts, Bild und Lautsprecher in den Ecken
   const rear=BACK+.03;
   part(green,-1.15,AISLE+1.05,rear,1.5,2.1,.06);
@@ -394,6 +390,27 @@ export function buildRoom(scene, rows, repaint) {
   part(lilac,7.8,.755,3.7,.3,.008,1.1);
   part(cream,7.8,.83,3.7,.09,.14,.09,round);
   for(let i=0;i<6;i++) part(i%2?pink:purple,7.8+.045*Math.cos(i),.94+(i%3)*.02,3.7+.045*Math.sin(i),.08,.07,.08,ball);
+  // Zwei Platten mit Mettbrötchen samt Zwiebeln und mit Käsebrötchen
+  const crust=material(0xc98a3f,.6), crumb=material(0xf6e3b8,.8), mett=material(0xe0726a,.6), onion=material(0xfffbf2,.5), cheese=material(0xffc93c,.45);
+  for(const z of [2.74,4.68]) {
+    part(steel,7.8,.757,z,.5,.012,.72);
+    part(cream,7.8,.766,z,.47,.012,.69);
+    for(let i=0;i<8;i++) {
+      const x=7.8+(i%2?.115:-.115), at=z-.255+(i>>1)*.17, turn=random()*3;
+      part(crust,x,.795,at,.16,.075,.16,ball);
+      part(crumb,x,.813,at,.148,.012,.148,round);
+      if((i+(i>>1))%2) {
+        part(cheese,x,.823,at,.145,.01,.145,box,turn);
+        part(cheese,x,.832,at,.115,.01,.115,box,turn+.5);
+      } else {
+        part(mett,x,.822,at,.142,.045,.142,ball);
+        for(let j=0;j<7;j++) {
+          const a=j*2.4, r=.017*Math.sqrt(j);
+          part(onion,x+r*Math.cos(a),.846-r*.12,at+r*Math.sin(a),.02,.007,.01,box,a);
+        }
+      }
+    }
+  }
   // Bühnenrand der Übersicht: Bretter, gerüschter Stoff und Souffleurkasten.
   // Im Bühnenblick übernimmt das Kulissenfoto.
   const front=new T.Group();

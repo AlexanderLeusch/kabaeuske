@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const template = import('./receipt.mjs?v=20261222c').catch(()=>null);
+  const template = import('./receipt.mjs?v=20261222d').catch(()=>null);
   const {request} = KabSeason;
   const el = id => document.getElementById(id);
   const event = el('performance');
@@ -62,6 +62,8 @@
     const count = Number(quantity.value);
     const groupMode = !!inventory?.groups;
     quantity.disabled = note.disabled = sending || !groupMode;
+    // Größere Gruppen erst anbieten, wenn der Buchungsdienst sie annimmt.
+    for (const opt of quantity.options) opt.hidden = opt.disabled = +opt.value > (inventory?.maxGroup || 8);
     el('total').textContent = (12*count).toFixed(2).replace('.',',')+' €';
     el('selection').textContent = count>1 ? selected.length+' von '+count+' Plätzen ausgewählt. ' : '';
     selected.forEach(key=>{
@@ -149,6 +151,40 @@
       if (r === revision) el('available').textContent = 'Verbindung fehlgeschlagen. Bitte erneut versuchen.';
     }
   }
+  // Im Hintergrund nachsehen, ob andere inzwischen gebucht haben. Auswahl, Eingaben und Fokus bleiben erhalten.
+  const PAUSE = 30000;
+  let lastPoll = Date.now(), lastCounts = Date.now();
+  async function poll() {
+    // Nach einer Buchung ohne Antwort könnte der belegte Platz der eigene sein. Dann nicht eingreifen.
+    if (document.hidden || sending || pending) return;
+    lastPoll = Date.now();
+    const r = revision;
+    const data = await request('/tickets').catch(()=>null);
+    if (!data || r !== revision || sending || pending) return;
+    if (JSON.stringify(data) === JSON.stringify(inventory)) return;
+    const lost = selected.filter(key=>data.taken.includes(key));
+    const count = Number(quantity.value);
+    inventory = data;
+    if (!senior()) updateCount(event.selectedOptions[0],data.free);
+    selected = selected.filter(key=>!lost.includes(key));
+    const active = document.activeElement, {t,seat} = active?.dataset || {};
+    const area = active?.closest?.('#mini-room, #chairs')?.id;
+    render();
+    if (area) el(area).querySelector(t ? '[data-t="'+t+'"]' : '[data-seat="'+seat+'"]')?.focus({preventScroll:true});
+    const short = data.free < count;
+    if (lost.length) message(lost.map(labelSeat).join(', ')+(lost.length>1?' wurden':' wurde')+' gerade von jemand anderem gebucht. Bitte wähle neu.');
+    else if (short && ready) message('Für diese Vorstellung sind nicht mehr genug Plätze frei. Bitte wähle neu.');
+    if (ready && (lost.length || short)) {ready=false; location.hash=fixed && data.free ? 'platz' : 'buchung';}
+  }
+  function watch() {
+    if (document.hidden) return;
+    const now = Date.now();
+    if (now-lastPoll >= PAUSE) poll();
+    // Die übrigen Termine seltener abfragen, das schont den Buchungsdienst.
+    if (now-lastCounts >= 10*PAUSE && !sending) {lastCounts = now; loadCounts();}
+  }
+  setInterval(watch,5000);
+  document.addEventListener('visibilitychange',watch);
   async function checkDeadline() {
     const rules = await template;
     const limit = rules?.deadline(event.value);
@@ -298,6 +334,8 @@
       history.replaceState(null,'','#bestaetigung');
       page();
     } catch (err) {
+      // Abgelehnte Buchungen sind nicht gespeichert.
+      if (['400','409'].includes(err.message)) pending = null;
       if (err.message==='409') {
         message('Die gewählten Plätze sind nicht mehr gemeinsam verfügbar. Bitte prüfe die Auswahl.');
         ready=false; location.hash=fixed?'platz':'buchung';

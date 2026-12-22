@@ -59,7 +59,7 @@ export function confirmation({name, seat, seats = [seat], names, id}, show) {
 Pastor-Bouwmans-Haus<br>Pastor-Doppelfeld-Platz 3, 41466 Neuss
 <div style="border-top:1px dashed #bb93ae;margin-top:14px;padding-top:12px">${cards} für Erwachsene · <b>${12*count},00 €</b></div>
 </div>
-<p>Ihre Reservierung ist kostenlos und verpflichtet Sie nicht zum Kauf. Beim Kartenkauf vor Ort können Sie bar oder mit Karte zahlen. Im Testbetrieb zahlen Sie nichts.</p>
+<p><b>Ihre Reservierung ist verbindlich.</b> Sie verpflichten sich, den Eintritt für alle reservierten Plätze vor Ort in bar oder mit Karte zu zahlen. Wenn Sie ohne rechtzeitige Stornierung nicht erscheinen, vermerken wir dies als No-Show. Im Testbetrieb zahlen Sie nichts.</p>
 <h2 style="font-size:18px;color:#82245e;margin:20px 0 6px">Stornierung bis 14 Tage vor Beginn</h2>
 Die Stornofrist endet am <b>${label}</b> (Ortszeit Neuss). Danach ist die Stornierung gesperrt. Innerhalb der Frist öffnen Sie die <a style="color:#82245e" href="https://alexanderleusch.github.io/kabaeuske/#buchung">Reservierungsseite</a>, wählen Sie denselben Termin und geben Sie unter „Testreservierung stornieren“ Ihren persönlichen Code ein.
 <div style="border-left:3px solid #a72577;padding:10px 12px;background:#f8f6f7;margin:12px 0;font:14px/1.5 monospace;word-break:break-all">${escapeHTML(id)}</div>

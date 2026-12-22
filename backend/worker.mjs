@@ -12,7 +12,7 @@ const headers = {
   'Referrer-Policy': 'no-referrer'
 };
 const reply = (value, status = 200) => Response.json(value, { status, headers });
-const capacity = 136;
+const capacity = 136, maxGroup = 10;
 function validGuestName(value) {
   return typeof value === 'string' && value.length <= 70 &&
     /^ *\p{L}[\p{L}\p{M} .’'‐‑-]*$/u.test(value);
@@ -54,7 +54,7 @@ export default {
     if (path !== '/tickets') return reply({},404);
     if (req.method === 'GET') {
       const rows = (await db.prepare('SELECT seat FROM bookings WHERE show_id=?').bind(show).all()).results;
-      return reply({groups:true,shortCodes:true,mail:mailEnabled(env) || await bridgeActive(env),free:capacity-rows.length, taken:rows.map(r=>r.seat).filter(Boolean)});
+      return reply({groups:true,maxGroup,shortCodes:true,mail:mailEnabled(env) || await bridgeActive(env),free:capacity-rows.length, taken:rows.map(r=>r.seat).filter(Boolean)});
     }
     if (req.method !== 'POST' || !req.headers.get('content-type')?.startsWith('application/json')) return reply({},405);
     if (Number(req.headers.get('content-length')) > 8192) return reply({},413);
@@ -73,7 +73,7 @@ export default {
     const name = 'Testgast ' + key.slice(5,13).toUpperCase();
     if (show === '2026-09-28' || data.terms !== 'reservation-only-test') return reply({},400);
     const {seats=[seat],note=''} = data;
-    if (!Array.isArray(seats) || !seats.length || seats.length > 8 || seats[0] !== seat ||
+    if (!Array.isArray(seats) || !seats.length || seats.length > maxGroup || seats[0] !== seat ||
         seats.some(s => !validSeat(s) || (s === null) !== (seat === null)) ||
         (seat !== null && new Set(seats).size !== seats.length) ||
         typeof note !== 'string' || note.length > 180 || /[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(note)) return reply({},400);
@@ -85,7 +85,8 @@ export default {
     // Keep legacy single-ticket rows readable without a schema migration.
     const terms = !booker && seats.length === 1 && !note.trim() ? data.terms :
       JSON.stringify({terms:data.terms,size:seats.length,note:note.trim(),booker});
-    const rows = seats.map((s,i)=>[i ? key + ':' + (i+1) : key,
+    // Einstellige Endungen (2 bis 9, dann a), damit die Reihenfolge der Gäste beim Sortieren stimmt.
+    const rows = seats.map((s,i)=>[i ? key + ':' + (i+1).toString(36) : key,
       names?.[i] ?? (seats.length > 1 ? name + ' · ' + (i+1) : name),s]);
     // One statement, one snapshot. Never skip individual rows on a conflict.
     const values = rows.map(()=>'(?,?,?)').join(',');

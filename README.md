@@ -12,11 +12,11 @@ Theaterkreis -KABÄUSKE- e. V. · Neuss-Reuschenberg
 
 ## Reservierungen für Besucher
 
-Die Terminauswahl zeigt die freien Karten je Vorstellung. Über **Aktualisieren** lädst du alle Zahlen neu. Die 3D-Ansicht zeigt den Saal von der Bühne aus. Wähle eine Tischnummer und dann einen freien Stuhl. Über **Plan** erreichst du die zweidimensionale Übersicht. Erst die Bestätigung sichert deine Reservierung für 24 Stunden im Testbetrieb.
+Die Terminauswahl zeigt die freien Karten je Vorstellung. Sie erneuern sich bei offener Seite von selbst, der gewählte Termin alle 30 Sekunden, die übrigen alle fünf Minuten. Über **Aktualisieren** lädst du alle Zahlen sofort neu. Die 3D-Ansicht zeigt den Saal von der Bühne aus. Wähle eine Tischnummer und dann einen freien Stuhl. Über **Plan** erreichst du die zweidimensionale Übersicht. Erst die Bestätigung sichert deine Reservierung für 24 Stunden im Testbetrieb.
 
 [Ticketbuchung öffnen](https://alexanderleusch.github.io/kabaeuske/#buchung). Für die [Saison 2026](https://www.kabaeuske.de/termine) läuft ausschließlich ein Test mit fiktiven Namen. Eine Erwachsenenkarte kostet im Beispiel 12,00 € mit Bar- oder Kartenzahlung vor Ort. Die Seniorenvorstellung ist gesperrt. Es gibt keine gültigen Tickets oder echten Zahlungen.
 
-Je Vorstellung stehen 136 Plätze zur Verfügung. Besucher wählen einen nummerierten Platz oder ein Ticket mit späterer Zuteilung. Die Bestätigung lässt sich als HTML speichern. [Vorschau der E-Mail mit Beispielplatz](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [Vorschau mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html). Den persönlichen Stornocode vertraulich behandeln. Je Reservierung sind eine bis acht Personen und ein optionaler Hinweis für das Team möglich. Ein Stornocode gilt für alle Plätze gemeinsam. Die Frist endet 14 Kalendertage vor Beginn zur gleichen Uhrzeit in Neuss. Alle Stornofristen 2026 sind abgelaufen.
+Je Vorstellung stehen 136 Plätze zur Verfügung. Besucher wählen einen nummerierten Platz oder ein Ticket mit späterer Zuteilung. Die Bestätigung lässt sich als HTML speichern. [Vorschau der E-Mail mit Beispielplatz](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [Vorschau mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html). Den persönlichen Stornocode vertraulich behandeln. Je Reservierung sind eine bis zehn Personen und ein optionaler Hinweis für das Team möglich. Ein Stornocode gilt für alle Plätze gemeinsam. Die Frist endet 14 Kalendertage vor Beginn zur gleichen Uhrzeit in Neuss. Alle Stornofristen 2026 sind abgelaufen.
 
 ## Tischplanung für das Team
 
@@ -55,7 +55,7 @@ Im Schritt **Weiter zu den Angaben** trägst du fiktive Namen für die buchende 
 
 Der alternative [Resend-Versand](https://resend.com/docs/api-reference/emails/send-email) ist ausgeschaltet. Nach Einrichtung der Absenderdomain RESEND_API_KEY als Secret und MAIL_FROM als verifizierten Absender konfigurieren. Erst nach Einrichtung von Missbrauchsschutz, Prüfung der Vorlagen und Datenschutzinformationen SEND_CONFIRMATIONS auf 1 setzen und den Dienst neu veröffentlichen. Die E-Mail-Adresse wird dann für den Versand abgefragt. Sie wird nicht in der Buchungstabelle gespeichert. Ein Fehler im Versand macht die Buchung nicht rückgängig.
 
-Der gemeinnützige Verein bietet ausschließlich kostenlose Reservierungen ohne Kaufverpflichtung an. Vor der nächsten Saison die [Hostingbedingungen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) und die Verarbeitung mit allen Dienstleistern klären. Außerdem die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Buchungsdienst aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor der Freigabe mit der tatsächlichen Bestuhlung abgleichen.
+Der gemeinnützige Verein bietet verbindliche Reservierungen mit Zahlung vor Ort an. Im Testbetrieb entsteht keine Zahlungspflicht. Vor der nächsten Saison die [Hostingbedingungen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) und die Verarbeitung mit allen Dienstleistern klären. Außerdem die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Buchungsdienst aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor der Freigabe mit der tatsächlichen Bestuhlung abgleichen.
 
 ## Datenschutz
 

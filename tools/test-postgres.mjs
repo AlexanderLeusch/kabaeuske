@@ -32,7 +32,7 @@ const book = (seats, extra = {}) => {
 const state = async () => (await call('/tickets')).json();
 const bridge = token => call('/bridge', { method: 'POST', headers: { Authorization: 'Bearer ' + (token || env.MAIL_BRIDGE_TOKEN) } });
 
-assert.deepEqual(await state(), { groups: true, shortCodes: true, mail: false, free: 136, taken: [] });
+assert.deepEqual(await state(), { groups: true, maxGroup: 10, shortCodes: true, mail: false, free: 136, taken: [] });
 assert.equal((await bridge('falsch')).status, 403);
 assert.deepEqual(await (await bridge()).json(), {});
 assert.deepEqual(await (await bridge()).json(), {}); // zweites Lebenszeichen
@@ -65,6 +65,17 @@ const second = await book([null, null, null]);
 assert.equal(second.status, 201);
 assert.equal((await call('/tickets', { data: { id: second.data.id, cancel: true } })).status, 200);
 assert.deepEqual(await (await bridge()).json(), {});
+assert.equal((await state()).free, 134);
+
+// Zehn Personen, Wiederholung derselben Buchung und Reihenfolge der Kennungen
+const known = (await pg.query('SELECT id FROM bookings')).rows.map(r => r.id);
+const ten = await book(Array(10).fill(null));
+assert.equal(ten.status, 201);
+const tenIds = (await pg.query("SELECT id FROM bookings WHERE id LIKE '%:%' ORDER BY id")).rows.filter(r => !known.includes(r.id)).map(r => r.id.split(':')[1]);
+assert.deepEqual(tenIds, ['2', '3', '4', '5', '6', '7', '8', '9', 'a']);
+assert.equal((await call('/tickets', { data: { id: ten.data.id, cancel: true } })).status, 200);
+await bridge();
+assert.equal((await book(Array(11).fill(null))).status, 400);
 assert.equal((await state()).free, 134);
 
 // 20 gleichzeitige Achtergruppen auf 134 Plätze, danach ein Stuhl für zwei

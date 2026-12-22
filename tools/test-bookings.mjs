@@ -63,13 +63,13 @@ assert.equal(result.mail,'failed'); // ohne eingerichteten Versand bleibt die Bu
 assert.match(result.html,/images\/kabaeuske.png/);
 assert.match(result.html,/24 Stunden/);
 assert.match(result.html,/Tisch 4 · Platz 6/);
-assert.match(result.html,/verpflichtet Sie nicht zum Kauf/);
+assert.match(result.html,/Ihre Reservierung ist verbindlich/);
 assert.doesNotMatch(result.html,/Test&gt;/);
 assert.match(result.html,/Testgast [A-F0-9]{8}/);
 assert.equal((await call(t)).status,201);
 assert.equal((await call(ticket(t.seat))).status,409);
 assert.equal((await call(ticket(t.seat),'2026-09-26')).status,201);
-assert.deepEqual(await (await call()).json(),{groups:true,shortCodes:true,free:135,mail:false,taken:['4-6']});
+assert.deepEqual(await (await call()).json(),{groups:true,maxGroup:10,shortCodes:true,free:135,mail:false,taken:['4-6']});
 assert.equal((await call(undefined,undefined,'wrong')).status,403);
 const adminRow = (await (await call(undefined,undefined,env.BOOKING_ADMIN)).json())[0];
 assert.notEqual(adminRow.id,t.id);
@@ -94,11 +94,21 @@ assert.deepEqual(guests.map(r=>r.seat),named.seats);
 assert.ok(guests.every(r=>r.booker === named.booker));
 assert.doesNotMatch(await (await call()).text(),/Müller|Weiß/);
 await call({id:named.id,cancel:true});
-for (const seats of [[],[null,'1-2'],['1-2','1-2'],Array(9).fill(null),['18-8']]) {
+for (const seats of [[],[null,'1-2'],['1-2','1-2'],Array(11).fill(null),['18-8']]) {
   assert.equal((await call(group(seats))).status,400);
 }
 assert.equal((await call(group([null],'a'.repeat(181)))).status,400);
 assert.equal((await call(group(['1-1','4-6']))).status,409);
+// Zehn Personen in fester Reihenfolge, auch bei einer Wiederholung
+const ten = {...group(Array.from({length:10},(_,i)=>i<8?'6-'+(i+1):'7-'+(i-7))),booker:'Jörg Müller',names:[...'ABCDEFGHIJ'].map(c=>'Gast '+c)};
+const beforeTen = (await (await call()).json());
+assert.equal(beforeTen.maxGroup,10);
+assert.equal((await call(ten)).status,201);
+assert.equal((await (await call(ten)).json()).mail,'duplicate');
+assert.equal((await (await call()).json()).free,beforeTen.free-10);
+assert.deepEqual((await (await call(undefined,undefined,env.BOOKING_ADMIN)).json()).filter(r=>r.booker===ten.booker).map(r=>r.name),ten.names);
+await call({id:ten.id,cancel:true});
+assert.equal((await (await call()).json()).free,beforeTen.free);
 const groupTicket = group(['1-1','1-2'],'Zusammen sitzen');
 const competing = group(['1-2','1-3']);
 const responses = await Promise.all([call(groupTicket), call(competing)]);
