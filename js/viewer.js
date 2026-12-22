@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildRoom} from './auditorium.js?v=20261222a';
-import {stageSet} from './stage.js?v=20261222a';
+import {buildRoom} from './auditorium.js?v=20261222b';
+import {stageSet} from './stage.js?v=20261222b';
 
 export function viewer(panel,rows,resize) {
   const canvas=panel.querySelector('canvas'), pins=panel.querySelector('.pins');

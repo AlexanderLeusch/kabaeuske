@@ -478,10 +478,89 @@ function buildSet(img,{top,arched},group) {
   merged.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   group.add(new T.Mesh(merged,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
 }
+// Blende über der Bühne: gefalteter Stoff bis unter das Dach, davor geraffte Bögen mit goldener Borte
+function pelmet({top,arched}) {
+  const points=[], colors=[], light=new T.Vector3(.35,.72,-.6).normalize(), normal=new T.Vector3(), tint=new T.Color();
+  function paint(geometry,color,low=.3) {
+    const g=geometry.index?geometry.toNonIndexed():geometry, {position:p,normal:n}=g.attributes;
+    tint.set(color);
+    for(let i=0;i<p.count;i++) {
+      points.push(p.getX(i),p.getY(i),p.getZ(i));
+      const shade=low+(1.12-low)*Math.max(0,normal.fromBufferAttribute(n,i).dot(light));
+      colors.push(tint.r*shade,tint.g*shade,tint.b*shade);
+    }
+  }
+  // Stofffläche aus einer Formel, u von links nach rechts und v von oben nach unten
+  function cloth(nu,nv,color,shape,low) {
+    const spots=[], index=[];
+    for(let j=0;j<=nv;j++) for(let i=0;i<=nu;i++) spots.push(...shape(i/nu,j/nv));
+    for(let j=0;j<nv;j++) for(let i=0;i<nu;i++) {
+      const a=j*(nu+1)+i, b=a+nu+1;
+      index.push(a,b,a+1,a+1,b,b+1);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(spots,3));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    paint(g,color,low);
+  }
+  function cord(path,radius,color) {
+    paint(new T.TubeGeometry(new T.CatmullRomCurve3(path.map(p=>new T.Vector3(...p))),path.length*3,radius,6),color,.45);
+  }
+  const L=-10.2, R=8.5, lilac='#b678c6', deep='#a463b6', gold='#e3b356', HANG=5.52, SPAN=2.55;
+  // Hinterer Stoff in unregelmäßigen Falten
+  cloth(560,3,deep,(u,v)=>{
+    const x=R+(L-R)*u, high=top(x)-.1;
+    return [x,high+(4.62-high)*v,5.3+.05*Math.sin(x*15+1.3*Math.sin(x*1.9))+.012*Math.sin(x*37)];
+  },.34);
+  cord(Array.from({length:60},(_,i)=>{const x=R+(L-R)*i/59;return [x,4.64,5.23];}),.022,gold);
+  // Fünf geraffte Bögen über der Bühnenöffnung
+  for(let k=0;k<5;k++) {
+    const from=2.5*SPAN-k*SPAN, low=u=>.24+.82*Math.sin(Math.PI*u)**.8;
+    const drape=(u,v)=>{
+      const sag=Math.sin(Math.PI*u);
+      return [from-u*SPAN,HANG-low(u)*v,5.17-.1*sag*Math.sin(Math.PI*Math.min(1,v*.8+.1))-(.012+.03*sag)*Math.sin(v*Math.PI*11)];
+    };
+    cloth(36,66,lilac,drape,.36);
+    cord(Array.from({length:25},(_,i)=>{const [x,y,z]=drape(i/24,1);return [x,y,z-.01];}),.026,gold);
+    // Fransen
+    for(let i=1;i<64;i++) {
+      const [x,y,z]=drape(i/64,1), thread=new T.BoxGeometry(.02,.1,.012);
+      thread.translate(x,y-.06,z-.01);paint(thread,i%2?gold:'#c9973f',.5);
+    }
+  }
+  // Fallende Stoffbahnen mit Rosette zwischen den Bögen
+  for(let k=0;k<=5;k++) {
+    const x=2.5*SPAN-k*SPAN;
+    const tail=(u,v)=>{
+      const wide=.17+.1*v, drop=.78+.34*(1-Math.abs(2*u-1));
+      return [x+wide*(1-2*u),HANG+.02-drop*v,5.03-.028*Math.cos(u*Math.PI*8)];
+    };
+    cloth(48,10,lilac,tail,.36);
+    cord(Array.from({length:17},(_,i)=>{const [a,b,c]=tail(i/16,1);return [a,b,c-.01];}),.02,gold);
+    const knot=new T.SphereGeometry(.085,14,10);
+    knot.scale(1,1,.6);knot.translate(x,HANG-.02,4.97);paint(knot,gold,.45);
+    const ring=new T.TorusGeometry(.1,.022,8,20);
+    ring.translate(x,HANG-.02,4.99);paint(ring,'#c9973f',.5);
+  }
+  // Goldene Stange über den Bögen, Holzbinder als oberer Abschluss
+  const rail=new T.CylinderGeometry(.045,.045,5*SPAN+.3,12);
+  rail.rotateZ(Math.PI/2);rail.translate(0,HANG+.03,5.09);paint(rail,gold,.45);
+  for(const side of [-1,1]) {
+    const knob=new T.SphereGeometry(.1,14,10);
+    knob.translate(side*(2.5*SPAN+.17),HANG+.03,5.09);paint(knob,gold,.45);
+  }
+  const arch=arched(L,R,x=>top(x)-.42,.2);
+  arch.translate(0,0,5.08);paint(arch,'#c67d3a',.5);
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(points,3));
+  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  return new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
+}
 export function stageSet(img,frame) {
   const group=new T.Group();
   buildSet(img,frame,group);
-  group.add(drapery(img));
+  group.add(drapery(img),pelmet(frame));
   group.visible=false;
   return group;
 }
@@ -519,7 +598,6 @@ function drapery(img) {
   const tied=fabric(0,88,310,768,[[0,88],[292,88],[274,140],[238,233],[193,297],[148,351],[116,382],[74,418],[56,455],[70,540],[84,640],[94,720],[98,856],[0,856]]);
   hang(tied,4.477,6.375,.08,4.78,5.44,1,1,cloth);
   hang(tied.clone(),-6.375,-4.477,.08,4.78,5.44,1,-1,cloth);
-  hang(fabric(320,4,540,56),-10.2,8.5,4.4,7.6,5.34,4);
   hang(fabric(130,742,1590,110),-10.2,8.5,0,.79,5.69,1.4);
   return group;
 }

@@ -422,12 +422,12 @@ export function buildRoom(scene, rows, repaint) {
     mesh.rotation.set(rx,ry,rz);
     roof.add(mesh);
   }
-  // Lichttraverse und gefaltete Blende über der Spielfläche.
-  for(const height of [4.93,5.19]) rig(steel,0,height,5.12,12.7,.04,.04);
-  for(let i=0;i<38;i++) rig(steel,-6.1+i*.33,5.06,5.12,.43,.018,.018,box,0,0,i%2?.67:-.67);
+  // Lichttraverse hinter der Blende, Strahler zur Spielfläche gerichtet.
+  for(const height of [5.33,5.59]) rig(steel,0,height,6.15,12.7,.04,.04);
+  for(let i=0;i<38;i++) rig(steel,-6.1+i*.33,5.46,6.15,.43,.018,.018,box,0,0,i%2?.67:-.67);
   for (const x of [-5.45,-3.5,3.5,5.45]) {
-    rig(black,x,4.85,5.12,.32,.28,.31,box,0,.35);
-    rig(lamp,x,4.8,4.97,.25,.19,.018,box,0,.35);
+    rig(black,x,5.25,6.15,.32,.28,.31,box,0,.35);
+    rig(lamp,x,5.2,6.3,.25,.19,.018,box,0,.35);
   }
   rig(curtain,MID,6.4,5.75,WIDTH,2.5,.08);
   for(const {geo,mat,matrices,overhead:high} of batches.values()) {
