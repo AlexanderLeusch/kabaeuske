@@ -166,7 +166,7 @@ function mp4(samples,avcC){
 async function encode(film,progress){
   const samples=[];let avcC,fail;
   const enc=new VideoEncoder({output:(c,m)=>{const data=new Uint8Array(c.byteLength);c.copyTo(data);if(m?.decoderConfig?.description)avcC=new Uint8Array(m.decoderConfig.description.slice(0));samples.push({data,key:c.type==='key'});},error:e=>{fail=e;}});
-  enc.configure({codec:'avc1.640028',width:W,height:H,bitrate:film.bitrate||1000000,bitrateMode:'variable',framerate:FPS,latencyMode:'realtime',avc:{format:'avc'}});
+  enc.configure({codec:'avc1.640028',width:W,height:H,bitrate:2500000,bitrateMode:'variable',latencyMode:'quality',hardwareAcceleration:'prefer-software',framerate:FPS,avc:{format:'avc'}});
   const n=Math.round(film.total*FPS);
   for(let i=0;i<n;i++){
     render(film,i/FPS);
@@ -177,5 +177,17 @@ async function encode(film,progress){
   }
   await enc.flush();
   if(samples.length!==n)throw Error('Bilder verloren: '+samples.length+' von '+n);
+  film.check=await check(film,samples,avcC);
   return mp4(samples,avcC);
+}
+// Fertige Bilder wieder lesen und mit der Zeichnung vergleichen (mittlere und stärkste Abweichung je Bild)
+async function check(film,samples,avcC){
+  const wanted=new Set(),out=[];for(let i=20;i<samples.length;i+=97)wanted.add(i);
+  const frames=[];let fail;
+  const small=document.createElement('canvas');small.width=W;small.height=H;const x=small.getContext('2d',{willReadFrequently:true});
+  const dec=new VideoDecoder({output:f=>{const i=Math.round(f.timestamp*FPS/1e6);if(wanted.has(i)){x.drawImage(f,0,0);const a=x.getImageData(PX,0,PW,H).data;render(film,i/FPS);x.drawImage(cv,0,0);const b=x.getImageData(PX,0,PW,H).data;let s=0,n=0,bad=0;for(let k=0;k<a.length;k+=16){const d=Math.abs(a[k+1]-b[k+1]);s+=d;n++;if(d>48)bad++;}out.push([i,+(s/n).toFixed(2),+(bad/n*100).toFixed(3)]);}f.close();},error:e=>{fail=e;}});
+  dec.configure({codec:'avc1.640028',description:avcC,codedWidth:W,codedHeight:H});
+  for(let i=0;i<samples.length;i++){dec.decode(new EncodedVideoChunk({type:samples[i].key?'key':'delta',timestamp:Math.round(i*1e6/FPS),data:samples[i].data}));while(dec.decodeQueueSize>8)await new Promise(r=>setTimeout(r,1));if(fail)throw fail;}
+  await dec.flush();
+  return {bilder:out.length,mittel:Math.max(...out.map(o=>o[1])),stark:Math.max(...out.map(o=>o[2])),schlechtestes:out.sort((a,b)=>b[2]-a[2])[0]};
 }

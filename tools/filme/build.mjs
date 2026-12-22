@@ -22,6 +22,6 @@ try{
     const t0=Date.now();
     const len=await c.ev(`window.__v=await encode(FILMS.${name});return __v.length;`);
     const parts=[];const N=3e6;for(let i=0;i<len;i+=N)parts.push(Buffer.from(await c.ev(`const p=__v.subarray(${i},${i+N});let s='';for(let k=0;k<p.length;k+=32768)s+=String.fromCharCode(...p.subarray(k,k+32768));return btoa(s);`),'base64'));
-    writeFileSync(times[0],Buffer.concat(parts));console.log(name,(len/1e6).toFixed(1)+' MB',await c.ev(`return FILMS.${name}.total;`)+' s',((Date.now()-t0)/1000).toFixed(0)+' s Rechenzeit');
+    writeFileSync(times[0],Buffer.concat(parts));console.log(name,JSON.stringify(await c.ev(`return FILMS.${name}.check;`)),(len/1e6).toFixed(1)+' MB',await c.ev(`return FILMS.${name}.total;`)+' s',((Date.now()-t0)/1000).toFixed(0)+' s Rechenzeit');
   }
 }finally{await c.close();}
