@@ -122,6 +122,16 @@ GitHub Pages
 5. GitHub Pages veröffentlicht die Oberfläche aus main. Der Buchungsdienst wird separat mit tools/Supabase-Einrichten.ps1 -NurFunktion veröffentlicht. Bei Backend-Änderungen ausstehende Datenbankänderungen einbeziehen und die aktive Version prüfen. Einzelheiten zur Konfiguration stehen in der [README](../README.md#betrieb-und-e-mail).
 6. Bei Änderungen an Rollen, Terminen, Preisen, Abläufen oder Schnittstellen auch Regelbuch, diese Anleitung und den visuellen Reiter prüfen. Beim Saisonwechsel Datumsliste, serverseitige Terminprüfung, Preise, Texte, Uhrzeiten und Tests gemeinsam aktualisieren.
 
+## Erklärvideos neu erstellen
+
+Die drei Filme in `videos/` zeigen echte Bildschirmansichten mit erfundenen Namen. Der Film zur Zuteilung nutzt das Ergebnis des echten Algorithmus für die Beispielliste mit 132 Gästen. Nach sichtbaren Änderungen an der Buchung oder am Tischplaner die Filme neu erstellen. Nötig sind Node und Google Chrome sowie der laufende Testdienst auf Port 5174 (`PORT=5174 node tools/serve.mjs --test`). Danach im Ordner `tools/filme`:
+
+1. `node capture.mjs <Projektordner> <Projektordner>/tools/filme/shots 1`, ebenso mit 2 und 3. Das nimmt die Ansichten auf. Pfade vollständig angeben.
+2. `node trace.mjs <Projektordner> .` rechnet die Zuteilung für den dritten Film.
+3. `node all.mjs <Projektordner>` schreibt die drei MP4-Dateien.
+
+Texte und Ablauf stehen in `films.js`.
+
 ## Datenschutz und Testbetrieb
 
 [Impressum](../impressum.html) und [Datenschutzhinweise](../datenschutz.html) stehen im Seitenfuß. Für Testbuchungen werden die eingetragenen fiktiven Namen verarbeitet. Der Server speichert zur Codeprüfung einen Prüfwert. Für den Versand wird die Bestätigung einschließlich Code bis zum Versand verschlüsselt zwischengespeichert. [Versand über GMX](../backend/GMX.md). Nach 24 Stunden verfällt die Buchung und der nächste Zugriff löscht sie aus der aktiven Datenbank. Die Verwaltung muss lokale Kopien und Exporte selbst löschen. Die Druck- und Exportfunktionen sind nur für die interne Arbeit vorgesehen.

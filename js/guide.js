@@ -16,10 +16,19 @@
     ['Gäste verteilen','Bei Bedarf kannst du über „Automatisch verteilen“ neu planen. Klicke auf einen Tisch, um seine Gäste zu sehen. In der Ansicht „Plan“ ziehst du einen Namen auf einen anderen Tisch oder öffnest die Gastdetails. Feste Reservierungen bleiben erhalten.','<div class="guide-table">'+KabFurniture.tischSvg({nr:8,cap:7})+'</div>'],
     ['Prüfen und ausgeben','Kontrolliere offene Wünsche, Konflikte und die Zahl der Gäste ohne Tisch. Die Planung ist eine lokale Kopie. Lade nach Buchungsschluss den aktuellen Stand, verteile die Plätze und exportiere oder drucke das Ergebnis. Melde dich anschließend ab.','<b>✓</b><span>Excel · Druck</span>']
   ];
+  const films = [
+    ['platz-selbst-waehlen','Platz selbst wählen','Mit Tisch, Stuhl und Bühnenblick · 1 Minute'],
+    ['nur-ticket','Nur Ticket reservieren','Wünsche angeben, wir teilen den Platz zu · 1 Minute'],
+    ['tischzuteilung','Automatische Tischzuteilung','So verteilt der Tischplaner die Gäste · 1,5 Minuten']
+  ];
   function draw(isAdmin) {
     const items = isAdmin ? admin : steps;
     panel.querySelector('h1').textContent = (isAdmin ? 'Tischplanung' : 'Buchungen') + ' in ' + items.length + ' Schritten';
     panel.querySelector('.intro-text p').textContent = isAdmin ? 'Von der Gästeliste zum fertigen Saalplan.' : 'Von der Auswahl deiner Vorstellung bis zur Reservierungsbestätigung.';
+    // Im Tischplaner steht der Film zur Zuteilung vorn.
+    const shown = isAdmin ? [films[2],films[0],films[1]] : films;
+    panel.querySelector('.guide-films').innerHTML = shown.map(([file,title,text]) =>
+      `<figure><video controls preload="none" playsinline poster="videos/${file}.jpg" src="videos/${file}.mp4" aria-label="Video ohne Ton: ${title}"></video><figcaption><strong>${title}</strong>${text}</figcaption></figure>`).join('');
     panel.querySelector('ol').innerHTML = items.map(([title,text,visual],i) =>
       `<li><div class="step-number">Schritt <b>${i+1}</b></div><div><h2>${title}</h2><p>${text}</p></div><div class="guide-visual" aria-hidden="true">${visual}</div></li>`).join('');
   }

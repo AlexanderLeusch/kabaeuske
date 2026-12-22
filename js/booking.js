@@ -1,6 +1,6 @@
 (() => {
   'use strict';
-  const template = import('./receipt.mjs?v=20261222g').catch(()=>null);
+  const template = import('./receipt.mjs?v=20261222h').catch(()=>null);
   const {request} = KabSeason;
   const el = id => document.getElementById(id);
   const event = el('performance');

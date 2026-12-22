@@ -91,6 +91,10 @@ GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Die Supabase Edge 
 
 Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten und einmalig abgeholt. Es gelten höchstens drei Nachrichten je Empfänger und 30 insgesamt pro zehn Minuten. Die Annahme durch GMX ist keine Zustellgarantie. Bei einem Problem den Download verwenden und keine zweite Reservierung anlegen. [Einrichtung und Fehlerhilfe](backend/GMX.md).
 
+### Erklärvideos
+
+In den Anleitungen beider Seiten und im README stehen drei Filme ohne Ton: Platz selbst wählen, Nur Ticket reservieren und Automatische Tischzuteilung. Bei sichtbaren Änderungen an Buchung, Regeln oder Tischplaner müssen sie neu erstellt werden. Der Weg steht in `docs/WALKTHROUGH.md`.
+
 ## 7. Prüfen und weiterentwickeln
 
 - Mit aktuellem Node.js einschließlich node:sqlite `npm test` ausführen. Mit `node tools/serve.mjs --test` läuft der ganze Ablauf lokal mit einem Buchungsdienst im Arbeitsspeicher (Schlüssel: test). Die Tests prüfen unter anderem Gruppen, Platzkonkurrenz, Fristen, Verwaltung und Versand.

@@ -5,3 +5,6 @@ node_modules/
 .claude/
 Buchungsverwaltung.local.txt
 .dev.vars
+tools/filme/shots/
+tools/filme/prof*/
+tools/filme/trace.json

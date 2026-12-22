@@ -14,6 +14,15 @@ Der Theaterkreis nimmt hier Platzreservierungen an und verteilt seine Gäste auf
 
 ![Platzwahl mit Parkett und drei Emporen](docs/bilder/platzwahl.jpg)
 
+## Kurze Erklärvideos
+
+| Platz selbst wählen | Nur Ticket reservieren | Automatische Tischzuteilung |
+|---|---|---|
+| [![Video: Platz selbst wählen](videos/platz-selbst-waehlen.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/platz-selbst-waehlen.mp4) | [![Video: Nur Ticket reservieren](videos/nur-ticket.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/nur-ticket.mp4) | [![Video: Automatische Tischzuteilung](videos/tischzuteilung.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/tischzuteilung.mp4) |
+| Vom Termin über Tisch und Stuhl bis zur Bestätigung · 1 Minute | Wünsche angeben, das Team teilt den Platz später zu · 1 Minute | Wie der Planer Wünsche liest, bewertet und verteilt · 1,5 Minuten |
+
+Ein Klick auf ein Bild startet das Video. Alle drei laufen ohne Ton mit Text im Bild und stehen auch in den Anleitungen der beiden Seiten.
+
 **Inhalt:** [Reservierung](#reservierungen-für-besucher) · [Bestätigung per E-Mail](#bestätigung-per-e-mail) · [Tischplanung](#tischplanung-für-das-team) · [Technik](#so-hängt-alles-zusammen) · [Betrieb](#betrieb) · [Datenschutz](#datenschutz) · [Entwicklung](#entwicklung) · [Gesamtes Projektwissen](PROJEKTWISSEN.md)
 
 ## Reservierungen für Besucher
