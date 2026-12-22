@@ -33,6 +33,8 @@ export function confirmation({name, seat, seats = [seat], names, id}, show) {
   const count = seats.length;
   const place = seat ? seats.map(key=>'Tisch '+key.split('-')[0]+' · Platz '+key.split('-')[1]).join(', ') : 'Zuteilung durch das Theater';
   const cards = count === 1 ? '1 Karte' : count+' Karten';
+  const weekday = ['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'][new Date(show+'T12:00Z').getUTCDay()];
+  const fact = (title,value,width) => `<td width="${width}" valign="top" style="padding:0 8px 0 0;color:#fff"><div style="font-size:11px;letter-spacing:1px;color:#f5d399;font-weight:bold">${title}</div><div style="font-size:18px;line-height:1.35;font-weight:bold;white-space:nowrap">${value}</div></td>`;
   const subject = 'Kabäuske · Ihre Testreservierung für den '+date;
   const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>${escapeHTML(subject)}</title></head>
@@ -41,10 +43,11 @@ export function confirmation({name, seat, seats = [seat], names, id}, show) {
 <tr><td align="center" style="padding:0 12px">
 <img src="https://alexanderleusch.github.io/kabaeuske/images/kabaeuske.png" alt="Theaterkreis Kabäuske" width="146" height="146" style="display:block;color:#9e226f;font-weight:bold">
 </td></tr>
-<tr><td bgcolor="#481737" style="padding:24px;color:#fff;border-bottom:4px solid #b13983">
-<strong style="font-size:12px;letter-spacing:2px;color:#f5d399">THEATERKREIS KABÄUSKE · SAISON 2026</strong>
+<tr><td bgcolor="#481737" background="https://alexanderleusch.github.io/kabaeuske/images/mail-saal.jpg" style="padding:150px 24px 24px;color:#fff;background:#481737 url(https://alexanderleusch.github.io/kabaeuske/images/mail-saal.jpg) center top/cover no-repeat;border-bottom:4px solid #b13983">
+<strong style="font-size:11px;letter-spacing:1px;color:#f5d399">THEATERKREIS KABÄUSKE · SAISON 2026</strong>
 <h1 style="font:normal 30px/1.2 Georgia,serif;margin:8px 0 0">Ihre Reservierung ist bestätigt</h1>
-<div style="margin-top:18px;padding:12px 16px;background:#5f2149;border:1px solid #b13983;border-radius:12px">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr>${fact('DATUM',weekday+' '+date,'44%')}${fact('BEGINN',time+' Uhr','28%')}${fact('PERSONEN',count,'28%')}</tr></table>
+<div style="margin-top:18px;padding:12px 16px;background:#5f2149;border:1px solid #d469a8;border-radius:12px">
 <div style="font-size:12px;letter-spacing:1px;color:#f5d399;font-weight:bold">IHR STORNOCODE</div>
 <div style="font:bold ${id.length>12?16:28}px/1.35 'Courier New',monospace;letter-spacing:${id.length>12?0:3}px;color:#fff;word-break:break-word">${escapeHTML(id)}</div>
 </div>

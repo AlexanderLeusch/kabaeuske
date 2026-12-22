@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import worker from '../backend/worker.mjs';
 import { postgresDB } from '../backend/postgres.mjs';
+import { deliver } from '../backend/outbox.mjs';
 import { newCode } from '../js/receipt.mjs';
 
 const realNow = Date.now;
@@ -90,6 +91,26 @@ assert.deepEqual(race.map(x => x.status).sort(), [201, 409]);
 await pg.exec('UPDATE bookings SET created = created - 86401');
 assert.equal((await state()).free, 136);
 assert.equal((await pg.query('SELECT count(*)::int AS n FROM bridge_jobs')).rows[0].n, 0);
+
+// Direkter Versand: Störung, Zurücklegen, Pause, Anmeldetest und zweiter Versuch
+await pg.exec('DELETE FROM bridge_heartbeat; DELETE FROM bridge_history; DELETE FROM bookings');
+assert.equal((await state()).mail, false);
+let answer = 'denied';
+const gone = [];
+env.sendDirect = async to => { if (to) gone.push(to); return to ? answer : 'authenticated'; };
+assert.equal((await state()).mail, true);
+const post = await book(['1-1']);
+assert.equal((await post.r.json()).mail, 'queued');
+assert.equal(await deliver(env), 'denied');
+assert.equal((await pg.query('SELECT count(*)::int AS n FROM bridge_jobs')).rows[0].n, 1);
+assert.equal((await state()).mail, false);
+assert.equal(await deliver(env), 'paused');
+assert.equal((await call('/mailtest', { method: 'POST' })).status, 403);
+assert.deepEqual(await (await call('/mailtest', { method: 'POST', headers: { Authorization: 'Bearer ' + env.MAIL_BRIDGE_TOKEN } })).json(), { result: 'authenticated' });
+answer = 'accepted';
+assert.equal(await deliver(env), 'done');
+assert.deepEqual(gone, [post.data.email, post.data.email]);
+assert.equal((await state()).mail, true);
 
 // Öffentliche Rollen kommen nicht an die Daten
 await pg.exec('CREATE ROLE anon');

@@ -1,5 +1,5 @@
 import {deadline,shortCode} from '../js/receipt.mjs';
-import {bridge,bridgeActive,enqueue} from './outbox.mjs';
+import {bridge,bridgeActive,directActive,enqueue,mailTest} from './outbox.mjs';
 import {mailEnabled,confirmation,sendReceipt} from './confirmation.mjs';
 import {validMailbox} from './gmx.mjs';
 const planner = 'https://alexanderleusch.github.io';
@@ -34,6 +34,7 @@ export default {
     const origin = req.headers.get('Origin');
     if (origin && origin !== planner) return reply({},403);
     if (path === '/bridge') return bridge(req,env);
+    if (path === '/mailtest') return mailTest(req,env);
     if (req.method === 'OPTIONS') return new Response(null, {headers, status:204});
     const db = env.DB;
     const show = new URL(req.url).searchParams.get('show');
@@ -54,7 +55,7 @@ export default {
     if (path !== '/tickets') return reply({},404);
     if (req.method === 'GET') {
       const rows = (await db.prepare('SELECT seat FROM bookings WHERE show_id=?').bind(show).all()).results;
-      return reply({groups:true,maxGroup,shortCodes:true,mail:mailEnabled(env) || await bridgeActive(env),free:capacity-rows.length, taken:rows.map(r=>r.seat).filter(Boolean)});
+      return reply({groups:true,maxGroup,shortCodes:true,mail:mailEnabled(env) || await directActive(env) || await bridgeActive(env),free:capacity-rows.length, taken:rows.map(r=>r.seat).filter(Boolean)});
     }
     if (req.method !== 'POST' || !req.headers.get('content-type')?.startsWith('application/json')) return reply({},405);
     if (Number(req.headers.get('content-length')) > 8192) return reply({},413);

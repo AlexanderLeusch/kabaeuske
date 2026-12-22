@@ -1,6 +1,6 @@
 # Kabäuske | Regelbuch
 
-Stand 21. Dezember 2026 · [Anleitung und Technik](docs/WALKTHROUGH.md) · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung)
+Stand 22. Dezember 2026 · [Anleitung und Technik](docs/WALKTHROUGH.md) · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung)
 
 Dieses Regelbuch beschreibt das Verhalten der Software. Es ist keine Verkaufsbedingung. Die [Termine der Saison 2026](https://www.kabaeuske.de/termine) liegen in der Vergangenheit. Zuerst werden Termin, Personenzahl und Art der Reservierung gewählt. „Weiter zur Platzwahl“ öffnet den Saal, danach führt „Weiter zu den Angaben“ zu einer eigenen Seite. Für die buchende Person und jeden Platz ist ein fiktiver Name erforderlich. Die buchende Person kann als erster Gast übernommen werden. Die eigene E-Mail-Adresse ist Pflicht. Erst „Zahlungspflichtig reservieren“ sendet die Anfrage.
 
@@ -81,7 +81,7 @@ Die Stornierung ist für beide Reservierungsarten kostenlos. Eine Umbuchung erfo
 
 - Der vorgesehene Preis für Erwachsene beträgt **12,00 €**. Die Reservierung ist verbindlich und verpflichtet zur Zahlung des Eintritts für alle reservierten Plätze vor Ort, in bar oder mit Karte. Wer ohne rechtzeitige Stornierung nicht erscheint, wird als No-Show vermerkt. Im Testbetrieb entsteht keine Zahlungspflicht. Die Software erfasst No-Shows noch nicht, das Team vermerkt sie bis dahin auf der Einlassliste. Das Tool verarbeitet keine Zahlungsdaten.
 - Die Testbestätigung ist keine Eintrittskarte.
-- Die Bestätigung enthält Termin, Uhrzeit, Spielstätte, Platz oder spätere Zuteilung, Preis, Zahlungsweise und Stornocode. Eine E-Mail-Adresse ist für jede Reservierung Pflicht. Die Bestätigung geht über den Versand-PC an diese Adresse. Die Vormerkung bestätigt keine Zustellung. Die Bestätigung kann lokal gespeichert werden.
+- Die Bestätigung enthält Termin, Uhrzeit, Spielstätte, Platz oder spätere Zuteilung, Preis, Zahlungsweise und Stornocode. Eine E-Mail-Adresse ist für jede Reservierung Pflicht. Die Bestätigung geht über GMX an diese Adresse. Die Vormerkung bestätigt keine Zustellung. Die Bestätigung kann lokal gespeichert werden.
 
 ## 4. Standardbestuhlung
 
@@ -112,7 +112,7 @@ Die Verwaltung prüft zuerst die aktuelle Vorstellung, dann die Zahl platzierter
 
 ### E-Mail-Versand
 
-Der Versand-PC meldet sich regelmäßig. Nach 45 Sekunden ohne Lebenszeichen weist die Seite auf den fehlenden Versand hin. Reservieren bleibt möglich. Maximal drei Nachrichten pro Empfänger und 30 insgesamt pro zehn Minuten sind vorgesehen. Die Warteschlange hält verschlüsselte Aufträge bis zu 24 Stunden vor, damit sie nach der nächsten Anmeldung des Versand-PCs hinausgehen. Die Entnahme ist einmalig. Bei Störungen die Bestätigung lokal speichern. Die Buchung bleibt gültig.
+Mit hinterlegtem GMX-Zugang verschickt der Buchungsdienst die Bestätigungen selbst, ohne PC. Der Versand-PC bleibt die Reserve. Ist keiner der beiden Wege verbunden, weist die Seite auf den fehlenden Versand hin. Reservieren bleibt möglich. Maximal drei Nachrichten pro Empfänger und 30 insgesamt pro zehn Minuten sind vorgesehen. Die Warteschlange hält verschlüsselte Aufträge bis zu 24 Stunden vor, damit sie nach einer Störung oder der nächsten Anmeldung des Versand-PCs hinausgehen. Die Entnahme ist einmalig. Bei Störungen die Bestätigung lokal speichern. Die Buchung bleibt gültig.
 
 ## 7. Vor Freigabe einer neuen Saison
 

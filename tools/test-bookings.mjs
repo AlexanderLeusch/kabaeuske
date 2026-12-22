@@ -61,6 +61,8 @@ assert.equal((await call(ticket('11-8'))).status,400);
 const result = await (await call(t)).json();
 assert.equal(result.mail,'failed'); // ohne eingerichteten Versand bleibt die Buchung gültig
 assert.match(result.html,/images\/kabaeuske.png/);
+assert.match(result.html,/images\/mail-saal.jpg/);
+assert.match(result.html,/DATUM<.*>(So|Mo|Di|Mi|Do|Fr|Sa)\. \d\d\.\d\d\.2026<.*BEGINN<.*Uhr<.*PERSONEN<.*>1</);
 assert.match(result.html,/24 Stunden/);
 assert.match(result.html,/Tisch 4 · Platz 6/);
 assert.match(result.html,/Ihre Reservierung ist verbindlich/);

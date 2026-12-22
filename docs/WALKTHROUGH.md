@@ -1,6 +1,6 @@
 # Kabäuske | Von der Ticketbuchung bis zum Einlass
 
-Stand 21. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung) · [Bebilderte Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung) · [Regelbuch](../RULES.md)
+Stand 22. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung) · [Bebilderte Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung) · [Regelbuch](../RULES.md)
 
 Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung für das Pastor-Bouwmans-Haus in Neuss-Reuschenberg. Gäste wählen einen Platz oder lassen sich später einen zuteilen. Die Verwaltung kann dieselben Buchungen im Saalplan prüfen, verteilen und für den Einlass ausgeben.
 
@@ -122,6 +122,6 @@ GitHub Pages
 
 ## Datenschutz und Testbetrieb
 
-[Impressum](../impressum.html) und [Datenschutzhinweise](../datenschutz.html) stehen im Seitenfuß. Für Testbuchungen werden die eingetragenen fiktiven Namen verarbeitet. Der Server speichert zur Codeprüfung einen Prüfwert. Für den Versand wird die Bestätigung einschließlich Code bis zur Abholung verschlüsselt zwischengespeichert. [Windows-Versand](../backend/GMX.md). Nach 24 Stunden verfällt die Buchung und der nächste Zugriff löscht sie aus der aktiven Datenbank. Die Verwaltung muss lokale Kopien und Exporte selbst löschen. Die Druck- und Exportfunktionen sind nur für die interne Arbeit vorgesehen.
+[Impressum](../impressum.html) und [Datenschutzhinweise](../datenschutz.html) stehen im Seitenfuß. Für Testbuchungen werden die eingetragenen fiktiven Namen verarbeitet. Der Server speichert zur Codeprüfung einen Prüfwert. Für den Versand wird die Bestätigung einschließlich Code bis zum Versand verschlüsselt zwischengespeichert. [Versand über GMX](../backend/GMX.md). Nach 24 Stunden verfällt die Buchung und der nächste Zugriff löscht sie aus der aktiven Datenbank. Die Verwaltung muss lokale Kopien und Exporte selbst löschen. Die Druck- und Exportfunktionen sind nur für die interne Arbeit vorgesehen.
 
 **Bei Rückfragen melde dich per E-Mail an TBD.** Die Adresse wird noch ergänzt.

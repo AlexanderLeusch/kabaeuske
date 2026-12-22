@@ -1,7 +1,8 @@
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {bridge,bridgeActive,enqueue} from '../backend/outbox.mjs';
+import {bridge,bridgeActive,deliver,directActive,enqueue,mailTest} from '../backend/outbox.mjs';
+import {sendGMX} from '../backend/gmx.mjs';
 
 const db = new DatabaseSync(':memory:');
 for (const name of ['schema','0001_terms','0002_outbox']) {
@@ -69,5 +70,85 @@ assert.equal(await queue(book(),'extra@example.invalid'),'failed');
 db.exec("UPDATE bridge_jobs SET payload='invalid'");
 assert.equal((await poll()).status,503);
 assert.equal(count(),24);
+// Direkter Versand vom Server, ohne Versand-PC
+db.exec('DELETE FROM bridge_jobs; DELETE FROM bridge_history; DELETE FROM bookings');
+assert.equal(await deliver(env),'off');
+assert.equal(await directActive(env),false);
+let answer='accepted';
+const gone=[], log=[];
+const direct={...env,sendDirect:async(to,message)=>{ if(answer==='throw') throw new Error(); gone.push([to,message]); return to ? answer : answer==='accepted' ? 'authenticated' : answer; }};
+const run=()=>deliver(direct,result=>log.push(result));
+const endPause=()=>db.exec("UPDATE bridge_history SET created=unixepoch() WHERE booking='!pause'");
+assert.equal(await directActive(direct),true);
+assert.equal(await run(),'done');
+const eins=book();
+await queue(eins,'eins@example.invalid');
+assert.equal(await run(),'done');
+assert.deepEqual(gone.pop(),['eins@example.invalid',{to:'eins@example.invalid',...receipt}]);
+assert.equal(count(),0);
+assert.equal(await queue(eins,'eins@example.invalid'),'failed'); // kein Doppelversand
+// Störung: Auftrag bleibt mit altem Zeitpunkt erhalten, nach der Pause folgt genau ein neuer Versuch.
+for (const kind of ['failed','throw','denied']) {
+  answer=kind;
+  const id=book();
+  await queue(id,kind+'@example.invalid');
+  db.exec('UPDATE bridge_jobs SET created=created-100');
+  const before={...db.prepare('SELECT booking,payload,nonce,recipient,created FROM bridge_jobs').get()};
+  assert.equal(await run(),kind==='denied'?'denied':'failed');
+  assert.deepEqual({...db.prepare('SELECT booking,payload,nonce,recipient,created FROM bridge_jobs').get()},before);
+  assert.equal(await directActive(direct),kind!=='denied');
+  const tries=gone.length;
+  assert.equal(await run(),'paused');
+  assert.equal(gone.length,tries);
+  endPause(); answer='accepted';
+  assert.equal(await run(),'done');
+  assert.equal(gone.at(-1)[0],kind+'@example.invalid');
+  assert.equal(count(),0);
+}
+// Endgültig abgelehnte oder unklare Nachrichten werden nicht wiederholt und halten die übrigen nicht auf.
+for (const kind of ['rejected','unclear']) {
+  answer=kind;
+  await queue(book(),kind+'1@example.invalid'); await queue(book(),kind+'2@example.invalid');
+  assert.equal(await run(),'done');
+  assert.equal(count(),0);
+}
+// Während des Versands storniert: kein Zurücklegen
+const weg=book(); await queue(weg,'weg@example.invalid');
+assert.equal(await deliver({...env,sendDirect:async()=>{ db.prepare('DELETE FROM bookings WHERE id=?').run(weg); return 'failed'; }}),'failed');
+assert.equal(count(),0); endPause();
+answer='accepted';
+for(let i=0;i<6;i++) await queue(book(),'viele'+i+'@example.invalid');
+assert.deepEqual(await Promise.all([run(),run()]),['done','done']);
+assert.equal(new Set(gone.filter(g=>g[0]?.startsWith('viele')).map(g=>g[0])).size,6);
+assert.equal(gone.filter(g=>g[0]?.startsWith('viele')).length,6);
+assert.doesNotMatch(JSON.stringify(log),/@/);
+// Anmeldetest
+const check=(token,settings=direct,method='POST')=>mailTest(new Request('https://example.invalid/mailtest',{method,headers:{Authorization:'Bearer '+token}}),settings);
+assert.equal((await check('falsch')).status,403);
+assert.equal((await check(env.BOOKING_ADMIN)).status,403);
+assert.equal((await check(env.MAIL_BRIDGE_TOKEN,direct,'GET')).status,405);
+assert.deepEqual(await (await check(env.MAIL_BRIDGE_TOKEN,env)).json(),{result:'off'});
+answer='denied';
+assert.deepEqual(await (await check(env.MAIL_BRIDGE_TOKEN)).json(),{result:'denied'});
+assert.equal(await directActive(direct),false);
+answer='accepted';
+assert.deepEqual(await (await check(env.MAIL_BRIDGE_TOKEN)).json(),{result:'authenticated'});
+assert.equal(await directActive(direct),true);
+// Antworten von GMX richtig einordnen
+const smtp=(text,open=false)=>sendGMX(async()=>({
+  readable:new ReadableStream({start(c){c.enqueue(new TextEncoder().encode(text)); if(!open) c.close();}}),
+  writable:new WritableStream(),close() {}
+}),{MAIL_FROM:'sender@example.invalid',GMX_APP_PASSWORD:'x'},address,receipt);
+const login='220 a\r\n250 b\r\n334 c\r\n334 d\r\n', ok=login+'235 e\r\n250 f\r\n';
+assert.equal(await smtp('554 blocked\r\n'),'denied');
+assert.equal(await smtp(login+'535 wrong\r\n'),'denied');
+assert.equal(await smtp(login+'454 later\r\n'),'failed');
+assert.equal(await smtp(login+'235 e\r\n550 no\r\n'),'failed');
+assert.equal(await smtp(ok+'550 unknown\r\n'),'rejected');
+assert.equal(await smtp(ok+'450 later\r\n'),'failed');
+assert.equal(await smtp(ok+'250 g\r\n354 h\r\n554 no\r\n'),'rejected');
+assert.equal(await smtp(ok+'250 g\r\n354 h\r\n'),'unclear');
+assert.equal(await smtp(ok+'250 g\r\n354 h\r\n250 i\r\n'),'accepted');
+assert.equal(await sendGMX(async()=>{throw new Error('Netz');},{MAIL_FROM:'sender@example.invalid',GMX_APP_PASSWORD:'x'},address,receipt),'failed');
 db.close();
-console.log('Mail-Brücke, Verschlüsselung, Ablauf, Stornierung und Versandlimits geprüft.');
+console.log('Mail-Brücke, Verschlüsselung, Ablauf, Stornierung, Versandlimits und Direktversand geprüft.');

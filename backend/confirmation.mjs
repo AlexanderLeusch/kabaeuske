@@ -9,7 +9,7 @@ export {confirmation} from '../js/receipt.mjs';
 export async function sendReceipt(env, data, receipt) {
   if (!mailEnabled(env)) return 'off';
   try {
-    if (env.MAIL_PROVIDER === 'gmx') return await env.sendGMX(data.email, receipt);
+    if (env.MAIL_PROVIDER === 'gmx') return await env.sendGMX(data.email, receipt) === 'accepted' ? 'accepted' : 'failed';
     const response = await fetch('https://api.resend.com/emails',{
       method:'POST',signal:AbortSignal.timeout(7000),
       headers:{'Authorization':'Bearer '+env.RESEND_API_KEY,'Content-Type':'application/json','Idempotency-Key':'ticket-'+data.id},

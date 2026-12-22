@@ -1,6 +1,6 @@
 # Kabäuske · Reservierung und Tischplanung
 
-Stand 21. Dezember 2026 · Theaterkreis -KABÄUSKE- e. V. · Pastor-Bouwmans-Haus, Neuss-Reuschenberg
+Stand 22. Dezember 2026 · Theaterkreis -KABÄUSKE- e. V. · Pastor-Bouwmans-Haus, Neuss-Reuschenberg
 
 Das Projekt verbindet die Platzreservierung für Besucher mit der internen Vorbereitung des Theaterabends. Beide Bereiche nutzen dieselben Tischnummern. Online-Reservierungen zählen zentral für alle Geräte. Die eigentliche Tischplanung findet auf dem Gerät des Teams statt.
 
@@ -75,7 +75,7 @@ Ohne WebGL steht der zweidimensionale Plan bereit. Original-Logo, Violetttöne, 
 | `backend/worker.mjs` | Verfügbarkeit, Reservierung, Fristen und Verwaltung |
 | `backend/supabase.sql`, `backend/supabase.mjs`, `backend/postgres.mjs` | Tabellen, Einstieg der Edge Function und Verbindung zu Postgres |
 | `js/receipt.mjs`, `backend/confirmation.mjs` | Gemeinsame deutschsprachige Vorlage für Download und Mail |
-| `backend/outbox.mjs`, `backend/gmx.mjs`, `tools/GMX-Start.ps1`, `tools/mail-pc.mjs` | Geschützte Warteschlange und Versand auf dem Windows-PC |
+| `backend/outbox.mjs`, `backend/gmx.mjs`, `tools/GMX-Start.ps1`, `tools/mail-pc.mjs` | Geschützte Warteschlange, Versand direkt aus Supabase und Reserve auf dem Windows-PC |
 
 GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Die Supabase Edge Function `buchung` im Projekt „Kabaeuske Reservierung“ (Frankfurt) verwaltet die Daten. Das Schema `kabaeuske` ist nicht über die Data API erreichbar. Eine Änderung auf GitHub aktualisiert den Dienst nicht automatisch. Bei einer neuen Datenbank `backend/supabase.sql` im SQL-Editor ausführen. `tools/Supabase-Einrichten.ps1` überträgt die Geheimnisse BOOKING_ADMIN und MAIL_BRIDGE_TOKEN und veröffentlicht den Dienst, nach Änderungen genügt der Schalter `-NurFunktion`. Kostenlose Projekte pausiert Supabase nach etwa sieben Tagen ohne Nutzung. Dann im Supabase-Dashboard wieder starten. schema.sql, 0001_terms.sql und 0002_outbox.sql gehören zum früheren Dienst und zu den SQLite-Tests. Niemals Schlüssel, echte Listen oder Kennwörter veröffentlichen.
 
@@ -83,7 +83,9 @@ GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Die Supabase Edge 
 
 ## 6. GMX im Alltag
 
-Auf dem eingerichteten Windows-PC im Projektordner `pwsh -NoProfile -STA -File .\tools\GMX-Start.ps1` ausführen. Im Fenster anmelden und es geöffnet lassen. Der PC muss aktiv und online bleiben. Das Passwort gehört ausschließlich in die lokale Anmeldung. Der Helfer meldet sich regelmäßig beim Server. Nach 45 Sekunden ohne Lebenszeichen weist die Seite auf den fehlenden Versand hin.
+**Direkt über Supabase.** `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Supabase-Einrichten.ps1 -Mail` hinterlegt einmalig das GMX-App-Passwort als Geheimnis und prüft die Anmeldung. Danach verschickt der Buchungsdienst die Bestätigungen ohne PC und wiederholt sie bei Störungen. Das kostenlose Supabase-Projekt pausiert nach etwa sieben Tagen ohne Nutzung, dann stehen Buchung und Versand still.
+
+**Reserve über den PC.** Auf dem eingerichteten Windows-PC im Projektordner `pwsh -NoProfile -STA -File .\tools\GMX-Start.ps1` ausführen. Im Fenster anmelden und es geöffnet lassen. Der PC muss aktiv und online bleiben. Das Passwort gehört ausschließlich in die lokale Anmeldung oder in die verdeckte Eingabe des Einrichtungsskripts. Der Helfer meldet sich regelmäßig beim Server. Nach 45 Sekunden ohne Lebenszeichen weist die Seite auf den fehlenden Versand hin.
 
 Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten und einmalig abgeholt. Es gelten höchstens drei Nachrichten je Empfänger und 30 insgesamt pro zehn Minuten. Die Annahme durch GMX ist keine Zustellgarantie. Bei einem Problem den Download verwenden und keine zweite Reservierung anlegen. [Einrichtung und Fehlerhilfe](backend/GMX.md).
 

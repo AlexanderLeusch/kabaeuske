@@ -8,15 +8,36 @@ Theaterkreis -KABÄUSKE- e. V. · Neuss-Reuschenberg
 | Termin auswählen, Platz sichern oder später zuteilen lassen | Excel importieren, Sitzwünsche prüfen und Tischkarten drucken |
 | [Anleitung in fünf Schritten](https://alexanderleusch.github.io/kabaeuske/#anleitung) | [Projektanleitung](docs/WALKTHROUGH.md) · [Regelbuch](RULES.md) |
 
-[Gesamtes Projektwissen und Betriebsanleitung](PROJEKTWISSEN.md)
+Der Theaterkreis nimmt hier Platzreservierungen an und verteilt seine Gäste auf 18 Tische mit 136 Plätzen. Besucher wählen ihren Stuhl in einer 3D-Ansicht des Saals und bekommen eine Bestätigung per E-Mail. Das Team übernimmt die Buchungen in den Tischplaner oder liest eine Excel-Liste mit Sitzwünschen ein.
+
+> **Testbetrieb:** Alle Termine 2026 sind vorbei. Bitte nur erfundene Namen verwenden. Es entstehen keine gültigen Karten und keine Zahlungen, jede Buchung verfällt nach 24 Stunden.
+
+![Platzwahl mit Parkett und drei Emporen](docs/bilder/platzwahl.jpg)
+
+**Inhalt:** [Reservierung](#reservierungen-für-besucher) · [Bestätigung per E-Mail](#bestätigung-per-e-mail) · [Tischplanung](#tischplanung-für-das-team) · [Technik](#so-hängt-alles-zusammen) · [Betrieb](#betrieb) · [Datenschutz](#datenschutz) · [Entwicklung](#entwicklung) · [Gesamtes Projektwissen](PROJEKTWISSEN.md)
 
 ## Reservierungen für Besucher
 
-Die Terminauswahl zeigt die freien Karten je Vorstellung. Sie erneuern sich bei offener Seite von selbst, der gewählte Termin alle 30 Sekunden, die übrigen alle fünf Minuten. Über **Aktualisieren** lädst du alle Zahlen sofort neu. Die 3D-Ansicht zeigt den Saal von der Bühne aus. Wähle eine Tischnummer und dann einen freien Stuhl. Über **Plan** erreichst du die zweidimensionale Übersicht. Erst die Bestätigung sichert deine Reservierung für 24 Stunden im Testbetrieb.
+1. **Termin und Personen:** Vorstellung und eine bis zehn Personen auswählen. Entweder den Platz selbst wählen oder nur ein Ticket reservieren, dann teilt das Team den Platz später zu.
+2. **Platz wählen:** Tischnummer und freie Stühle anklicken. **Bühnenblick** zeigt die Sicht vom gewählten Platz, **Plan** die zweidimensionale Übersicht.
+3. **Namen und E-Mail:** Namen aller Gäste und eine E-Mail-Adresse eintragen und mit **Zahlungspflichtig reservieren** abschließen.
 
-[Ticketbuchung öffnen](https://alexanderleusch.github.io/kabaeuske/#buchung). Für die [Saison 2026](https://www.kabaeuske.de/termine) läuft ausschließlich ein Test mit fiktiven Namen. Eine Erwachsenenkarte kostet im Beispiel 12,00 € mit Bar- oder Kartenzahlung vor Ort. Die Seniorenvorstellung ist gesperrt. Es gibt keine gültigen Tickets oder echten Zahlungen.
+| Regel | Bedeutung |
+|---|---|
+| Freie Plätze | Der gewählte Termin erneuert sich alle 30 Sekunden, die übrigen alle fünf Minuten. **Aktualisieren** lädt sofort neu. |
+| Platz inzwischen vergeben | Ein Hinweis erscheint und der Platz muss neu gewählt werden. Kein Stuhl wird doppelt vergeben. |
+| Zahlung | Die Reservierung verpflichtet zur Zahlung vor Ort, bar oder mit Karte. Eine Erwachsenenkarte kostet im Beispiel 12,00 €. Im Testbetrieb ist nichts zu zahlen. |
+| No-Show | Wer ohne rechtzeitige Stornierung nicht erscheint, wird vermerkt. Die Software erfasst das noch nicht, das Team notiert es auf der Einlassliste. |
+| Stornierung | Mit dem Stornocode bis 14 Kalendertage vor Beginn zur gleichen Uhrzeit. Ein Code gilt für alle Plätze der Reservierung. Die Fristen 2026 sind abgelaufen. |
+| Seniorenvorstellung | Nicht online buchbar. |
 
-Je Vorstellung stehen 136 Plätze zur Verfügung. Besucher wählen einen nummerierten Platz oder ein Ticket mit späterer Zuteilung. Die Bestätigung lässt sich als HTML speichern. [Vorschau der E-Mail mit Beispielplatz](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [Vorschau mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html). Den persönlichen Stornocode vertraulich behandeln. Je Reservierung sind eine bis zehn Personen und ein optionaler Hinweis für das Team möglich. Ein Stornocode gilt für alle Plätze gemeinsam. Die Frist endet 14 Kalendertage vor Beginn zur gleichen Uhrzeit in Neuss. Alle Stornofristen 2026 sind abgelaufen.
+## Bestätigung per E-Mail
+
+<img src="docs/bilder/mail.jpg" alt="Bestätigung mit Saalbild, Datum, Beginn, Personenzahl und Stornocode" width="420">
+
+Oben stehen vor dem Bild des Saals Datum, Beginn, Personenzahl und Stornocode. Darunter folgen Gäste mit Tisch und Platz, Adresse, Preis, Zahlungspflicht und Stornofrist. Dieselbe Bestätigung lässt sich nach der Buchung als Datei speichern. Manche Mailprogramme laden Bilder erst nach einem Klick, der Kopf bleibt dann lila und lesbar.
+
+Vorschau: [mit gewähltem Platz](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html)
 
 ## Tischplanung für das Team
 
@@ -45,17 +66,38 @@ Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.ht
 
 Vorlagen: [leere Vorlage](vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx) · [Beispiel mit fiktiven Gästen](vorlage/Kabaeuske_Gaesteliste_Beispiel.xlsx). Das Blatt „Anleitung“ erklärt alle erkannten Formulierungen.
 
-## Betrieb und E-Mail
+## So hängt alles zusammen
 
-GitHub Pages liefert die Oberfläche. Der Buchungsdienst läuft als Supabase Edge Function mit einer Postgres-Datenbank in Frankfurt. GitHub-Pushes aktualisieren nur das Frontend automatisch. Für eine neue Datenbank backend/supabase.sql im SQL-Editor ausführen. tools/Supabase-Einrichten.ps1 überträgt die Schlüssel und veröffentlicht den Dienst, nach Änderungen an backend/ oder js/receipt.mjs genügt der Schalter -NurFunktion.
+```mermaid
+flowchart LR
+  B[Besucher im Browser] -->|bucht| S[Buchungsdienst<br>Supabase, Frankfurt]
+  P[GitHub Pages] -->|liefert die Seiten| B
+  S --> D[(Postgres<br>Buchungen)]
+  S --> W[(Verschlüsselte<br>Warteschlange)]
+  W -->|direkt oder über den Reserve-PC| G[GMX]
+  G -->|Bestätigung| B
+  T[Tischplaner des Teams] -->|Masterschlüssel| S
+  E[Excel-Liste] --> T
+  T --> A[Tischplan, Einlassliste,<br>Tischkarten]
+```
 
-Den geheimen Wert BOOKING_ADMIN nur im Hosting hinterlegen. Vor einem Schlüsselwechsel lokale Pläne exportieren. Der Schlüssel dient auch zur Verschlüsselung des lokalen Plans.
+## Betrieb
 
-Im Schritt **Weiter zu den Angaben** trägst du fiktive Namen für die buchende Person und alle Gäste ein. Die E-Mail-Adresse ist Pflicht. Der [Windows-Versand über GMX](backend/GMX.md) schickt die Bestätigung dorthin. Dafür muss der Versand-PC angemeldet sein. Der Download bleibt verfügbar.
+Ein Push auf GitHub aktualisiert nur die Webseite. Den Buchungsdienst veröffentlicht am eingerichteten Windows-PC das Skript [Supabase-Einrichten.ps1](tools/Supabase-Einrichten.ps1), jeweils mit `powershell -NoProfile -ExecutionPolicy Bypass -File`:
 
-Der alternative [Resend-Versand](https://resend.com/docs/api-reference/emails/send-email) ist ausgeschaltet. Nach Einrichtung der Absenderdomain RESEND_API_KEY als Secret und MAIL_FROM als verifizierten Absender konfigurieren. Erst nach Einrichtung von Missbrauchsschutz, Prüfung der Vorlagen und Datenschutzinformationen SEND_CONFIRMATIONS auf 1 setzen und den Dienst neu veröffentlichen. Die E-Mail-Adresse wird dann für den Versand abgefragt. Sie wird nicht in der Buchungstabelle gespeichert. Ein Fehler im Versand macht die Buchung nicht rückgängig.
+| Aufruf | Wann |
+|---|---|
+| `.\tools\Supabase-Einrichten.ps1` | Ersteinrichtung: Anmeldung, Schlüssel und Dienst. Vorher für eine neue Datenbank [supabase.sql](backend/supabase.sql) im SQL-Editor ausführen. |
+| `.\tools\Supabase-Einrichten.ps1 -NurFunktion` | Nach Änderungen an `backend/` oder `js/receipt.mjs` |
+| `.\tools\Supabase-Einrichten.ps1 -Mail` | Einmalig, damit Bestätigungen ohne laufenden PC hinausgehen. Fragt verdeckt nach dem GMX-App-Passwort und prüft die Anmeldung. |
 
-Der gemeinnützige Verein bietet verbindliche Reservierungen mit Zahlung vor Ort an. Im Testbetrieb entsteht keine Zahlungspflicht. Vor der nächsten Saison die [Hostingbedingungen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) und die Verarbeitung mit allen Dienstleistern klären. Außerdem die Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Buchungsdienst aktualisieren. Die angezeigten Tischpositionen im Foto sind geschätzt. Den Standardplan vor der Freigabe mit der tatsächlichen Bestuhlung abgleichen.
+**Mailversand.** Mit hinterlegtem GMX-Zugang verschickt der Buchungsdienst die Bestätigungen selbst. Bei einer Störung bleiben sie bis zu 24 Stunden verschlüsselt in der Warteschlange und werden erneut versucht. Ohne diesen Zugang muss der Versand-PC laufen. Höchstens drei Nachrichten je Adresse und 30 insgesamt gehen in zehn Minuten hinaus. Eine Störung macht die Buchung nicht rückgängig. [Einrichtung und Fehlerhilfe](backend/GMX.md). Ein Versand über [Resend](https://resend.com/docs/api-reference/emails/send-email) ist im Code vorbereitet, aber nicht eingerichtet.
+
+**Schlüssel.** `BOOKING_ADMIN`, `MAIL_BRIDGE_TOKEN` und `GMX_APP_PASSWORD` liegen nur als Geheimnisse in Supabase, nie in diesem Repository. Der Masterschlüssel verschlüsselt auch den lokalen Plan. Vor einem Wechsel deshalb lokale Pläne exportieren.
+
+**Pause.** Das kostenlose Supabase-Projekt pausiert nach etwa sieben Tagen ohne Nutzung. Dann stehen Buchung und Versand still, bis es im Dashboard wieder gestartet wird.
+
+**Vor der nächsten Saison** Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Buchungsdienst aktualisieren, den Standardplan mit der tatsächlichen Bestuhlung abgleichen und die [Hostingbedingungen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) sowie die Datenverarbeitung mit allen Dienstleistern klären.
 
 ## Datenschutz
 
@@ -68,16 +110,21 @@ Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert 
 ```
 index.html                 Öffentliche Reservierung
 planer.html                Interner Tischplaner
-css/style.css              Gestaltung (Lila wie kabaeuske.de, Saal wie der Zuschauerraum)
+css/                       Gestaltung (Lila wie kabaeuske.de)
+js/booking.js              Ablauf der Reservierung
+js/hall.js, viewer.js      Saalansicht mit Tischen und Plätzen
+js/auditorium.js, stage.js 3D-Modell von Saal und Bühne
+js/receipt.mjs             Vorlage der Bestätigung, Stornocode und Fristen
 js/gaesteliste.js          Verknüpfung Reservierung → Excel-Gästeliste
 js/parse.js                Excel einlesen, Präferenzen erkennen, Namen zuordnen
 js/allocate.js             Verteilung (gierige Startlösung + Simulated Annealing), Bewertung
 js/app.js                  Bedienung, Saalplan, Drag & Drop, Export, Druck
+backend/                   Buchungsdienst, Datenbankschema, Warteschlange und GMX-Versand
 vendor/xlsx.full.min.js    SheetJS 0.20.3 (Excel lesen/schreiben)
 fonts/                     Raleway und Lato (SIL Open Font License)
 vorlage/                   Excel-Vorlage und Beispiel
-docs/                      Erklärung als PDF (und HTML-Quelle)
-tools/                     Beispiel erzeugen, Tests, lokaler Server
+docs/                      Projektanleitung, Erklärung als PDF, Mailvorschau, Bilder
+tools/                     Einrichtung, Versand-PC, Beispiel erzeugen, Tests, lokaler Server
 ```
 
 ## Entwicklung
