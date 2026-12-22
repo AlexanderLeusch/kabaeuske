@@ -2,8 +2,9 @@
   'use strict';
   const el = id => document.getElementById(id);
   const event = el('performance');
-  event.onchange = () => { el('plan-status').textContent = ''; };
-  const list = key => KabSeason.request('/admin',{headers:{'X-Booking-Key':key}});
+  const label = () => event.selectedOptions[0].dataset.label;
+  for (const option of event.options) option.dataset.label = option.text;
+  const list = (key, show) => KabSeason.request('/admin',{headers:{'X-Booking-Key':key}},show);
   // Der Schlüssel verbleibt nur für diese Sitzung im Arbeitsspeicher.
   const storeName = 'kabaeuske-tischplaner-v1';
   async function protectedStorage(secret) {
@@ -91,6 +92,42 @@
       const proceed=next;
       start.abort();
       window.startPlanner(storage);
+      // Beim Wechsel der Vorstellung lädt der Saalplan deren Buchungen und den dazu gespeicherten Plan.
+      let opening = false;
+      const buttons = [event,el('import'),el('export-bookings')];
+      const openShow = async () => {
+        if (opening) return;
+        opening = true;
+        const status = el('plan-status');
+        for (const b of buttons) b.disabled = true;
+        status.textContent = 'Reservierungen werden geladen …';
+        try {
+          const rows = await list(key);
+          status.textContent = '';
+          if (!rows.length) status.textContent = 'Für diesen Termin gibt es keine Reservierungen.'+(window.currentPlan().count?' Der angezeigte Plan gehört zur zuletzt geladenen Liste.':'');
+          else if (!await window.openBookings(rows,label(),event.value)) event.value = window.currentPlan().show || event.value;
+        } catch {
+          status.textContent = 'Reservierungen konnten nicht verarbeitet werden. Bitte prüfe die Verbindung und versuche es erneut.';
+        } finally {
+          opening = false;
+          for (const b of buttons) b.disabled = false;
+        }
+      };
+      event.value = window.currentPlan().show || event.value;
+      event.onchange = openShow;
+      const hall = el('view-saal');
+      const active = () => hall.classList.contains('active');
+      new MutationObserver(() => { if (active() && !window.currentPlan().count) openShow(); }).observe(hall,{attributes:true,attributeFilter:['class']});
+      // Die Übersicht lädt alle Termine. Der Saalplan zeigt daraus die Zahl der Buchungen und neue Eingänge.
+      window.startDashboard(show => list(key,show), shows => {
+        for (const s of shows) {
+          const option = [...event.options].find(o => o.value === s.key);
+          if (s.rows) option.text = s.label + (s.rows.length ? ' · '+s.rows.length+' gebucht' : '');
+        }
+        const plan = window.currentPlan(), current = shows.find(s => s.key === plan.show);
+        if (!opening && current?.rows && event.value === plan.show) el('plan-status').textContent = plan.changed(current.rows) ?
+          'Die Buchungen haben sich seit dieser Planung geändert ('+plan.count+' Personen im Plan, '+current.rows.length+' gebucht). „Laden & verteilen“ übernimmt den neuen Stand.' : '';
+      });
       el('secret').value = '';
       gate.close();
       el('login').hidden=true;
@@ -100,8 +137,7 @@
       // Dieselbe Vorstellung als Gästeliste für den Excel-Import, ohne den lokalen Plan zu ändern.
       el('export-bookings').onclick = async () => {
         const status = el('plan-status');
-        const {text,value} = event.selectedOptions[0];
-        const buttons = [event,el('import'),el('export-bookings')];
+        const text = label(), {value} = event;
         for (const b of buttons) b.disabled = true;
         status.textContent = 'Reservierungen werden geladen …';
         try {
@@ -120,7 +156,7 @@
       };
       el('import').onclick = async () => {
         const status = el('plan-status');
-        const selected = event.selectedOptions[0].text;
+        const selected = label();
         event.disabled = el('import').disabled = true;
         status.textContent = 'Reservierungen werden geladen …';
         try {
@@ -130,7 +166,7 @@
             status.textContent = 'Für diesen Termin gibt es keine Reservierungen. Dein aktueller Plan bleibt erhalten.';
             return;
           }
-          await window.importBookings(rows, selected);
+          await window.importBookings(rows, selected, event.value);
         } catch {
           status.textContent = 'Reservierungen konnten nicht verarbeitet werden. Bitte prüfe die Verbindung und versuche es erneut.';
         } finally {

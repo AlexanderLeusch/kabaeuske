@@ -24,7 +24,9 @@ Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung f�
 
 ### Mit Onlinebuchungen starten
 
-1. Im **Saalplan** wählst du die Vorstellung und klickst auf **Laden & verteilen**. Bei einem leeren Termin bleibt der bisherige Plan erhalten.
+Unter **Buchungen** siehst du vorab Auslastung, Saalbelegung und alle Reservierungen je Vorstellung. **Alle Buchungen als Excel** speichert den aktuellen Stand mit einem Blatt je Vorstellung.
+
+1. Im **Saalplan** wählst du die Vorstellung. Ihre Buchungen werden geladen und verteilt, ein früherer Plan dieser Vorstellung erscheint wieder. **Laden & verteilen** übernimmt neue Buchungen. Bei einem leeren Termin bleibt der bisherige Plan erhalten.
 2. Prüfe vor dem Bestätigen, ob ein vorhandener Plan noch gebraucht wird. Sichere ihn über **Excel**. Der Import ersetzt die lokale Planung einschließlich Tischkonfiguration.
 3. Kontrolliere in der Gästeliste Termin, Anzahl und feste Plätze. Flexible Tickets werden beim Laden automatisch verteilt.
 4. Prüfe im **Saalplan** das Ergebnis. Mit **Automatisch verteilen** kannst du erneut rechnen lassen. Feste Plätze bleiben erhalten. Prüfe nach dem Lauf insbesondere „Ohne Tisch“ und „Offene Wünsche“.

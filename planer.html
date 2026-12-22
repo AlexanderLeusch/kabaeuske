@@ -8,14 +8,14 @@
   <title>-KABÄUSKE- Tischplaner</title>
   <meta name="description" content="Tischplanung für den Theaterkreis Kabäuske: Gästeliste aus Excel einlesen, Wünsche erkennen, Gäste automatisch auf die Tische verteilen.">
   <link rel="icon" href="images/kabaeuske.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css?v=20261222e">
-  <link rel="stylesheet" href="css/room.css?v=20261222e">
-  <link rel="stylesheet" href="css/photo.css?v=20261222e">
-  <link rel="stylesheet" href="css/booking.css?v=20261222e">
-  <link rel="stylesheet" href="css/guide.css?v=20261222e">
-  <link rel="stylesheet" href="css/planner.css?v=20261222e">
+  <link rel="stylesheet" href="css/style.css?v=20261222f">
+  <link rel="stylesheet" href="css/room.css?v=20261222f">
+  <link rel="stylesheet" href="css/photo.css?v=20261222f">
+  <link rel="stylesheet" href="css/booking.css?v=20261222f">
+  <link rel="stylesheet" href="css/guide.css?v=20261222f">
+  <link rel="stylesheet" href="css/planner.css?v=20261222f">
   <meta name="robots" content="noindex,nofollow">
-  <link rel="stylesheet" href="css/theater.css?v=20261222e">
+  <link rel="stylesheet" href="css/theater.css?v=20261222f">
 </head>
 <body class="locked">
   <header class="topbar">
@@ -27,6 +27,7 @@
     <nav class="steps" role="tablist">
       <button class="step active" id="btn-start" data-view="excel" role="tab">Excel-Import</button>
       <button class="step" data-view="anleitung" role="tab">Anleitung</button>
+      <button class="step" data-view="buchungen" role="tab">Buchungen</button>
       <button class="step" data-view="gaeste" role="tab">Gästeliste</button>
       <button class="step" data-view="tische" role="tab">Tische</button>
       <button class="step" data-view="saal" role="tab">Saalplan</button>
@@ -99,6 +100,7 @@
         </section>
         <section class="intro-actions">
           <h2>Reservierungen</h2>
+          <button data-goto="buchungen"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M4 21V11h4v10M10 21V3h4v18M16 21v-7h4v7"/></svg><span>Übersicht der Buchungen<small>Auslastung, Saalbelegung und alle Reservierungen</small></span>→</button>
           <button data-goto="saal"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>Aus der Platzreservierung<small>Vorstellung wählen, als Excel speichern oder direkt laden</small></span>→</button>
           <h2>Vorlagen &amp; Beispiele</h2>
           <button id="btn-sample"><svg aria-hidden="true" viewBox="0 0 24 24" class="icon"><path d="M8 4v16l12-8z"/></svg><span>Beispiel ausprobieren<small>Mit 132 fiktiven Gästen</small></span>→</button>
@@ -156,6 +158,38 @@
         </table>
       </div>
       <datalist id="bereiche"><option>Parkett</option><option>Empore 1</option><option>Empore 2</option><option>Empore 3</option></datalist>
+    </section>
+
+    <!-- Buchungsübersicht -->
+    <section class="view" id="view-buchungen">
+      <div class="panel-head">
+        <h2>Buchungen <span id="dash-status" role="status"></span></h2>
+        <div class="panel-actions"><button class="btn ghost" id="dash-refresh">Aktualisieren</button><button class="btn" id="dash-all" disabled title="Alle Buchungen der Saison, je Vorstellung ein eigenes Blatt">Alle Buchungen als Excel</button></div>
+      </div>
+      <div class="dash-tiles" id="dash-totals"></div>
+      <div class="dash-layout">
+        <section class="dash-card">
+          <h3>Auslastung je Vorstellung</h3>
+          <p class="dash-legend"><span><i class="fixed"></i>Mit Platz</span><span><i class="open"></i>Platz folgt</span><span><i class="free"></i>Frei bis 136</span></p>
+          <div id="dash-shows"></div>
+        </section>
+        <section class="dash-card" id="dash-detail" hidden>
+          <div class="dash-head">
+            <h3 id="dash-title"></h3>
+            <div><button class="btn ghost" id="dash-export">Als Excel speichern</button><button class="btn" id="dash-plan" data-goto="saal">Zum Saalplan</button></div>
+          </div>
+          <div class="dash-tiles" id="dash-show-totals"></div>
+          <div id="dash-hall"></div>
+          <div class="dash-stage">Bühne</div>
+          <p id="dash-open"></p>
+          <div id="dash-reservations">
+            <div class="dash-head"><h3>Reservierungen</h3><input type="search" id="dash-search" placeholder="Name, Tisch oder Wunsch suchen" aria-label="Reservierungen durchsuchen"></div>
+            <table id="dash-table"><thead><tr><th>Gebucht von</th><th class="num">Personen</th><th>Gäste und Plätze</th><th>Wünsche und Hinweise</th><th class="num">Eintritt</th></tr></thead><tbody id="dash-list"></tbody></table>
+            <p id="dash-empty" class="muted" hidden></p>
+          </div>
+        </section>
+      </div>
+      <div id="dash-tip" role="tooltip" hidden></div>
     </section>
 
     <!-- 3 · Saalplan -->
@@ -230,15 +264,16 @@
   </footer>
 
   <script src="vendor/xlsx.full.min.js"></script>
-  <script src="js/parse.js?v=20261222e"></script>
-  <script src="js/allocate.js?v=20261222e"></script>
-  <script src="js/furniture.js?v=20261222e"></script>
-  <script src="js/gaesteliste.js?v=20261222e"></script>
-  <script src="js/app.js?v=20261222e"></script>
-  <script src="js/photo.js?v=20261222e"></script>
-  <script src="js/season.js?v=20261222e"></script>
-  <script src="js/planner.js?v=20261222e"></script>
-  <script src="js/hall.js?v=20261222e"></script>
-  <script src="js/guide.js?v=20261222e"></script>
+  <script src="js/parse.js?v=20261222f"></script>
+  <script src="js/allocate.js?v=20261222f"></script>
+  <script src="js/furniture.js?v=20261222f"></script>
+  <script src="js/gaesteliste.js?v=20261222f"></script>
+  <script src="js/app.js?v=20261222f"></script>
+  <script src="js/photo.js?v=20261222f"></script>
+  <script src="js/season.js?v=20261222f"></script>
+  <script src="js/dashboard.js?v=20261222f"></script>
+  <script src="js/planner.js?v=20261222f"></script>
+  <script src="js/hall.js?v=20261222f"></script>
+  <script src="js/guide.js?v=20261222f"></script>
 </body>
 </html>

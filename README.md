@@ -43,7 +43,11 @@ Vorschau: [mit gewähltem Platz](https://alexanderleusch.github.io/kabaeuske/doc
 
 Die Startseite **Wer sitzt wo?** zeigt **Excel-Import** und Vorlagen sofort. Erst zum Einlesen oder Bearbeiten meldest du dich an. Direkt daneben findest du die **Anleitung**. Über **Gästeliste**, **Tische** und **Saalplan** bearbeitest du die Verteilung.
 
-Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html) mit dem Masterschlüssel anmelden. Im Saalplan die Vorstellung auswählen und **Laden & verteilen** drücken. Das übernimmt die Reservierungen und verteilt flexible Tickets automatisch. Mit **Als Excel speichern** entsteht aus denselben Reservierungen eine Gästeliste, die der Excel-Import direkt öffnet. Bestehende Pläne werden erst nach Rückfrage ersetzt. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
+Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html) mit dem Masterschlüssel anmelden. Im Saalplan die Vorstellung auswählen. Das lädt deren Reservierungen und verteilt flexible Tickets automatisch. Jede Vorstellung behält auf diesem Gerät ihren eigenen Plan. **Laden & verteilen** übernimmt neue Buchungen, darauf weist der Saalplan hin. Mit **Als Excel speichern** entsteht aus denselben Reservierungen eine Gästeliste, die der Excel-Import direkt öffnet. Bestehende Pläne werden erst nach Rückfrage ersetzt. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
+
+### Übersicht der Buchungen
+
+Der Bereich **Buchungen** im Tischplaner zeigt nach der Anmeldung gebuchte Tickets, Reservierungen, Auslastung und den erwarteten Eintritt. Ein Klick auf eine Vorstellung öffnet die Saalbelegung mit Namen je Tisch und die durchsuchbare Liste aller Reservierungen. Die Zahlen erneuern sich bei offener Ansicht etwa jede Minute. **Alle Buchungen als Excel** speichert den aktuellen Stand in einer Datei: ein Blatt mit der Übersicht und je Vorstellung ein eigenes Blatt mit Buchungsdatum, Uhrzeit, buchender Person, Gästen, Plätzen und Wünschen. Die Übersicht ändert keine Buchung.
 
 ### Von der Excel-Datei zur Tischkarte
 
@@ -118,6 +122,7 @@ js/receipt.mjs             Vorlage der Bestätigung, Stornocode und Fristen
 js/gaesteliste.js          Verknüpfung Reservierung → Excel-Gästeliste
 js/parse.js                Excel einlesen, Präferenzen erkennen, Namen zuordnen
 js/allocate.js             Verteilung (gierige Startlösung + Simulated Annealing), Bewertung
+js/dashboard.js            Buchungsübersicht für das Team
 js/app.js                  Bedienung, Saalplan, Drag & Drop, Export, Druck
 backend/                   Buchungsdienst, Datenbankschema, Warteschlange und GMX-Versand
 vendor/xlsx.full.min.js    SheetJS 0.20.3 (Excel lesen/schreiben)

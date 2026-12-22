@@ -53,6 +53,32 @@ const rows = await (await worker.fetch(new Request(url('admin'), { headers: { 'X
 assert.equal(rows.length, 13);
 assert.doesNotMatch(await (await worker.fetch(new Request(url('tickets')), env)).text(), /Becker|Kegelclub/, 'Namen sind nicht öffentlich');
 
+// Gesamtliste: Übersicht und je Vorstellung ein Blatt
+{
+  const { seasonWorkbook, bookedAt, SEASON_COLUMNS } = require('../js/gaesteliste.js');
+  assert.ok(rows.every(r => Math.abs(r.created - Date.now() / 1000) < 60), 'Buchungszeit fehlt');
+  assert.deepEqual(bookedAt(Date.parse('2026-12-22T21:39:00Z') / 1000), { day: '22.12.2026', clock: '22:39' });
+  assert.deepEqual(bookedAt(undefined), { day: '', clock: '' });
+  const shows = [
+    { key: '2026-10-10', date: 'Sa., 10.10.2026', time: '20:00 Uhr', name: '', rows },
+    { key: '2026-10-11', date: 'So., 11.10.2026', time: '17:00 Uhr', name: '', rows: [] }
+  ];
+  const wb = XLSX.read(XLSX.write(seasonWorkbook(shows, XLSX, new Date(), 12), { type: 'buffer', bookType: 'xlsx' }));
+  assert.deepEqual(wb.SheetNames, ['Übersicht', 'Sa 10.10.', 'So 11.10.']);
+  const sheet = name => XLSX.utils.sheet_to_json(wb.Sheets[name], { header: 1 });
+  const list = sheet('Sa 10.10.');
+  assert.deepEqual(list[0], SEASON_COLUMNS);
+  assert.equal(list.length, 14);
+  const mia = list.find(l => l[4] === 'Mia Becker');
+  assert.deepEqual([mia[2], mia[3], mia[7], mia[11]], ['Petra Becker', 3, 'Platz folgt', 12]);
+  assert.match(mia[0] + ' ' + mia[1], /^\d\d\.\d\d\.\d{4} \d\d:\d\d$/);
+  const rosa = list.find(l => l[4] === 'Rosa Klein');
+  assert.deepEqual(rosa.slice(5, 8), [12, 3, 'selbst gewählt']);
+  assert.equal(list.filter(l => l[9] === 'Kegelclub Alle Neune').length, 1);
+  assert.equal(sheet('So 11.10.').length, 1);
+  assert.deepEqual(sheet('Übersicht').at(-1), ['Gesamt', '', '', 7, 13, 2, 11, 259, 156]);
+}
+
 // Excel schreiben und mit dem Import des Tischplaners wieder einlesen
 const file = XLSX.write(workbook(rows, 'Sa., 10.10.2026', P.defaultTables(), XLSX), { type: 'buffer', bookType: 'xlsx' });
 const data = P.readWorkbook(XLSX.read(file), XLSX);

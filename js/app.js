@@ -15,6 +15,9 @@ window.startPlanner = function (storage) {
     fileName: '',
     fileWarnings: [],
     info: [],
+    show: null,        // Vorstellung, zu der die geladenen Buchungen gehören
+    sign: '',          // Stand der Buchungen beim Laden, erkennt spätere Änderungen
+    plans: {},         // gespeicherte Pläne der übrigen Vorstellungen
   };
   let prefs = [];      // Auswertung je Gast (Index wie guests)
   let evalRes = null;
@@ -26,9 +29,15 @@ window.startPlanner = function (storage) {
   let homeMode = false; // Startseite trotz geladener Liste anzeigen
 
   /* ---------- Speichern ---------- */
+  const PLAN = ['guests', 'tables', 'assign', 'pins', 'fileName', 'fileWarnings', 'info', 'show', 'sign'];
+  const snapshot = () => Object.fromEntries(PLAN.map(k => [k, state[k]]));
+  // Den Plan der bisherigen Vorstellung behalten, bevor eine andere geladen wird.
+  function stash() {
+    if (state.show && state.guests.length) state.plans[state.show] = snapshot();
+  }
   function save() {
     try {
-      storage.setItem(STORE, JSON.stringify({ guests: state.guests, tables: state.tables, assign: state.assign, pins: state.pins, fileName: state.fileName, fileWarnings: state.fileWarnings, info: state.info }));
+      storage.setItem(STORE, JSON.stringify({ ...snapshot(), plans: state.plans }));
     } catch (e) { /* Speicher voll oder gesperrt – egal */ }
   }
   function load() {
@@ -113,9 +122,9 @@ window.startPlanner = function (storage) {
   $('#btn-resume').addEventListener('click', () => show(hasPlan() ? 'saal' : 'gaeste'));
 
   function resetAll() {
-    if (state.guests.length && !confirm('Alles zurücksetzen?\n\nGästeliste, Tischplan, Fixierungen und geänderte Tische werden auf diesem Gerät gelöscht. Das kann nicht rückgängig gemacht werden.\n\nTipp: Vorher über „Excel“ den Tischplan sichern.')) return;
+    if ((state.guests.length || Object.keys(state.plans).length) && !confirm('Alles zurücksetzen?\n\nGästeliste, Tischpläne aller Vorstellungen, Fixierungen und geänderte Tische werden auf diesem Gerät gelöscht. Onlinebuchungen bleiben bestehen. Das kann nicht rückgängig gemacht werden.\n\nTipp: Vorher über „Excel“ den Tischplan sichern.')) return;
     storage.removeItem(STORE);
-    Object.assign(state, { guests: [], tables: P.defaultTables(), assign: {}, pins: {}, fileName: '', fileWarnings: [], info: [], fresh: false });
+    Object.assign(state, { guests: [], tables: P.defaultTables(), assign: {}, pins: {}, fileName: '', fileWarnings: [], info: [], fresh: false, show: null, sign: '', plans: {} });
     $('#guest-search').value = '';
     $('#only-warn').checked = $('#only-pref').checked = false;
     reanalyze(); updateTopButtons();
@@ -128,7 +137,26 @@ window.startPlanner = function (storage) {
   document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) show(g.dataset.goto); });
 
   // Ein lokaler Schnappschuss. Änderungen im Plan werden nicht an die Buchungsseite gesendet.
-  window.importBookings = async (rows, date) => {
+  const signature = rows => JSON.stringify(rows.map(r => [r.name, r.booker, r.seat, r.note, r.group]));
+  window.currentPlan = () => ({ show: state.show, count: state.guests.length, changed: rows => signature(rows) !== state.sign });
+  // Wechselt zur Vorstellung. Ein vorhandener Plan bleibt je Vorstellung erhalten.
+  window.openBookings = async (rows, date, key) => {
+    if (busy) { toast('Bitte warte, bis die Verteilung abgeschlossen ist.'); return false; }
+    const plan = key === state.show ? snapshot() : state.plans[key];
+    if (!plan) return window.importBookings(rows, date, key);
+    if (plan.sign !== signature(rows) && confirm(`Seit der letzten Planung für ${date} haben sich die Buchungen geändert (${plan.guests.length} Personen damals, ${rows.length} jetzt).\n\nNeu laden und verteilen? Eigene Verschiebungen dieses Plans gehen dabei verloren. „Abbrechen“ zeigt den bisherigen Plan.`)) return window.importBookings(rows, date, key, true);
+    if (key !== state.show) {
+      if (!state.show && state.guests.length && !confirm('Die geladene Excel-Gästeliste durch den Plan dieser Vorstellung ersetzen?')) return false;
+      stash();
+      Object.assign(state, plan, { fresh: false });
+      delete state.plans[key];
+      selectedId = null;
+      reanalyze(); save(); updateTopButtons();
+    }
+    show('saal');
+    return true;
+  };
+  window.importBookings = async (rows, date, key = null, confirmed = false) => {
     if (busy) { toast('Bitte warte, bis die Verteilung abgeschlossen ist.'); return false; }
     if (!Array.isArray(rows) || !rows.length) { toast('Keine Buchungen zum Importieren.'); return false; }
     const tables = P.defaultTables(), guests = [], pins = {};
@@ -159,10 +187,13 @@ window.startPlanner = function (storage) {
       const { vorname, nachname, gruppe, praef, bemerkung, verein } = list[ids.size - 1];
       guests.push({ id: localId, vorname, nachname, gruppe, praef, bemerkung, verein, reservedSeat });
     }
-    if ((state.guests.length || JSON.stringify(state.tables) !== JSON.stringify(P.defaultTables())) && !confirm(`${guests.length} Reservierungen für ${date} laden und verteilen?\n\nDie bisherige Gästeliste, Tischkonfiguration und Verteilung werden ersetzt. ${seats.size} feste Plätze bleiben reserviert. Änderungen im Plan gelten nur auf diesem Gerät.`)) return false;
+    const kept = state.show && state.show !== key;
+    if (!confirmed && !kept && (state.guests.length || JSON.stringify(state.tables) !== JSON.stringify(P.defaultTables())) && !confirm(`${guests.length} Reservierungen für ${date} laden und verteilen?\n\nDie bisherige Gästeliste, Tischkonfiguration und Verteilung werden ersetzt. ${seats.size} feste Plätze bleiben reserviert. Änderungen im Plan gelten nur auf diesem Gerät.`)) return false;
     clearTimeout(prefTimer);
+    if (kept) stash();
+    delete state.plans[key];
     const fileName = date ? `Buchungen · ${date}` : 'Buchungen';
-    Object.assign(state, { guests, tables, pins, assign: { ...pins }, fileName, fileWarnings: [], info: [], fresh: false });
+    Object.assign(state, { guests, tables, pins, assign: { ...pins }, fileName, fileWarnings: [], info: [], fresh: false, show: key, sign: signature(rows) });
     selectedId = Object.values(pins)[0] || null;
     $('#guest-search').value = '';
     $('#only-warn').checked = $('#only-pref').checked = false;
@@ -188,6 +219,7 @@ window.startPlanner = function (storage) {
     const data = P.readWorkbook(wb, XLSX);
     if (!data.guests.length) { toast('In der Datei wurden keine Gäste gefunden.', 5000); return; }
     homeMode = false;
+    stash(); state.show = null; state.sign = '';
     state.guests = data.guests;
     if (data.tablesFromFile) state.tables = data.tables;
     // Selbst gewählte Stühle aus dem Reservierungs-Export bleiben gesperrt, der Rest wird verteilt.

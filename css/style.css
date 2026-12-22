@@ -257,7 +257,7 @@ table.grid { width: 100%; border-collapse: collapse; font-size: .9rem; }
   position:sticky; top:0; z-index:30; justify-content:space-between;
   background:white; padding:16px max(3vw, (100vw - 1440px)/2); border-bottom:1px solid var(--linie);
 }
-.brand, .step, .modes button, .preview, #btn-sample { cursor:pointer; font:inherit; border:0; background:none; padding:0; color:inherit; }
+.brand, .step, .modes button, .preview, .intro-actions > button { cursor:pointer; font:inherit; border:0; background:none; padding:0; color:inherit; }
 .brand { display:grid; grid-template-columns:auto auto; column-gap:10px; text-align:left; line-height:1.15; }
 .brand svg { grid-row:span 2; }
 .wordmark { font:700 18px Raleway,sans-serif; letter-spacing:.09em; color:var(--lila-tief); }
@@ -309,14 +309,14 @@ table.grid { width: 100%; border-collapse: collapse; font-size: .9rem; }
 .dropzone .choose { padding:10px 24px; color:white; font-weight:bold; background:var(--lila); border-radius:9px; margin-top:10px; }
 .privacy { justify-content:center; margin-top:14px; font-size:13px; }
 .privacy .icon { width:15px; }
-.intro-actions > a, .intro-actions #btn-sample {
+.intro-actions > a, .intro-actions > button {
   width:100%; text-align:left; color:var(--text); text-decoration:none; padding:15px 4px; gap:14px; font-weight:bold;
 }
 .intro-actions > a { border-top:1px solid var(--linie); }
 .intro-actions span { flex:1; }
 .intro-actions small { display:block; font-weight:normal; margin-top:3px; }
 .intro-actions .icon:first-child { color:var(--lila); background:var(--lila-zart); padding:11px; width:44px; height:44px; border-radius:12px; }
-.intro-actions a:hover span, .intro-actions #btn-sample:hover { color:var(--lila); }
+.intro-actions a:hover span, .intro-actions > button:hover { color:var(--lila); }
 @media(max-width:1250px) { .top-actions .btn { padding:9px; } }
 @media(max-width:850px) {
   .topbar { flex-wrap:wrap; padding:10px 14px; }

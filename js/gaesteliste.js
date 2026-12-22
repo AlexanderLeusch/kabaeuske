@@ -120,5 +120,59 @@
     return wb;
   }
 
-  return { COLUMNS, NOTE_LIMIT, packNote, unpackNote, splitName, toGuests, workbook };
+  /** Buchungszeitpunkt (Unix-Sekunden) in Ortszeit Neuss */
+  function bookedAt(created) {
+    if (!Number.isFinite(created)) return { day: '', clock: '' };
+    const d = new Date(created * 1000), zone = { timeZone: 'Europe/Berlin' };
+    return {
+      day: d.toLocaleDateString('de-DE', { ...zone, day: '2-digit', month: '2-digit', year: 'numeric' }),
+      clock: d.toLocaleTimeString('de-DE', { ...zone, hour: '2-digit', minute: '2-digit' })
+    };
+  }
+
+  /**
+   * Alle Buchungen der Saison: ein Blatt „Übersicht“ und je Vorstellung ein eigenes Blatt.
+   * shows: [{ key, label, date, time, name, rows }]
+   */
+  const SEASON_COLUMNS = ['Gebucht am', 'Uhrzeit', 'Gebucht von', 'Personen', 'Gast', 'Tisch', 'Platz', 'Platzwahl', 'Wünsche', 'Verein', 'Hinweis', 'Eintritt €'];
+  function seasonWorkbook(shows, XLSX, now, price) {
+    const wb = XLSX.utils.book_new();
+    const add = (name, data, widths, ref) => {
+      const ws = XLSX.utils.aoa_to_sheet(data);
+      ws['!cols'] = widths.map(wch => ({ wch }));
+      if (ref) ws['!autofilter'] = { ref };
+      XLSX.utils.book_append_sheet(wb, ws, name);
+    };
+    const stand = bookedAt(now.getTime() / 1000);
+    const count = rows => new Set(rows.map((r, i) => r.group || 'einzeln-' + i)).size;
+    const lines = shows.map(({ date, time, name, rows }) => {
+      const open = rows.filter(r => !r.seat).length;
+      return [date, time, name, count(rows), rows.length, rows.length - open, open, 136 - rows.length, rows.length * price];
+    });
+    const sum = i => lines.reduce((total, line) => total + line[i], 0);
+    add('Übersicht', [
+      ['Kabäuske · Alle Buchungen', '', '', 'Stand ' + stand.day + ', ' + stand.clock + ' Uhr'], [],
+      ['Vorstellung', 'Beginn', 'Besonderheit', 'Reservierungen', 'Personen', 'Mit Platz', 'Platz folgt', 'Frei', 'Eintritt €'],
+      ...lines, ['Gesamt', '', '', sum(3), sum(4), sum(5), sum(6), sum(7), sum(8)]
+    ], [26, 11, 22, 15, 10, 10, 11, 8, 11]);
+    for (const { key: day, date, rows } of shows) {
+      const seen = new Set();
+      const data = rows.map((row, i) => {
+        const id = row.group || 'einzeln-' + i, first = !seen.has(id);
+        seen.add(id);
+        const { day: booked, clock } = bookedAt(row.created);
+        const { wishes, verein, hint } = first ? unpackNote(row.note) : { wishes: [], verein: '', hint: '' };
+        const [table, seat] = (row.seat || '').split('-').map(Number);
+        const size = row.group ? rows.filter(r => r.group === row.group).length : 1;
+        return [booked, clock, row.booker || row.name, size, row.name, table || null, seat || null,
+          row.seat ? 'selbst gewählt' : 'Platz folgt', wishes.join('; '), verein, hint, price];
+      });
+      const sheet = [SEASON_COLUMNS, ...data];
+      const weekday = date.slice(0, 2);
+      add(weekday + ' ' + day.slice(8) + '.' + day.slice(5, 7) + '.', sheet, [12, 9, 24, 10, 24, 7, 7, 15, 34, 20, 34, 10], 'A1:L' + sheet.length);
+    }
+    return wb;
+  }
+
+  return { COLUMNS, NOTE_LIMIT, SEASON_COLUMNS, packNote, unpackNote, splitName, toGuests, workbook, bookedAt, seasonWorkbook };
 });

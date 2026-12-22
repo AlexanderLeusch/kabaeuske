@@ -43,13 +43,13 @@ export default {
     await db.prepare('DELETE FROM bookings WHERE created <= unixepoch() - 86400').run();
     if (path === '/admin' && req.method === 'GET') {
       if (!env.BOOKING_ADMIN || req.headers.get('X-Booking-Key') !== env.BOOKING_ADMIN) return reply({},403);
-      const rows = await db.prepare('SELECT id,name,seat,terms FROM bookings WHERE show_id=? ORDER BY created,id').bind(show).all();
+      const rows = await db.prepare('SELECT id,name,seat,terms,created FROM bookings WHERE show_id=? ORDER BY created,id').bind(show).all();
       const groups = new Map();
-      return reply(rows.results.map(({id,name,seat,terms})=>{
+      return reply(rows.results.map(({id,name,seat,terms,created})=>{
         const key = id.split(':')[0];
         const meta = terms?.startsWith('{') ? JSON.parse(terms) : {};
         if (meta.size > 1 && !groups.has(key)) groups.set(key,'Gruppe ' + (groups.size + 1));
-        return {id:crypto.randomUUID(),name,booker:meta.booker || '',seat,note:meta.note || '',group:groups.get(key) || ''};
+        return {id:crypto.randomUUID(),name,booker:meta.booker || '',seat,note:meta.note || '',group:groups.get(key) || '',created:Number(created)};
       }));
     }
     if (path !== '/tickets') return reply({},404);

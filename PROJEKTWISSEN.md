@@ -81,6 +81,8 @@ GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Die Supabase Edge 
 
 **Datenschutz.** Öffentlich sieht man nur Kontingente und belegte Nummern. Intern werden fiktive Namen, Gruppe, Termin, Plätze, Hinweise, Zeitpunkt, Testbedingungen und ein Prüfwert des Codes verarbeitet. Der lokale Plan ist mit dem Masterschlüssel geschützt. Die E-Mail-Adresse wird für den Versand verwendet und nicht in der Buchungstabelle abgelegt. Hinweise fehlen bewusst in der Mail. Für Downloads, Ausdrucke und Postfächer gelten eigene Löschwege. Siehe [Datenschutz](https://alexanderleusch.github.io/kabaeuske/datenschutz.html) und [Impressum](https://alexanderleusch.github.io/kabaeuske/impressum.html).
 
+**Buchungsübersicht.** `js/dashboard.js` zeigt im Tischplaner unter **Buchungen** Kennzahlen, Auslastung, Saalbelegung und Reservierungen aller Termine. Sie liest nur über den Masterschlüssel und speichert nichts auf dem Gerät.
+
 ## 6. GMX im Alltag
 
 **Direkt über Supabase.** `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Supabase-Einrichten.ps1 -Mail` hinterlegt einmalig das GMX-App-Passwort als Geheimnis und prüft die Anmeldung. Danach verschickt der Buchungsdienst die Bestätigungen ohne PC und wiederholt sie bei Störungen. Das kostenlose Supabase-Projekt pausiert nach etwa sieben Tagen ohne Nutzung, dann stehen Buchung und Versand still.
