@@ -91,6 +91,10 @@ GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Die Supabase Edge 
 
 Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten und einmalig abgeholt. Es gelten höchstens drei Nachrichten je Empfänger und 30 insgesamt pro zehn Minuten. Die Annahme durch GMX ist keine Zustellgarantie. Bei einem Problem den Download verwenden und keine zweite Reservierung anlegen. [Einrichtung und Fehlerhilfe](backend/GMX.md).
 
+### Automatische Buchungsliste
+
+`tools/Buchungsliste-Google.gs` füllt eine Google Tabelle alle zehn Minuten mit allen Buchungen. Das Team richtet sie einmal im eigenen Google-Konto ein, siehe `docs/WALKTHROUGH.md`. Termine, Preis und Spalten stehen auch in diesem Skript. Für eine neue Saison dort anpassen und das Skript in der Tabelle ersetzen. Den Masterschlüssel nie in den Skripttext schreiben.
+
 ### Erklärvideos
 
 In den Anleitungen beider Seiten und im README stehen drei Filme ohne Ton: Platz selbst wählen, Nur Ticket reservieren und Automatische Tischzuteilung. Bei sichtbaren Änderungen an Buchung, Regeln oder Tischplaner müssen sie neu erstellt werden. Der Weg steht in `docs/WALKTHROUGH.md`.

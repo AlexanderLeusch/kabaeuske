@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "sample": "node tools/make-sample.mjs",
-    "test": "node tools/test.mjs && node tools/test-verknuepfung.mjs && node tools/test-bookings.mjs && node tools/test-outbox.mjs && node tools/test-postgres.mjs"
+    "test": "node tools/test.mjs && node tools/test-verknuepfung.mjs && node tools/test-bookings.mjs && node tools/test-outbox.mjs && node tools/test-postgres.mjs && node tools/test-google.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

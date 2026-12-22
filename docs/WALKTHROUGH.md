@@ -41,6 +41,24 @@ Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilun
 
 „Laden & verteilen“ nutzt dieselbe Umwandlung ohne Umweg über eine Datei.
 
+### Buchungsliste, die sich selbst füllt
+
+Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner läuft. Sie hat eine Übersicht und je Vorstellung ein Blatt mit Datum, Uhrzeit, buchender Person, Gästen und Plätzen, wie die Excel aus dem Tischplaner. Sie aktualisiert sich alle zehn Minuten.
+
+1. Unter [sheets.new](https://sheets.new) eine leere Tabelle anlegen und **Erweiterungen → Apps Script** öffnen.
+2. Den vorhandenen Text löschen, den Inhalt von [Buchungsliste-Google.gs](../tools/Buchungsliste-Google.gs) vollständig einfügen und speichern.
+3. Die Tabelle neu laden. Nach einigen Sekunden erscheint das Menü **Kabäuske**. Dort **Einrichten** wählen, den Zugriff erlauben und nochmals **Einrichten** wählen, falls keine Eingabe erscheint. Google warnt bei selbst eingefügten Skripten, dass die App nicht überprüft ist.
+4. Den Masterschlüssel eingeben. Er liegt danach in den Nutzereinstellungen des eigenen Google-Kontos und nicht in der Tabelle.
+
+**Gut zu wissen**
+
+- **Jetzt aktualisieren** holt den Stand sofort. **Datei → Herunterladen → Microsoft Excel** speichert ihn als Excel-Datei.
+- Stornierte und abgelaufene Buchungen verschwinden beim nächsten Abruf. Der Versionsverlauf von Google kann ältere Stände behalten.
+- Die Blätter der Vorstellungen werden überschrieben. Eigene Notizen gehören in ein eigenes Blatt.
+- Die Tabelle enthält Namen und Wünsche. Nur gezielt im Team freigeben, nie über einen öffentlichen Link. Nach der Saison löschen.
+- Bei einer Störung bleiben die alten Daten stehen, die Übersicht nennt den Grund.
+- Nach einem Wechsel des Masterschlüssels erneut **Einrichten** wählen. **Automatik ausschalten** löscht den gespeicherten Schlüssel.
+
 ### Mit einer Excel-Liste starten
 
 1. Öffne **Excel-Import**. Für einen Probelauf wähle **Beispiel ausprobieren** mit 132 fiktiven Gästen. Für eigene Daten nutze die [leere Vorlage](../vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx). Der Excel-Import ist ein alternativer Start und führt keine Listen zusammen.
@@ -116,7 +134,7 @@ GitHub Pages
 ## Prüfung und Veröffentlichung
 
 1. Installiere mit npm install die Entwicklungsabhängigkeiten. Verwende für die Buchungstests Node.js ab 22.13.
-2. Führe npm test aus. Die Buchungstests arbeiten mit temporären Datenbanken (SQLite und Postgres) und prüfen unter anderem die 137. Buchung, Doppelplätze, getrennte Termine, Bestätigung und Zugriffsrechte.
+2. Führe npm test aus. Dazu gehört auch die Prüfung des Skripts für die Google Tabelle mit nachgebauten Google-Diensten. Die Buchungstests arbeiten mit temporären Datenbanken (SQLite und Postgres) und prüfen unter anderem die 137. Buchung, Doppelplätze, getrennte Termine, Bestätigung und Zugriffsrechte.
 3. Starte die Oberfläche bei Bedarf mit node tools/serve.mjs. Der öffentliche Dienst erlaubt Browserzugriffe von der GitHub-Pages-Domain. Für lokale Tests der Buchung node tools/serve.mjs --test verwenden. Der Buchungsdienst läuft dann im Arbeitsspeicher, der Masterschlüssel lautet test.
 4. Prüfe am Desktop und auf dem Handy die beiden Buchungswege, einen bereits vergebenen Stuhl, einen Terminwechsel, die abgelaufene Stornofrist und die Masteransicht. Verwende ausschließlich fiktive Testdaten und entferne nur deine eigenen Testbuchungen.
 5. GitHub Pages veröffentlicht die Oberfläche aus main. Der Buchungsdienst wird separat mit tools/Supabase-Einrichten.ps1 -NurFunktion veröffentlicht. Bei Backend-Änderungen ausstehende Datenbankänderungen einbeziehen und die aktive Version prüfen. Einzelheiten zur Konfiguration stehen in der [README](../README.md#betrieb-und-e-mail).

@@ -58,6 +58,8 @@ Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.ht
 
 Der Bereich **Buchungen** im Tischplaner zeigt nach der Anmeldung gebuchte Tickets, Reservierungen, Auslastung und den erwarteten Eintritt. Ein Klick auf eine Vorstellung öffnet die Saalbelegung mit Namen je Tisch und die durchsuchbare Liste aller Reservierungen. Die Zahlen erneuern sich bei offener Ansicht etwa jede Minute. **Alle Buchungen als Excel** speichert den aktuellen Stand in einer Datei: ein Blatt mit der Übersicht und je Vorstellung ein eigenes Blatt mit Buchungsdatum, Uhrzeit, buchender Person, Gästen, Plätzen und Wünschen. Die Übersicht ändert keine Buchung.
 
+**Automatisch:** Eine [Google Tabelle](docs/WALKTHROUGH.md#buchungsliste-die-sich-selbst-füllt) kann dieselbe Liste alle zehn Minuten selbst abholen, auch bei ausgeschaltetem Rechner.
+
 ### Von der Excel-Datei zur Tischkarte
 
 1. **Excel-Import** · Excel-Datei hereinziehen oder das Beispiel mit 132 fiktiven Gästen laden. Neben jedem Präferenz-Text steht, was erkannt wurde. Hinweise zeigen unklare oder unbekannte Namen. Der Text lässt sich direkt korrigieren.
