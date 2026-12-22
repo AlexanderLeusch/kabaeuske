@@ -5,6 +5,10 @@ import * as T from '../vendor/three.module.min.js';
 const W=2083, H=856, FLOOR=.812, TOP=5.05;
 // Standpunkt der Kamera und Bildebene im Modell. Daraus ergeben sich die Maße der Kulisse.
 const LENS=[0,2.87,1.8], FRONT=6.1, REACH=FRONT-LENS[2];
+// Maßstab der Kulisse im Saal: Danach sind Tisch und Stühle auf der Bühne so groß wie im echten Leben,
+// passend zu den Stühlen im Zuschauerraum. Fester Punkt ist die Vorderkante des Bühnenbodens.
+export const SIZE=.7, EDGE=5.6;
+export const onStage=(x,y,z)=>[x*SIZE,FLOOR+(y-FLOOR)*SIZE,EDGE+(z-EDGE)*SIZE];
 const planeX=px=>6.375-px/W*12.75, planeY=py=>5.32-py/H*5.24;
 // Bodenpunkt [x,z] zu einem Fußpunkt im Foto
 function ground(px,py) {
@@ -164,7 +168,11 @@ function buildSet(img,{top,arched},group) {
     c.fillStyle=g;c.fillRect(.24*SCALE,row(4.9),.86*SCALE,row(LANDING)-row(4.9));
   });
   const right=wall(split,r2,TOP,plaster);
-  wall(r2,extend(r3,r2),TOP,papered);
+  const farRight=extend(r3,r2);
+  wall(r2,farRight,TOP,papered);
+  // Helle Abschlüsse hinter den Seitenvorhängen
+  place(0,0,0);
+  for(const [x,end] of [[left.a[0],13],[farRight[0],-15]]) solid('#efe6dc',(x+end)/2,3,5.56,Math.abs(end-x),9,.04);
 
   // Gemälde entzerrt aus dem Foto, mit Rahmen vor der Wand
   function painting(on,corners) {
@@ -310,11 +318,11 @@ function buildSet(img,{top,arched},group) {
   }
 
   // Esstisch mit weißem Tuch, Gedecken und Federstrauß
-  const tableX=-2.2, tableZ=9.1, cloth=2.17, wide=3.3, deep=1.45, ebony='#2b2224';
+  const tableX=-2.2, tableZ=9.1, cloth=1.9, wide=3.3, deep=1.45, ebony='#2b2224';
   shade(tableX,tableZ,4.6,3.1);
   for(const x of [-1,1]) for(const z of [-1,1]) {
     const [lx,lz]=[tableX+x*(wide/2-.32),tableZ+z*(deep/2-.2)];
-    solid(ebony,lx,FLOOR+.62,lz,.13,1.24,.13,round);
+    solid(ebony,lx,FLOOR+.52,lz,.13,1.04,.13,round);
     for(const h of [.18,.45,.8]) solid(ebony,lx,FLOOR+h,lz,.19,.15,.19,ball);
   }
   solid('#fbf6ec',tableX,cloth-.03,tableZ,wide,.06,deep);
@@ -353,6 +361,7 @@ function buildSet(img,{top,arched},group) {
   function spindle(x,z,angle) {
     shade(x,z,1.25,1.25);
     place(x,FLOOR,z,angle);
+    base.scale(new T.Vector3(1.04,.835,1.04)); // Höhe nach dem Foto
     for(const s of [-.29,.29]) {
       solid(ebony,s,.92,-.3,.075,1.84,.075);
       solid(ebony,s,.39,.29,.08,.78,.08,round);
@@ -478,67 +487,82 @@ function buildSet(img,{top,arched},group) {
   merged.setAttribute('color',new T.Float32BufferAttribute(colors,3));
   group.add(new T.Mesh(merged,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
 }
-// Blende über der Bühne: schlichter lila Stoff in Falten bis unter das Dach
-function pelmet({top}) {
-  const L=-10.2, R=8.5, nu=560, spots=[], colors=[], index=[];
-  const light=new T.Vector3(.35,.72,-.6).normalize(), normal=new T.Vector3(), lilac=new T.Color('#b06fc0');
-  for(const v of [0,1]) for(let i=0;i<=nu;i++) {
-    const x=R+(L-R)*i/nu;
-    spots.push(x,v?4.4:top(x)-.02,5.3+.05*Math.sin(x*15+1.3*Math.sin(x*1.9))+.012*Math.sin(x*37));
+// Blende und Seitenvorhänge sind ein Tuch: Die Falten laufen von der Decke ohne Naht in die Seiten weiter.
+function curtains({top}) {
+  const L=-10.2, R=8.5, HEM=onStage(0,4.4,0)[1], group=new T.Group();
+  const light=new T.Vector3(.35,.72,-.6).normalize(), normal=new T.Vector3();
+  const fold=s=>.05*Math.sin(s*15+1.3*Math.sin(s*1.9))+.012*Math.sin(s*37);
+  function cloth(color,from,to,rows,point) {
+    const nu=Math.ceil(Math.abs(to-from)*45), spots=[], colors=[], index=[], tint=new T.Color(color);
+    for(let j=0;j<=rows;j++) for(let i=0;i<=nu;i++) spots.push(...point(from+(to-from)*i/nu,j/rows));
+    for(let j=0;j<rows;j++) for(let i=0;i<nu;i++) {
+      const a=j*(nu+1)+i, b=a+nu+1;
+      index.push(a,b,a+1,a+1,b,b+1);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(spots,3));
+    g.setIndex(index);
+    g.computeVertexNormals();
+    for(let i=0;i<spots.length/3;i++) {
+      const shade=.45+.75*Math.max(0,normal.fromBufferAttribute(g.attributes.normal,i).dot(light));
+      colors.push(tint.r*shade,tint.g*shade,tint.b*shade);
+    }
+    g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    group.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})));
   }
-  for(let i=0;i<nu;i++) index.push(i,i+nu+1,i+1,i+1,i+nu+1,i+nu+2);
-  const g=new T.BufferGeometry();
-  g.setAttribute('position',new T.Float32BufferAttribute(spots,3));
-  g.setIndex(index);
-  g.computeVertexNormals();
-  for(let i=0;i<spots.length/3;i++) {
-    const shade=.45+.75*Math.max(0,normal.fromBufferAttribute(g.attributes.normal,i).dot(light));
-    colors.push(lilac.r*shade,lilac.g*shade,lilac.b*shade);
+  const lilac='#b06fc0';
+  cloth(lilac,R,L,1,(s,v)=>[s,v?HEM:top(s)-.02,5.3+fold(s)]);
+  // Innenkante des gerafften Vorhangs nach dem Foto, als Abstand von der Mitte je Höhe
+  const edge=[[270,150],[238,233],[193,297],[148,351],[116,382],[74,418],[56,455],[70,540],[84,640],[94,720],[98,856]]
+    .map(([px,py])=>[planeX(px)*SIZE,onStage(0,planeY(py),0)[1]]);
+  edge[0][1]=HEM;
+  function inner(y) {
+    const k=edge.findIndex(e=>e[1]<=y);
+    if(k<1) return edge[k?edge.length-1:0][0];
+    const [a,b]=[edge[k-1],edge[k]];
+    return a[0]+(b[0]-a[0])*(a[1]-y)/(a[1]-b[1]);
   }
-  g.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-  return new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}));
+  const start=edge[0][0], HOLD=5.2, tieY=edge[6][1];
+  // Vom Saum bis zur Raffung rücken die Falten zusammen, außen hängt der Stoff gerade.
+  const gather=(a,y)=>{
+    if(a>=HOLD) return a;
+    const part=(HOLD-a)/(HOLD-start);
+    return HOLD-(HOLD-inner(y))*part;
+  };
+  for(const sign of [1,-1]) {
+    const outer=sign>0?R:-L;
+    const [from,to]=sign>0?[outer,start]:[-start,-outer];
+    cloth(lilac,from,to,70,(s,v)=>{
+      const y=HEM*(1-v), a=Math.abs(s);
+      return [sign*gather(a,y),y,5.3+fold(s)];
+    });
+    // Raffband
+    const low=gather(start,tieY)-.03, wide=.62;
+    const [b0,b1]=sign>0?[low+wide,low]:[-low,-low-wide];
+    cloth('#8d4f9f',b0,b1,6,(x,v)=>{
+      const t=(Math.abs(x)-low)/wide;
+      return [x,tieY+.05+.2*t-.1*v,5.21+.07*t*t-.02*Math.sin(Math.PI*v)];
+    });
+  }
+  return group;
 }
 export function stageSet(img,frame) {
-  const group=new T.Group();
-  buildSet(img,frame,group);
-  group.add(drapery(img),pelmet(frame));
+  const group=new T.Group(), scaled=new T.Group();
+  buildSet(img,frame,scaled);
+  scaled.scale.setScalar(SIZE);
+  scaled.position.set(...onStage(0,0,0));
+  group.add(scaled,skirt(img),curtains(frame));
   group.visible=false;
   return group;
 }
-// Vorhang, Blende und Rüschen mit dem Stoff aus dem Foto
-function drapery(img) {
-  const group=new T.Group(), smooth=new T.PlaneGeometry(), cloth=new T.PlaneGeometry(1,1,90,1), wave=cloth.attributes.position;
-  for(let i=0;i<wave.count;i++) wave.setZ(i,.05*Math.sin(wave.getX(i)*70));
-  function fabric(px,py,w,h,shape) {
-    const canvas=document.createElement('canvas');
-    canvas.width=w;canvas.height=h;
-    const c=canvas.getContext('2d');
-    if(shape) {
-      c.beginPath();
-      shape.forEach(([a,b],i)=>i?c.lineTo(a-px,b-py):c.moveTo(a-px,b-py));
-      c.clip();
-    }
-    c.drawImage(img,px*img.width/W,py*img.height/H,w*img.width/W,h*img.height/H,0,0,w,h);
-    const tex=new T.CanvasTexture(canvas);
-    tex.colorSpace=T.SRGBColorSpace;
-    tex.wrapS=T.MirroredRepeatWrapping;
-    return tex;
-  }
-  function hang(tex,from,to,bottom,top,z,repeat=1,mirror=1,geo=smooth) {
-    tex.repeat.x=repeat;
-    const mesh=new T.Mesh(geo,new T.MeshBasicMaterial({map:tex,side:T.DoubleSide,alphaTest:.5}));
-    mesh.rotation.y=Math.PI;
-    mesh.scale.set((to-from)*mirror,top-bottom,1);
-    mesh.position.set((from+to)/2,(top+bottom)/2,z);
-    group.add(mesh);
-  }
-  const folds=fabric(6,480,60,220);
-  hang(folds,5.6,8.5,0,6,5.56,6);
-  hang(folds.clone(),-10.2,-5.6,0,6,5.56,11);
-  // Seitlich geraffter Vorhang, rechts gespiegelt
-  const tied=fabric(0,88,310,768,[[0,88],[292,88],[274,140],[238,233],[193,297],[148,351],[116,382],[74,418],[56,455],[70,540],[84,640],[94,720],[98,856],[0,856]]);
-  hang(tied,4.477,6.375,.08,4.78,5.44,1,1,cloth);
-  hang(tied.clone(),-6.375,-4.477,.08,4.78,5.44,1,-1,cloth);
-  hang(fabric(130,742,1590,110),-10.2,8.5,0,.79,5.69,1.4);
-  return group;
+// Rüschen an der Bühnenkante mit dem Stoff aus dem Foto
+function skirt(img) {
+  const [px,py,w,h]=[130,742,1590,110], [canvas,c]=sheet(w,h);
+  c.drawImage(img,px*img.width/W,py*img.height/H,w*img.width/W,h*img.height/H,0,0,w,h);
+  const tex=texture(canvas);
+  tex.wrapS=T.MirroredRepeatWrapping;tex.repeat.x=1.4;
+  const mesh=new T.Mesh(new T.PlaneGeometry(18.7,.79),flatColor(tex));
+  mesh.rotation.y=Math.PI;
+  mesh.position.set(-.85,.395,5.69);
+  return mesh;
 }

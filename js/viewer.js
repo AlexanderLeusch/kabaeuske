@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildRoom} from './auditorium.js?v=20261222f';
-import {stageSet} from './stage.js?v=20261222f';
+import {buildRoom} from './auditorium.js?v=20261222g';
+import {stageSet,onStage,SIZE} from './stage.js?v=20261222g';
 
 export function viewer(panel,rows,resize) {
   const canvas=panel.querySelector('canvas'), pins=panel.querySelector('.pins');
@@ -45,13 +45,13 @@ export function viewer(panel,rows,resize) {
       // Augenhöhe im Sitzen, Blick zur Bühnenmitte
       const eye=chair.clone().add(new T.Vector3(0,.64,.06));
       camera.position.copy(eye);
-      camera.lookAt(0,2.35,8.2);
-      const width=Math.min(78,Math.max(40,2*Math.atan(6.6/(6.4-eye.z))*180/Math.PI));
+      camera.lookAt(...onStage(0,2.35,8.2));
+      const width=Math.min(78,Math.max(30,2*Math.atan(6.6*SIZE/(6.2-eye.z))*180/Math.PI));
       camera.fov=2*Math.atan(Math.tan(width*Math.PI/360)/camera.aspect)*180/Math.PI;
     } else if (roof.visible) {
       camera.position.set(0,2.96,-10.1);
-      camera.lookAt(0,2.03,6.1);
-      camera.fov=2*Math.atan(Math.max(.266,.411/camera.aspect))*180/Math.PI;
+      camera.lookAt(...onStage(0,2.03,6.1));
+      camera.fov=2*Math.atan(Math.max(.266,.411/camera.aspect)*SIZE)*180/Math.PI;
     } else {
       // Blick von der Bühne in den Saal, ohne Dach
       camera.position.set(-.6,12.6,15.2);

@@ -254,6 +254,9 @@ export function buildRoom(scene, rows, repaint) {
   const strip=-5.45-INNER;
   for(const [x,w] of [[INNER+strip/2,strip],[(5.45+RIGHT)/2,RIGHT-5.45]]) part(beam,x,AISLE/2-.06,(JOG+END)/2,w,.12,Math.hypot(JOG-END,AISLE),box,0,Math.atan(AISLE/(JOG-END)));
   part(carpet,REAR,AISLE/2-.01,(BACK+END)/2,REARWIDTH,AISLE,END-BACK);
+  // Links vorn gibt es keinen Durchgang: Ein halbhoher Block schließt den Gang neben Empore 1.
+  part(walnut,INNER+strip/2,.5,JOG-.34,strip,1,.6);
+  part(golden,INNER+strip/2,1.03,JOG-.34,strip+.04,.06,.68);
   // Geländer hinter Empore 3
   for(const h of [.9,.46]) part(steel,0,1.26+h,END+.03,10.8,.04,.04);
   for(let i=0;i<7;i++) part(steel,-5.4+i*1.8,1.71,END+.03,.036,.9,.036);
@@ -440,13 +443,13 @@ export function buildRoom(scene, rows, repaint) {
     roof.add(mesh);
   }
   // Lichttraverse hinter der Blende, Strahler zur Spielfläche gerichtet.
-  for(const height of [5.33,5.59]) rig(steel,0,height,6.15,12.7,.04,.04);
-  for(let i=0;i<38;i++) rig(steel,-6.1+i*.33,5.46,6.15,.43,.018,.018,box,0,0,i%2?.67:-.67);
-  for (const x of [-5.45,-3.5,3.5,5.45]) {
-    rig(black,x,5.25,6.15,.32,.28,.31,box,0,.35);
-    rig(lamp,x,5.2,6.3,.25,.19,.018,box,0,.35);
+  for(const height of [4,4.26]) rig(steel,0,height,5.95,8.9,.04,.04);
+  for(let i=0;i<27;i++) rig(steel,-4.3+i*.33,4.13,5.95,.43,.018,.018,box,0,0,i%2?.67:-.67);
+  for (const x of [-3.8,-2.45,2.45,3.8]) {
+    rig(black,x,3.92,5.95,.32,.28,.31,box,0,.35);
+    rig(lamp,x,3.87,6.1,.25,.19,.018,box,0,.35);
   }
-  rig(curtain,MID,6.4,5.75,WIDTH,2.5,.08);
+  rig(curtain,MID,6.65,5.75,WIDTH,2,.08);
   for(const {geo,mat,matrices,overhead:high} of batches.values()) {
     const mesh=new T.InstancedMesh(geo,mat,matrices.length);
     matrices.forEach((m,i)=>mesh.setMatrixAt(i,m));
