@@ -1,6 +1,6 @@
 import * as T from '../vendor/three.module.min.js';
-import {buildRoom} from './auditorium.js?v=20261221j';
-import {stageSet} from './stage.js?v=20261221j';
+import {buildRoom} from './auditorium.js?v=20261222a';
+import {stageSet} from './stage.js?v=20261222a';
 
 export function viewer(panel,rows,resize) {
   const canvas=panel.querySelector('canvas'), pins=panel.querySelector('.pins');
@@ -8,7 +8,7 @@ export function viewer(panel,rows,resize) {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio,1.5));
   Object.assign(renderer.shadowMap,{enabled:true,autoUpdate:false,needsUpdate:true,type:T.PCFSoftShadowMap});
   const scene=new T.Scene(), camera=new T.PerspectiveCamera(45,1,.05,60);
-  const {positions,roof,front}=buildRoom(scene,rows,resize);
+  const {positions,roof,front,frame}=buildRoom(scene,rows,resize);
   const scenery = new T.Mesh(new T.PlaneGeometry(12.75,5.24),new T.MeshBasicMaterial({color:0x421832}));
   scenery.rotation.y=Math.PI;
   scenery.position.set(0,2.7,6.1);
@@ -19,7 +19,7 @@ export function viewer(panel,rows,resize) {
     scenery.material.map=texture;
     scenery.material.color.set(0xffffff);
     scenery.material.needsUpdate=true;
-    set=stageSet(texture.image);
+    set=stageSet(texture.image,frame);
     scene.add(set);
     resize();
   });

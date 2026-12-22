@@ -448,5 +448,5 @@ export function buildRoom(scene, rows, repaint) {
   sun.shadow.mapSize.set(2048,2048);
   sun.shadow.bias=-.00015;sun.shadow.normalBias=.012;
   scene.add(sun);
-  return {positions,roof,front};
+  return {positions,roof,front,frame:{top,arched}};
 }
