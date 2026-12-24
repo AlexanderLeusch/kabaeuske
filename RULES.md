@@ -1,12 +1,12 @@
-# Kabäuske | Regelbuch
+# Kabäuske | Regelbuch der Reservierung
 
-Stand 22. Dezember 2026 · [Anleitung und Technik](docs/WALKTHROUGH.md) · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung)
+Stand 24. Dezember 2026 · [Anleitung und Technik](docs/WALKTHROUGH.md) · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung)
 
 Dieses Regelbuch beschreibt das Verhalten der Software. Es ist keine Verkaufsbedingung. Die [Termine der Saison 2026](https://www.kabaeuske.de/termine) liegen in der Vergangenheit. Zuerst werden Termin, Personenzahl und Art der Reservierung gewählt. „Weiter zur Platzwahl“ öffnet den Saal, danach führt „Weiter zu den Angaben“ zu einer eigenen Seite. Für die buchende Person und jeden Platz ist ein fiktiver Name erforderlich. Die buchende Person kann als erster Gast übernommen werden. Die eigene E-Mail-Adresse ist Pflicht. Erst „Zahlungspflichtig reservieren“ sendet die Anfrage.
 
 ## 1. Wer darf was?
 
-Für Gäste gilt der [Reservierungslink](https://alexanderleusch.github.io/kabaeuske/). Das Team verwendet den [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html). „Laden & verteilen“ übernimmt eine Vorstellung und verteilt die flexiblen Tickets automatisch.
+Für Gäste gilt der [Reservierungslink](https://alexanderleusch.github.io/kabaeuske/). Das Team verwendet den [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/). „Laden & verteilen“ übernimmt eine Vorstellung und verteilt die flexiblen Tickets automatisch.
 
 | Aktion | Besucher | Master |
 |---|---|---|
@@ -97,24 +97,13 @@ Die Bühne liegt unten. Die Zuordnung zum [Zuschauerraum](https://www.kabaeuske.
 
 Die Nummerierung beginnt pro Tisch bei 1. Von der Bühne aus gesehen stehen 1–3 hinten. Links steht 4, bei acht Plätzen rechts 5. Vorne stehen 5–7 oder 6–8. Im öffentlichen System gilt stets dieser Standard. Lokal geänderte Tische ändern das Onlinekontingent nicht.
 
-## 5. Platzvergabe
-
-- **Reserviert** bedeutet, dass Tisch und Stuhl feststehen. Der Planer schützt diese Plätze vor Verschieben und dem Lösen manueller Fixierungen.
-- **Manuell fixiert** bedeutet, dass der Gast bei weiteren automatischen Läufen an diesem Tisch bleibt. Die Fixierung lässt sich lösen. Die genaue Stuhlnummer kann sich ändern.
-- **Excel-Gruppen** werden möglichst zusammen verteilt. Bei zu großen Gruppen sortiert die Software nach Nachnamen und teilt die Gruppe auf. Einzelne Fixierungen können die Gruppe trennen.
-- **Tischwünsche** gelten nach den Fixierungen. Bei widersprüchlichen Tischwünschen in derselben Gruppe verwendet das Programm den ersten gültigen. Unbekannte Tischnummern erscheinen als Hinweis.
-- **Sitzwünsche** nach Nähe, Abstand und Bereich fließen in die Bewertung ein. „Nicht neben“ bezieht sich auf den ganzen Tisch. Die Software berechnet keine Abstände zwischen einzelnen Stühlen.
-- **Überbelegung** wird bei importierten Onlinebuchungen verhindert. In einer freien Excel-Planung sind Überbelegungen möglich und müssen vor der Ausgabe geprüft werden.
-
-## 6. Vor der Ausgabe
-
-Die Verwaltung prüft zuerst die aktuelle Vorstellung, dann die Zahl platzierter Gäste, überbelegte Tische, Konflikte, Barrierefreiheit und offene Wünsche. Ein Wert von 100 % kann auch bedeuten, dass keine auswertbaren Wünsche vorliegen. Vor einem erneuten Import oder einem Wechsel der Vorstellung den aktuellen Plan exportieren.
-
-### E-Mail-Versand
+## 5. E-Mail-Versand
 
 Mit hinterlegtem GMX-Zugang verschickt der Buchungsdienst die Bestätigungen selbst, ohne PC. Der Versand-PC bleibt die Reserve. Ist keiner der beiden Wege verbunden, weist die Seite auf den fehlenden Versand hin. Reservieren bleibt möglich. Maximal drei Nachrichten pro Empfänger und 30 insgesamt pro zehn Minuten sind vorgesehen. Die Warteschlange hält verschlüsselte Aufträge bis zu 24 Stunden vor, damit sie nach einer Störung oder der nächsten Anmeldung des Versand-PCs hinausgehen. Die Entnahme ist einmalig. Bei Störungen die Bestätigung lokal speichern. Die Buchung bleibt gültig.
 
-## 7. Vor Freigabe einer neuen Saison
+Wie das Team die Gäste verteilt und was es vor der Ausgabe prüft, steht im [Regelbuch des Tischplaners](https://github.com/AlexanderLeusch/kabaeuske-tischplaner/blob/main/RULES.md).
+
+## 6. Vor Freigabe einer neuen Saison
 
 ### Vorschläge für den Vereinsbetrieb
 

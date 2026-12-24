@@ -1,14 +1,14 @@
-# Kabäuske · Reservierung und Tischplanung
+# Kabäuske · Reservierung
 
 Theaterkreis -KABÄUSKE- e. V. · Neuss-Reuschenberg
 
 | Für Besucher | Für das Team |
 | --- | --- |
-| **[Platz reservieren →](https://alexanderleusch.github.io/kabaeuske/)** | **[Tischplanung öffnen →](https://alexanderleusch.github.io/kabaeuske/planer.html)** |
+| **[Platz reservieren →](https://alexanderleusch.github.io/kabaeuske/)** | **[Tischplanung öffnen →](https://alexanderleusch.github.io/kabaeuske-tischplaner/)** · [eigenes Projekt](https://github.com/AlexanderLeusch/kabaeuske-tischplaner) |
 | Termin auswählen, Platz sichern oder später zuteilen lassen | Excel importieren, Sitzwünsche prüfen und Tischkarten drucken |
 | [Anleitung in fünf Schritten](https://alexanderleusch.github.io/kabaeuske/#anleitung) | [Projektanleitung](docs/WALKTHROUGH.md) · [Regelbuch](RULES.md) |
 
-Der Theaterkreis nimmt hier Platzreservierungen an und verteilt seine Gäste auf 18 Tische mit 136 Plätzen. Besucher wählen ihren Stuhl in einer 3D-Ansicht des Saals und bekommen eine Bestätigung per E-Mail. Das Team übernimmt die Buchungen in den Tischplaner oder liest eine Excel-Liste mit Sitzwünschen ein.
+Der Theaterkreis nimmt hier Platzreservierungen für 18 Tische mit 136 Plätzen an. Besucher wählen ihren Stuhl in einer 3D-Ansicht des Saals und bekommen eine Bestätigung per E-Mail. Das Team übernimmt die Buchungen in den [Tischplaner](https://github.com/AlexanderLeusch/kabaeuske-tischplaner) und verteilt dort die Gäste.
 
 > **Testbetrieb:** Alle Termine 2026 sind vorbei. Bitte nur erfundene Namen verwenden. Es entstehen keine gültigen Karten und keine Zahlungen, jede Buchung verfällt nach 24 Stunden.
 
@@ -16,14 +16,14 @@ Der Theaterkreis nimmt hier Platzreservierungen an und verteilt seine Gäste auf
 
 ## Kurze Erklärvideos
 
-| Platz selbst wählen | Nur Ticket reservieren | Automatische Tischzuteilung |
-|---|---|---|
-| [![Video: Platz selbst wählen](videos/platz-selbst-waehlen.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/platz-selbst-waehlen.mp4) | [![Video: Nur Ticket reservieren](videos/nur-ticket.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/nur-ticket.mp4) | [![Video: Automatische Tischzuteilung](videos/tischzuteilung.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/tischzuteilung.mp4) |
-| Vom Termin über Tisch und Stuhl bis zur Bestätigung · 1 Minute | Wünsche angeben, das Team teilt den Platz später zu · 1 Minute | Wie der Planer Wünsche liest, bewertet und verteilt · 1,5 Minuten |
+| Platz selbst wählen | Nur Ticket reservieren |
+|---|---|
+| [![Video: Platz selbst wählen](videos/platz-selbst-waehlen.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/platz-selbst-waehlen.mp4) | [![Video: Nur Ticket reservieren](videos/nur-ticket.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/nur-ticket.mp4) |
+| Vom Termin über Tisch und Stuhl bis zur Bestätigung · 1 Minute | Wünsche angeben, das Team teilt den Platz später zu · 1 Minute |
 
-Ein Klick auf ein Bild startet das Video. Alle drei laufen ohne Ton mit Text im Bild und stehen auch in den Anleitungen der beiden Seiten.
+Ein Klick auf ein Bild startet das Video. Beide laufen ohne Ton mit Text im Bild und stehen auch in der [Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung). Wie der Planer die Gäste verteilt, zeigt das [Video im Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/videos/tischzuteilung.mp4).
 
-**Inhalt:** [Reservierung](#reservierungen-für-besucher) · [Bestätigung per E-Mail](#bestätigung-per-e-mail) · [Tischplanung](#tischplanung-für-das-team) · [Technik](#so-hängt-alles-zusammen) · [Betrieb](#betrieb) · [Datenschutz](#datenschutz) · [Entwicklung](#entwicklung) · [Gesamtes Projektwissen](PROJEKTWISSEN.md)
+**Inhalt:** [Reservierung](#reservierungen-für-besucher) · [Bestätigung per E-Mail](#bestätigung-per-e-mail) · [Buchungsliste](#buchungsliste-für-das-team) · [Technik](#so-hängt-alles-zusammen) · [Zusammenspiel](#zusammenspiel-mit-dem-tischplaner) · [Betrieb](#betrieb) · [Datenschutz](#datenschutz) · [Entwicklung](#entwicklung) · [Gesamtes Projektwissen](PROJEKTWISSEN.md)
 
 ## Reservierungen für Besucher
 
@@ -48,38 +48,11 @@ Oben stehen vor dem Bild des Saals Datum, Beginn, Personenzahl und Stornocode. D
 
 Vorschau: [mit gewähltem Platz](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html)
 
-## Tischplanung für das Team
+## Buchungsliste für das Team
 
-Die Startseite **Wer sitzt wo?** zeigt **Excel-Import** und Vorlagen sofort. Erst zum Einlesen oder Bearbeiten meldest du dich an. Direkt daneben findest du die **Anleitung**. Über **Gästeliste**, **Tische** und **Saalplan** bearbeitest du die Verteilung.
-
-Im separaten [Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html) mit dem Masterschlüssel anmelden. Im Saalplan die Vorstellung auswählen. Das lädt deren Reservierungen und verteilt flexible Tickets automatisch. Jede Vorstellung behält auf diesem Gerät ihren eigenen Plan. **Laden & verteilen** übernimmt neue Buchungen, darauf weist der Saalplan hin. Mit **Als Excel speichern** entsteht aus denselben Reservierungen eine Gästeliste, die der Excel-Import direkt öffnet. Bestehende Pläne werden erst nach Rückfrage ersetzt. Feste Plätze bleiben erhalten. Die Zuordnung flexibler Tickets bleibt im lokalen Plan. Neue Buchungen oder Stornierungen erfordern einen erneuten Import. Vorher den bisherigen Stand exportieren. Ein lokaler Neustart löscht keine Onlinebuchungen.
-
-### Übersicht der Buchungen
-
-Der Bereich **Buchungen** im Tischplaner zeigt nach der Anmeldung gebuchte Tickets, Reservierungen, Auslastung und den erwarteten Eintritt. Ein Klick auf eine Vorstellung öffnet die Saalbelegung mit Namen je Tisch und die durchsuchbare Liste aller Reservierungen. Die Zahlen erneuern sich bei offener Ansicht etwa jede Minute. **Alle Buchungen als Excel** speichert den aktuellen Stand in einer Datei: ein Blatt mit der Übersicht und je Vorstellung ein eigenes Blatt mit Buchungsdatum, Uhrzeit, buchender Person, Gästen, Plätzen und Wünschen. Die Übersicht ändert keine Buchung.
+Der Bereich **Buchungen** im [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/) zeigt alle Reservierungen und speichert sie als Excel.
 
 **Automatisch:** Eine [Google Tabelle](docs/WALKTHROUGH.md#buchungsliste-die-sich-selbst-füllt) kann dieselbe Liste alle zehn Minuten selbst abholen, auch bei ausgeschaltetem Rechner.
-
-### Von der Excel-Datei zur Tischkarte
-
-1. **Excel-Import** · Excel-Datei hereinziehen oder das Beispiel mit 132 fiktiven Gästen laden. Neben jedem Präferenz-Text steht, was erkannt wurde. Hinweise zeigen unklare oder unbekannte Namen. Der Text lässt sich direkt korrigieren.
-2. **Tische:** Bereiche (Parkett, Empore 1–3), Platzzahl und Merkmale (vorne, hinten, Empore, barrierefrei, Rand) je Tisch. Voreingestellt sind 18 Tische mit 136 Plätzen. Bitte an den echten Saal anpassen.
-3. **Saalplan:** automatische Verteilung, Darstellung wie im Zuschauerraum (Bühne, Parkett, drei Emporen). In der Ansicht „Plan“ lassen sich Gäste per Drag & Drop verschieben und werden dabei fixiert. Danach Export als Excel (Tischplan, Gäste A–Z, Wunsch-Check) oder Druck (Tischplan, Einlassliste, Tischkarten).
-
-**Startseite und Neu starten:** Das Logo und „Excel-Import“ öffnen die Startseite. Dort steht die aktuelle Planung mit „Weiter bearbeiten“. „⟲ Neu starten“ löscht nach einer Rückfrage Gästeliste, Tischplan, Fixierungen und geänderte Tische vollständig.
-
-### Excel-Format
-
-| Spalte | Pflicht | Bedeutung |
-|---|---|---|
-| Vorname, Nachname | ja | eine Zeile pro Person |
-| Gruppe / Buchung | nein | gleicher Eintrag = sitzt sicher am selben Tisch |
-| Präferenzen | nein | Freitext, z. B. `mit Familie Becker; vorne`, `nicht neben Uwe Brandt`, `barrierefrei`, `Tisch 12` |
-| Bemerkung | nein | wird nur angezeigt und exportiert |
-| Fester Tisch, Fester Platz | nein | selbst gewählter Stuhl aus der Reservierung, bleibt gesperrt |
-| Verein | nein | Information aus der Reservierung |
-
-Vorlagen: [leere Vorlage](vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx) · [Beispiel mit fiktiven Gästen](vorlage/Kabaeuske_Gaesteliste_Beispiel.xlsx). Das Blatt „Anleitung“ erklärt alle erkannten Formulierungen.
 
 ## So hängt alles zusammen
 
@@ -95,6 +68,15 @@ flowchart LR
   E[Excel-Liste] --> T
   T --> A[Tischplan, Einlassliste,<br>Tischkarten]
 ```
+
+## Zusammenspiel mit dem Tischplaner
+
+Reservierung und Tischplaner sind zwei getrennte Projekte mit eigenem Repository. Sie berühren sich an zwei Stellen:
+
+- **Teamabruf.** Der Tischplaner liest die Buchungen über `GET /admin` mit dem Masterschlüssel. Das Muster dieser Antwort liegt in beiden Projekten unter `tools/testdaten/reservierungen.json`. Im Reservierungsprojekt prüft ein Test den Buchungsdienst dagegen, im Tischplaner den Weg bis zur Verteilung.
+- **Gemeinsame Dateien.** Saal, Möbel, Termine, Gestaltung und die Übersetzung der Wünsche (`js/gaesteliste.js`) liegen in beiden Projekten als Kopie. `node tools/gemeinsam.mjs` vergleicht sie, wenn beide Ordner nebeneinander liegen. Mit `--uebernehmen` holt es die Fassung des Nachbarprojekts.
+
+Bis zum 24. Dezember 2026 lag beides in einem Repository. Der gesamte frühere Verlauf steckt in beiden Projekten, der letzte gemeinsame Stand trägt die Marke [`vor-der-trennung`](https://github.com/AlexanderLeusch/kabaeuske/tree/vor-der-trennung).
 
 ## Betrieb
 
@@ -116,31 +98,26 @@ Ein Push auf GitHub aktualisiert nur die Webseite. Den Buchungsdienst veröffent
 
 ## Datenschutz
 
-Excel-Dateien werden im Browser verarbeitet. Die öffentliche Buchung speichert fiktive Namen, Gruppenzuordnung, optionale Hinweise, Vorstellung, Sitzwahl, den Prüfwert des Buchungscodes, Zeitpunkt und Testbedingungen zentral. Öffentlich abrufbar sind nur freie Kapazität und belegte Platznummern. Keine echten Gästelisten oder Schlüssel ins Repository einchecken.
+Die öffentliche Buchung speichert fiktive Namen, Gruppenzuordnung, optionale Hinweise, Vorstellung, Sitzwahl, den Prüfwert des Buchungscodes, Zeitpunkt und Testbedingungen zentral. Öffentlich abrufbar sind nur freie Kapazität und belegte Platznummern. Keine echten Gästelisten oder Schlüssel ins Repository einchecken.
 
-[Datenschutzhinweise](datenschutz.html) und [Impressum](impressum.html) sind öffentlich verfügbar. Testbuchungen verfallen nach 24 Stunden und werden beim nächsten Dienstzugriff aus der aktiven Datenbank gelöscht. Die Masteranmeldung endet nach 15 Minuten Inaktivität.
+[Datenschutzhinweise](datenschutz.html) und [Impressum](impressum.html) sind öffentlich verfügbar. Testbuchungen verfallen nach 24 Stunden und werden beim nächsten Dienstzugriff aus der aktiven Datenbank gelöscht.
 
 ## Projektstruktur
 
 ```
 index.html                 Öffentliche Reservierung
-planer.html                Interner Tischplaner
+planer.html                Weiterleitung alter Links zum Tischplaner
 css/                       Gestaltung (Lila wie kabaeuske.de)
 js/booking.js              Ablauf der Reservierung
 js/hall.js, viewer.js      Saalansicht mit Tischen und Plätzen
 js/auditorium.js, stage.js 3D-Modell von Saal und Bühne
 js/receipt.mjs             Vorlage der Bestätigung, Stornocode und Fristen
-js/gaesteliste.js          Verknüpfung Reservierung → Excel-Gästeliste
-js/parse.js                Excel einlesen, Präferenzen erkennen, Namen zuordnen
-js/allocate.js             Verteilung (gierige Startlösung + Simulated Annealing), Bewertung
-js/dashboard.js            Buchungsübersicht für das Team
-js/app.js                  Bedienung, Saalplan, Drag & Drop, Export, Druck
+js/gaesteliste.js          Wünsche ins Hinweisfeld schreiben, gemeinsam mit dem Tischplaner
+js/parse.js                Standardtische, gemeinsam mit dem Tischplaner
 backend/                   Buchungsdienst, Datenbankschema, Warteschlange und GMX-Versand
-vendor/xlsx.full.min.js    SheetJS 0.20.3 (Excel lesen/schreiben)
 fonts/                     Raleway und Lato (SIL Open Font License)
-vorlage/                   Excel-Vorlage und Beispiel
-docs/                      Projektanleitung, Erklärung als PDF, Mailvorschau, Bilder
-tools/                     Einrichtung, Versand-PC, Beispiel erzeugen, Tests, lokaler Server
+docs/                      Projektanleitung, Mailvorschau, Bilder
+tools/                     Einrichtung, Versand-PC, Google Tabelle, Filme, Tests, lokaler Server
 ```
 
 ## Entwicklung
@@ -148,12 +125,10 @@ tools/                     Einrichtung, Versand-PC, Beispiel erzeugen, Tests, lo
 Voraussetzung: Node.js.
 
 ```bash
-npm install                # nur für Beispiel-Erzeugung und Tests
-npm test                   # alle Prüfungen: Erkennung, Verteilung, Verknüpfung, Buchung, Versand (ab Node 22.13)
-npm run sample             # erzeugt die Excel-Dateien in vorlage/ neu
+npm install                # nur für Tests
+npm test                   # alle Prüfungen: Schnittstelle, Buchung, Versand, Google Tabelle (ab Node 22.13)
 node tools/serve.mjs       # lokal starten: http://localhost:5173
 node tools/serve.mjs --test  # zusätzlich mit Buchungsdienst im Arbeitsspeicher (Schlüssel: test)
 ```
 
-Die PDF-Erklärung wird aus `docs/Funktionsweise.html` erzeugt, z. B. mit
-`msedge --headless --no-pdf-header-footer --print-to-pdf=docs/Tischplaner_Funktionsweise.pdf docs/Funktionsweise.html`.
+Liegt `kabaeuske-tischplaner` im Ordner daneben, läuft der Tischplaner unter `http://localhost:5173/kabaeuske-tischplaner/` mit. So lässt sich der ganze Weg von der Buchung bis zum Tischplan lokal prüfen.

@@ -1,6 +1,7 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
-const repo=process.argv[2], out=process.argv[3];
+// Rechnet mit dem Verfahren aus dem Projekt kabaeuske-tischplaner im Ordner daneben.
+const repo=process.argv[2]+'/../kabaeuske-tischplaner', out=process.argv[3];
 const require=createRequire(repo+'/tools/test.mjs');
 const XLSX=require('xlsx'),P=require('../js/parse.js'),A=require('../js/allocate.js');
 const d=P.readWorkbook(XLSX.readFile(repo+'/vorlage/Kabaeuske_Gaesteliste_Beispiel.xlsx'),XLSX);

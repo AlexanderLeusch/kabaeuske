@@ -1,11 +1,13 @@
 // Kleiner lokaler Webserver zum Testen:  node tools/serve.mjs  →  http://localhost:5173
 // Mit --test läuft der Buchungsdienst im Arbeitsspeicher mit (Masterschlüssel: test, Node 22.13+).
+// Liegt das Projekt kabaeuske-tischplaner im Ordner daneben, läuft es unter /kabaeuske-tischplaner/ mit.
 // So lässt sich der ganze Weg von der Reservierung bis zum Tischplan ohne den echten Dienst prüfen.
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const home = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const planner = '/kabaeuske-tischplaner/';
 const types = { '.mjs':'text/javascript; charset=utf-8', '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.woff2': 'font/woff2', '.xlsx': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', '.pdf': 'application/pdf', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.mp4': 'video/mp4' };
 const port = +process.env.PORT || 5173;
 const backend = process.argv.includes('--test') ? await testBackend() : null;
@@ -13,7 +15,7 @@ async function testBackend() {
   const { DatabaseSync } = await import('node:sqlite');
   const { default: worker } = await import('../backend/worker.mjs');
   const db = new DatabaseSync(':memory:');
-  for (const file of ['schema.sql', '0001_terms.sql', '0002_outbox.sql']) db.exec(fs.readFileSync(path.join(root, 'backend', file), 'utf8'));
+  for (const file of ['schema.sql', '0001_terms.sql', '0002_outbox.sql']) db.exec(fs.readFileSync(path.join(home, 'backend', file), 'utf8'));
   const prepare = sql => {
     const stmt = db.prepare(sql);
     let params = [];
@@ -33,6 +35,8 @@ http.createServer((req, res) => {
   try { p = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
   catch { res.writeHead(400); return res.end(); }
   if (backend && ['/tickets', '/admin'].includes(p)) return backend(req, res).catch(err => { console.error(err); res.writeHead(500); res.end(); });
+  const root = p.startsWith(planner) ? path.join(home, '..', planner) : home;
+  if (root !== home) p = p.slice(planner.length - 1);
   if (p.endsWith('/')) p += 'index.html';
   const f = path.join(root, path.normalize(p));
   const parts = path.relative(root,f).split(path.sep);
@@ -46,4 +50,4 @@ http.createServer((req, res) => {
     if (backend && p === '/js/season.js') data = data.toString().replace(/https:\/\/[^']+/, '');
     res.end(data);
   });
-}).listen(port, 'localhost', () => console.log(`Tischplaner läuft auf http://localhost:${port}`));
+}).listen(port, 'localhost', () => console.log(`Reservierung läuft auf http://localhost:${port}`));

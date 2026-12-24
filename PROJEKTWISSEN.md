@@ -1,15 +1,15 @@
-# Kabäuske · Reservierung und Tischplanung
+# Kabäuske · Reservierung
 
-Stand 22. Dezember 2026 · Theaterkreis -KABÄUSKE- e. V. · Pastor-Bouwmans-Haus, Neuss-Reuschenberg
+Stand 24. Dezember 2026 · Theaterkreis -KABÄUSKE- e. V. · Pastor-Bouwmans-Haus, Neuss-Reuschenberg
 
-Das Projekt verbindet die Platzreservierung für Besucher mit der internen Vorbereitung des Theaterabends. Beide Bereiche nutzen dieselben Tischnummern. Online-Reservierungen zählen zentral für alle Geräte. Die eigentliche Tischplanung findet auf dem Gerät des Teams statt.
+Dieses Projekt nimmt die Platzreservierungen der Besucher an. Die Vorbereitung des Theaterabends geschieht im [Tischplaner](https://github.com/AlexanderLeusch/kabaeuske-tischplaner), einem eigenen Projekt. Beide Bereiche nutzen dieselben Tischnummern. Online-Reservierungen zählen zentral für alle Geräte. Die eigentliche Tischplanung findet auf dem Gerät des Teams statt.
 
 | Einstieg | Zweck |
 | --- | --- |
 | [Reservierung](https://alexanderleusch.github.io/kabaeuske/) | Termin, Plätze, persönliche Angaben und Bestätigung |
 | [Anleitung für Gäste](https://alexanderleusch.github.io/kabaeuske/#anleitung) | Bebilderter Ablauf in fünf Schritten |
-| [Tischplanung](https://alexanderleusch.github.io/kabaeuske/planer.html) | Excel-Import, Anleitung, Gästeliste, Tische und Saalplan |
-| [Quellcode](https://github.com/AlexanderLeusch/kabaeuske) | Gemeinsamer Entwicklungsstand von Oberfläche und Buchungsdienst |
+| [Quellcode](https://github.com/AlexanderLeusch/kabaeuske) | Oberfläche und Buchungsdienst |
+| [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/) · [Quellcode](https://github.com/AlexanderLeusch/kabaeuske-tischplaner) | Excel-Import, Anleitung, Gästeliste, Tische und Saalplan |
 
 ## 1. Was heute gilt
 
@@ -33,20 +33,9 @@ Die Auswahl im Browser hält keinen Platz frei. Wenn zwei Gruppen gleichzeitig T
 
 Bis einschließlich 14 Kalendertage vor Beginn zur selben Ortszeit in Neuss kann die gesamte Gruppe mit Termin und Code storniert werden. Für den 10. Oktober 2026 um 20 Uhr war der letzte Zeitpunkt der 26. September um 20 Uhr. Danach sperrt der Server die Stornierung. Alle Fristen 2026 sind abgelaufen. Testreservierungen verfallen unabhängig davon nach 24 Stunden. Der Dienst bereinigt abgelaufene Einträge beim nächsten Zugriff.
 
-## 3. So arbeitet das Team
+## 3. Übergabe an das Team
 
-Der Teamlink startet auf „Wer sitzt wo?“ mit dem Excel-Import. Daneben steht die Anleitung. Die Startseite ist sichtbar, geschützte Funktionen und Namenslisten erfordern den Masterschlüssel. Diesen privat verwahren. Vor einem Schlüsselwechsel den lokalen Plan exportieren.
-
-- **Excel.** Eine Vorlage aus dem Ordner `vorlage/` verwenden oder das Beispiel mit 132 fiktiven Gästen öffnen. Excel, CSV und ODS werden im Browser verarbeitet. Gruppen und Sitzwünsche nach dem Import kontrollieren.
-- **Online.** Im Saalplan die richtige Vorstellung wählen und „Laden & verteilen“ drücken. Fest reservierte Stühle bleiben erhalten. Flexible Tickets werden im lokalen Plan verteilt. „Als Excel speichern“ erzeugt dieselben Reservierungen als Gästeliste mit Namen, Gruppen, Wünschen und festen Plätzen. Diese Datei öffnet der Excel-Import ohne Nacharbeit. Importe ersetzen den bisherigen Stand. Excel und Onlinebestand werden dabei nicht automatisch zusammengeführt.
-- **Prüfung.** Zuerst fehlende Gäste, Überbelegung und Konflikte prüfen, dann offene Wünsche. Im Plan Gäste verschieben und gegebenenfalls Gruppen mitnehmen. Eine manuelle Fixierung bindet an einen Tisch. Vor einer neuen Variante die gewünschte Fassung exportieren.
-- **Einlass.** Excel enthält Tischplan, alphabetische Liste und Wunschprüfung. Der Druck liefert Plan, Einlassliste und Tischkarten mit Logo und Namen im Fensterrahmen. Vor dem Drucken lädt die Anwendung Bilder und Schriftarten. Exporte und Ausdrucke geschützt verwahren und nach Gebrauch löschen.
-
-Die Planung schreibt manuelle Änderungen nicht in das öffentliche Kontingent zurück. Nach neuen Buchungen oder Stornierungen den bestehenden Plan sichern, neu importieren und Änderungen prüfen. „Neu starten“ im Planer entfernt keine Online-Reservierungen.
-
-### Warum trotz null Konflikten Wünsche offen sein können
-
-Die Konfliktzahl erfasst unerwünschte Tischgemeinschaften und unerfüllte Anforderungen an Barrierefreiheit. Wünsche wie „mit Familie Hoffmann“ oder „Tisch 99“ können offen bleiben, ohne einen solchen Konflikt auszulösen. Auch eine Gruppe mit elf Personen passt nicht an einen einzelnen Tisch. Die automatische Verteilung probiert Verschiebungen und Tausche aus und behält die beste gefundene Lösung. Das Team entscheidet über verbleibende Wünsche.
+Das Team liest die Buchungen mit dem Masterschlüssel im [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/). Diesen Schlüssel privat verwahren. Die Planung schreibt manuelle Änderungen nicht in das öffentliche Kontingent zurück. Wie das Team arbeitet, steht im [Projektwissen des Tischplaners](https://github.com/AlexanderLeusch/kabaeuske-tischplaner/blob/main/PROJEKTWISSEN.md).
 
 ## 4. Saal und Gestaltung
 
@@ -67,9 +56,8 @@ Ohne WebGL steht der zweidimensionale Plan bereit. Original-Logo, Violetttöne, 
 | Dateien | Aufgabe |
 | --- | --- |
 | `index.html`, `js/booking.js`, `js/guide.js`, `js/season.js` | Besucherseiten, Formular, Anleitung und Spielplan |
-| `planer.html`, `js/app.js`, `js/planner.js` | Teamzugang, lokale Planung, Druck und Export |
-| `js/gaesteliste.js` | Verknüpfung: Wünsche ins Hinweisfeld schreiben und daraus die Excel-Gästeliste erzeugen |
-| `js/parse.js`, `js/allocate.js` | Listen einlesen, Wünsche erkennen und Gruppen verteilen |
+| `js/gaesteliste.js`, `js/parse.js` | Gemeinsam mit dem Tischplaner: Wünsche ins Hinweisfeld schreiben, Standardtische |
+| `planer.html` | Weiterleitung alter Links zum Tischplaner |
 | `js/auditorium.js`, `js/viewer.js`, `js/hall.js`, `js/furniture.js` | 3D-Geometrie, Kamera, Auswahl und Plan |
 | `css/`, `images/` | Gestaltung, Logo und Bildvorlagen |
 | `backend/worker.mjs` | Verfügbarkeit, Reservierung, Fristen und Verwaltung |
@@ -79,9 +67,16 @@ Ohne WebGL steht der zweidimensionale Plan bereit. Original-Logo, Violetttöne, 
 
 GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Die Supabase Edge Function `buchung` im Projekt „Kabaeuske Reservierung“ (Frankfurt) verwaltet die Daten. Das Schema `kabaeuske` ist nicht über die Data API erreichbar. Eine Änderung auf GitHub aktualisiert den Dienst nicht automatisch. Bei einer neuen Datenbank `backend/supabase.sql` im SQL-Editor ausführen. `tools/Supabase-Einrichten.ps1` überträgt die Geheimnisse BOOKING_ADMIN und MAIL_BRIDGE_TOKEN und veröffentlicht den Dienst, nach Änderungen genügt der Schalter `-NurFunktion`. Kostenlose Projekte pausiert Supabase nach etwa sieben Tagen ohne Nutzung. Dann im Supabase-Dashboard wieder starten. schema.sql, 0001_terms.sql und 0002_outbox.sql gehören zum früheren Dienst und zu den SQLite-Tests. Niemals Schlüssel, echte Listen oder Kennwörter veröffentlichen.
 
-**Datenschutz.** Öffentlich sieht man nur Kontingente und belegte Nummern. Intern werden fiktive Namen, Gruppe, Termin, Plätze, Hinweise, Zeitpunkt, Testbedingungen und ein Prüfwert des Codes verarbeitet. Der lokale Plan ist mit dem Masterschlüssel geschützt. Die E-Mail-Adresse wird für den Versand verwendet und nicht in der Buchungstabelle abgelegt. Hinweise fehlen bewusst in der Mail. Für Downloads, Ausdrucke und Postfächer gelten eigene Löschwege. Siehe [Datenschutz](https://alexanderleusch.github.io/kabaeuske/datenschutz.html) und [Impressum](https://alexanderleusch.github.io/kabaeuske/impressum.html).
+**Datenschutz.** Öffentlich sieht man nur Kontingente und belegte Nummern. Intern werden fiktive Namen, Gruppe, Termin, Plätze, Hinweise, Zeitpunkt, Testbedingungen und ein Prüfwert des Codes verarbeitet. Die E-Mail-Adresse wird für den Versand verwendet und nicht in der Buchungstabelle abgelegt. Hinweise fehlen bewusst in der Mail. Für Downloads, Ausdrucke und Postfächer gelten eigene Löschwege. Siehe [Datenschutz](https://alexanderleusch.github.io/kabaeuske/datenschutz.html) und [Impressum](https://alexanderleusch.github.io/kabaeuske/impressum.html).
 
-**Buchungsübersicht.** `js/dashboard.js` zeigt im Tischplaner unter **Buchungen** Kennzahlen, Auslastung, Saalbelegung und Reservierungen aller Termine. Sie liest nur über den Masterschlüssel und speichert nichts auf dem Gerät.
+### Zusammenspiel mit dem Tischplaner
+
+Reservierung und Tischplaner sind zwei getrennte Projekte mit eigenem Repository. Sie berühren sich an zwei Stellen:
+
+- **Teamabruf.** Der Tischplaner liest die Buchungen über `GET /admin` mit dem Masterschlüssel. Das Muster dieser Antwort liegt in beiden Projekten unter `tools/testdaten/reservierungen.json`. Im Reservierungsprojekt prüft ein Test den Buchungsdienst dagegen, im Tischplaner den Weg bis zur Verteilung.
+- **Gemeinsame Dateien.** Saal, Möbel, Termine, Gestaltung und die Übersetzung der Wünsche (`js/gaesteliste.js`) liegen in beiden Projekten als Kopie. `node tools/gemeinsam.mjs` vergleicht sie, wenn beide Ordner nebeneinander liegen. Mit `--uebernehmen` holt es die Fassung des Nachbarprojekts.
+
+Bis zum 24. Dezember 2026 lag beides in einem Repository. Der gesamte frühere Verlauf steckt in beiden Projekten, der letzte gemeinsame Stand trägt die Marke [`vor-der-trennung`](https://github.com/AlexanderLeusch/kabaeuske/tree/vor-der-trennung).
 
 ## 6. GMX im Alltag
 
@@ -97,12 +92,12 @@ Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten un
 
 ### Erklärvideos
 
-In den Anleitungen beider Seiten und im README stehen drei Filme ohne Ton: Platz selbst wählen, Nur Ticket reservieren und Automatische Tischzuteilung. Bei sichtbaren Änderungen an Buchung, Regeln oder Tischplaner müssen sie neu erstellt werden. Der Weg steht in `docs/WALKTHROUGH.md`.
+In der Anleitung und im README stehen zwei Filme ohne Ton: Platz selbst wählen und Nur Ticket reservieren. Der dritte, Automatische Tischzuteilung, gehört zum Tischplaner. Erstellt werden alle drei hier, weil die Aufnahme beide Seiten braucht. Bei sichtbaren Änderungen an Buchung, Regeln oder Tischplaner müssen sie neu erstellt werden. Der Weg steht in `docs/WALKTHROUGH.md`.
 
 ## 7. Prüfen und weiterentwickeln
 
-- Mit aktuellem Node.js einschließlich node:sqlite `npm test` ausführen. Mit `node tools/serve.mjs --test` läuft der ganze Ablauf lokal mit einem Buchungsdienst im Arbeitsspeicher (Schlüssel: test). Die Tests prüfen unter anderem Gruppen, Platzkonkurrenz, Fristen, Verwaltung und Versand.
-- Im Browser beide Reservierungswege, kleine Bildschirme, Bühnenblick, Excel-Startseite und Druck prüfen. Im Beispiel mit 132 Gästen entstanden 22 Druckseiten mit 18 Tischkarten.
+- Mit aktuellem Node.js einschließlich node:sqlite `npm test` ausführen. Mit `node tools/serve.mjs --test` läuft der ganze Ablauf samt Tischplaner im Nachbarordner lokal mit einem Buchungsdienst im Arbeitsspeicher (Schlüssel: test). Die Tests prüfen unter anderem Gruppen, Platzkonkurrenz, Fristen, Verwaltung und Versand.
+- Im Browser beide Reservierungswege, kleine Bildschirme und Bühnenblick prüfen.
 - Am 21. Dezember 2026 wurde eine Testreservierung für den 10. Oktober 2026, Tisch 4, Platz 6, zentral gespeichert. GMX nahm die Nachricht an das eigene Testpostfach an. Der Eingang wurde nicht geprüft.
 - Für 2027 Termine, Beginnzeiten, Preise, Seniorenregelung, Kontingent, Testmodus, Aufbewahrung, Kontaktadresse und Datenschutz vor der Freigabe mit dem Verein abstimmen. Testablauf nach 24 Stunden und vergangene Fristen keinesfalls unverändert übernehmen. Danach Frontend, Server, Bestätigung und Tests gemeinsam prüfen.
 - Bei jeder fachlichen Änderung dieses Dokument, [Regelbuch](RULES.md), [Walkthrough](docs/WALKTHROUGH.md), öffentliche Anleitung und Mailbeispiele abgleichen. Im Regelbuch stehen auch noch unbeschlossene Vorschläge. Der Kontakt für Rückfragen in der Anleitung ist bisher „TBD“.

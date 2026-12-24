@@ -2,8 +2,9 @@ import {spawn} from 'node:child_process';
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {chrome,sleep} from './cdp.mjs';
-const repo=process.argv[2], out=process.argv[3], part=+process.argv[4];mkdirSync(out,{recursive:true});
-const require=createRequire(repo+'/tools/test.mjs');
+// Der Tischplaner liegt als eigenes Projekt im Ordner daneben.
+const plan=process.argv[2]+'/../kabaeuske-tischplaner', repo=process.argv[2], out=process.argv[3], part=+process.argv[4];mkdirSync(out,{recursive:true});
+const require=createRequire(plan+'/tools/test.mjs');
 const XLSX=require('xlsx'),P=require('../js/parse.js'),K=require('../js/gaesteliste.js');
 const srv=spawn('node',[repo+'/tools/serve.mjs','--test'],{env:{...process.env,PORT:String(5190+part)},stdio:'ignore'});
 await sleep(1500);
@@ -18,7 +19,7 @@ try {
       if(o?.method==='POST'){d.mail='queued';window.__html=d.html;}else d.mail=true;return new Response(JSON.stringify(d),{status:200,headers:{'Content-Type':'application/json'}});};
     window.confirm=()=>true;}`});
   // Beispielbuchungen aus der fiktiven Gästeliste
-  const guests=P.readWorkbook(XLSX.readFile(repo+'/vorlage/Kabaeuske_Gaesteliste_Beispiel.xlsx'),XLSX).guests;
+  const guests=P.readWorkbook(XLSX.readFile(plan+'/vorlage/Kabaeuske_Gaesteliste_Beispiel.xlsx'),XLSX).guests;
   const groups=new Map();
   guests.forEach((g,i)=>{const k=g.gruppe||'S'+i;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g);});
   const list=[...groups.values()].filter(g=>g.length<=8);
@@ -120,7 +121,7 @@ try {
   const wishes=[{mit:['Familie Schmitz']},{bereich:'vorne'},{bereich:'hinten'},{mit:['Familie Hoffmann'],bereich:'empore'},{rand:true},{stufenlos:true}];
   let w=0;for(const g of rest) await post(g,null,wishes[w++]||{});
   for(const g of list.filter(g=>g.length===1).slice(0,16)) await post(g,null,{});
-  await c.go(U+'/planer.html');
+  await c.go(U+'/kabaeuske-tischplaner/');
   await click('#login',400);await type('#secret','test');await click('#auth button',1500);
   await click('[data-view=saal]',1200);
   await pick('#performance',SHOW);await sleep(2500);

@@ -1,8 +1,8 @@
-# Kabäuske | Von der Ticketbuchung bis zum Einlass
+# Kabäuske | Reservierung von der Buchung bis zur Übergabe
 
-Stand 22. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung) · [Bebilderte Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung) · [Regelbuch](../RULES.md)
+Stand 24. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung) · [Bebilderte Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung) · [Regelbuch](../RULES.md)
 
-Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung für das Pastor-Bouwmans-Haus in Neuss-Reuschenberg. Gäste wählen einen Platz oder lassen sich später einen zuteilen. Die Verwaltung kann dieselben Buchungen im Saalplan prüfen, verteilen und für den Einlass ausgeben.
+Dieses Projekt nimmt Buchungen für das Pastor-Bouwmans-Haus in Neuss-Reuschenberg an. Gäste wählen einen Platz oder lassen sich später einen zuteilen. Die Verwaltung prüft und verteilt dieselben Buchungen im [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/), siehe dessen [Projektanleitung](https://github.com/AlexanderLeusch/kabaeuske-tischplaner/blob/main/docs/WALKTHROUGH.md).
 
 **Testbetrieb** · Die [15 Termine aus dem Jahr 2026](https://www.kabaeuske.de/termine) sind vergangen. Verwende fiktive Namen. Im Test entsteht keine Zahlungspflicht. Die Testbestätigung ist keine Eintrittskarte.
 
@@ -18,30 +18,7 @@ Das Projekt verbindet eine öffentliche Buchung mit der internen Tischplanung f�
 
 **Stornierung** · Bis einschließlich 14 Tage vor Beginn (Ortszeit Neuss) lässt sich die gesamte Reservierung aufheben. Danach ist der Vorgang gesperrt. Bei den Tests für 2026 ist die Frist bereits abgelaufen. Innerhalb der Frist gilt Folgendes. Wähle die ursprüngliche Vorstellung. Öffne „Testreservierung stornieren“, füge den persönlichen Code aus der Bestätigung ein und bestätige. Prüfe anschließend die Verfügbarkeit. Bei einem falschen Code oder Termin ändert sich der Bestand nicht.
 
-## 2. Als Master arbeiten
-
-Öffne den [separaten Tischplaner](https://alexanderleusch.github.io/kabaeuske/planer.html), dort siehst du **Wer sitzt wo?** und kannst eine Datei auswählen. Erst beim Einlesen oder für geschützte Arbeitsschritte brauchst du den Masterschlüssel. Über „Team anmelden“ startest du im **Excel-Import**, auch nach der Anmeldung über einen alten Saalplan-Link. Der zweite Reiter öffnet die **Anleitung**. Danach folgen **Gästeliste**, **Tische** und **Saalplan**. Ein Klick auf das Logo führt zum Import zurück und behält deine Planung bei. Die Anleitung im Planer erklärt die Tischplanung. Die öffentliche Seite zeigt nur Reservierung und Besucheranleitung. Die Anmeldung endet beim Neuladen und nach 15 Minuten Inaktivität. Melde dich auf gemeinsam genutzten Geräten nach der Arbeit ab.
-
-### Mit Onlinebuchungen starten
-
-Unter **Buchungen** siehst du vorab Auslastung, Saalbelegung und alle Reservierungen je Vorstellung. **Alle Buchungen als Excel** speichert den aktuellen Stand mit einem Blatt je Vorstellung.
-
-1. Im **Saalplan** wählst du die Vorstellung. Ihre Buchungen werden geladen und verteilt, ein früherer Plan dieser Vorstellung erscheint wieder. **Laden & verteilen** übernimmt neue Buchungen. Bei einem leeren Termin bleibt der bisherige Plan erhalten.
-2. Prüfe vor dem Bestätigen, ob ein vorhandener Plan noch gebraucht wird. Sichere ihn über **Excel**. Der Import ersetzt die lokale Planung einschließlich Tischkonfiguration.
-3. Kontrolliere in der Gästeliste Termin, Anzahl und feste Plätze. Flexible Tickets werden beim Laden automatisch verteilt.
-4. Prüfe im **Saalplan** das Ergebnis. Mit **Automatisch verteilen** kannst du erneut rechnen lassen. Feste Plätze bleiben erhalten. Prüfe nach dem Lauf insbesondere „Ohne Tisch“ und „Offene Wünsche“.
-
-Die Onlinebuchungen werden als Momentaufnahme geladen. Die lokale Platzverteilung wird nicht an den Buchungsdienst zurückgeschrieben. Wenn weitere Buchungen eingehen, können Gäste online noch einen Stuhl wählen, den du lokal bereits einem flexiblen Ticket zugeordnet hast. Deshalb den endgültigen Plan erst nach Ende der Buchungsannahme aus dem neuesten Stand erstellen. Eine automatische Reservierungssperre zum Vorstellungsbeginn ist derzeit nicht eingerichtet.
-
-### Reservierungen als Excel ausgeben
-
-1. Im **Saalplan** die Vorstellung wählen und auf **Als Excel speichern** klicken. Der lokale Plan bleibt unverändert.
-2. Die Datei enthält die Blätter „Gäste“, „Tische“ und „Hinweise“. Namen, Gruppen, Wünsche und feste Plätze stehen in den Spalten, die der Import liest. Welche Angabe wohin gehört, steht im [Regelbuch](../RULES.md#2-buchung-und-kapazität).
-3. Bei Bedarf in Excel ergänzen, zum Beispiel telefonische Reservierungen. Danach unter **Excel-Import** öffnen und den **Saalplan** aufrufen. Selbst gewählte Stühle bleiben gesperrt, alle anderen Gäste werden verteilt.
-
-„Laden & verteilen“ nutzt dieselbe Umwandlung ohne Umweg über eine Datei.
-
-### Buchungsliste, die sich selbst füllt
+## Buchungsliste, die sich selbst füllt
 
 Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner läuft. Sie hat eine Übersicht und je Vorstellung ein Blatt mit Datum, Uhrzeit, buchender Person, Gästen und Plätzen, wie die Excel aus dem Tischplaner. Sie aktualisiert sich alle zehn Minuten.
 
@@ -59,15 +36,7 @@ Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner l
 - Bei einer Störung bleiben die alten Daten stehen, die Übersicht nennt den Grund.
 - Nach einem Wechsel des Masterschlüssels erneut **Einrichten** wählen. **Automatik ausschalten** löscht den gespeicherten Schlüssel.
 
-### Mit einer Excel-Liste starten
-
-1. Öffne **Excel-Import**. Für einen Probelauf wähle **Beispiel ausprobieren** mit 132 fiktiven Gästen. Für eigene Daten nutze die [leere Vorlage](../vorlage/Kabaeuske_Gaesteliste_Vorlage.xlsx). Der Excel-Import ist ein alternativer Start und führt keine Listen zusammen.
-2. Verwende eine Zeile pro Gast und die Spalten Vorname, Nachname, Gruppe / Buchung, Präferenzen und Bemerkung. Gleiche Gruppenbezeichnungen verbinden Gäste.
-3. Kontrolliere die erkannten Angaben. Beispiele sind „mit Familie Becker“, „nicht neben Uwe Brandt“, „barrierefrei“ und „Tisch 12“. Mit den Filtern findest du Hinweise und Wünsche. Korrigiere den Text direkt in der Liste.
-4. Prüfe unter **Tische** die Nummern, Bereiche, Kapazitäten und Merkmale. Das Blatt „Tische“ einer Arbeitsmappe kann eine eigene Bestuhlung mitbringen.
-5. Öffne **Saalplan**. Bei einer neuen Excel-Liste startet die automatische Verteilung, sofern noch kein Plan vorliegt.
-
-## 3. Saalplan lesen und korrigieren
+## Saalansicht
 
 [hall.js](../js/hall.js) verbindet die bestehende Sitzplatzwahl mit [viewer.js](../js/viewer.js). [auditorium.js](../js/auditorium.js) baut den Raum mit der lokal eingebundenen Three.js-Bibliothek auf.
 
@@ -77,76 +46,55 @@ Die Besucheransicht zeigt die freie Kartenzahl im Terminmenü. Der gewählte Ter
 
 Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Ein Klick auf die Tischnummer zeigt die Stühle. Besucher wählen dort ihre Platznummer, das Team sieht die Belegung und die zugehörige Liste. **Alle Tische** führt zurück. Bei geöffnetem Tisch zeigt **Bühnenblick** die Sicht von diesem Platz, über die Nummern im Bild wechselst du den Stuhl. Aus der Übersicht ohne gewählten Stuhl gilt die Sicht aus der Saalmitte. **Bühnenblick** zeigt aus dem Saal die Bühne mit einer Beispielkulisse, gekennzeichnet als Demo-Bild. Die Maße sind aus dem Foto geschätzt. **Plan** zeigt die Übersicht für das Verschieben von Gästen und steht auch ohne 3D zur Verfügung. Beim Drucken stehen die Namen und Platznummern im Fensterrahmen neben der Tischnummer.
 
-Im Plan liegt die Bühne unten. Von dort folgen Parkett und drei Emporen. Die Fotoansicht legt geschätzte Positionen über das Saalfoto und ist bei mehr als vier Bereichen oder mehr als fünf Tischen in einer Reihe nicht verfügbar. Lokale Änderungen am Saal verändern die öffentliche Buchungsansicht nicht.
-
-- Klicke auf einen Tisch, um Belegung, freie Plätze, Merkmale und die Gästeliste zu sehen. Auf dem Handy stehen die Details unter dem Plan.
-- Klicke auf einen Namen, um Wünsche und Gruppenzugehörigkeit zu prüfen. Ändere bei Bedarf den Tisch im Detailfenster. Am Computer kannst du den Namen auch auf den Zieltisch ziehen.
-- Prüfe vorher „Gruppe beim Verschieben mitnehmen“. Eine Verschiebung fixiert den Tisch für weitere Berechnungen. „Fixierungen lösen“ gibt manuelle Zuordnungen frei. Fest reservierte Stühle bleiben geschützt.
-- Mit **Neue Variante** probierst du eine andere Verteilung. Vergleiche die folgenden Werte und prüfe danach die einzelnen Hinweise.
-
-| Anzeige | So liest du sie |
-|---|---|
-| Gäste platziert | Zugeordnete Gäste im Verhältnis zur gesamten Gästeliste |
-| Personenwünsche erfüllt | Zusammen- und Getrenntsitze, bei Gruppen teilweise anteilig |
-| Bereichswünsche erfüllt | Wie viele erkannte Bereichswünsche zum gewählten Tisch passen |
-| Konflikte | Verletzte Trennungswünsche und unerfüllte Wünsche nach Barrierefreiheit |
-
-Ohne auswertbare Wünsche zeigt die jeweilige Quote 100 %. Prüfe die Tischkapazitäten separat. Eine konfliktfreie Anzeige allein genügt nicht für die Freigabe.
-
-## 4. Einlass vorbereiten
-
-**Excel** erstellt eine Arbeitsmappe mit Tischplan, alphabetischer Übersicht, Wunschprüfung und Tischen. **Drucken** erzeugt Tischübersichten, Einlassliste und Tischkarten. Prüfe im Druckdialog den Seitenbereich. Die Karten nehmen jeweils eine eigene Seite ein. Sichere die exportierte Datei unter einem eindeutigen Namen mit Vorstellungsdatum.
-
-Der Browser speichert den aktuellen Plan verschlüsselt auf dem Gerät. Der Masterschlüssel wird zum Entschlüsseln benötigt. Ein lokaler Neustart oder das Löschen der Browserdaten entfernt den lokalen Stand. Die zentralen Buchungen bleiben bestehen. Sichere lokale Änderungen vor Geräte- oder Schlüsselwechsel.
-
-## 5. Technischer Aufbau
+## Technischer Aufbau
 
 ```text
 GitHub Pages
-  ├─ Öffentliche Buchung und Anleitung
-  │    └─ HTTPS → Supabase Edge Function → Postgres-Datenbank je Vorstellung gefiltert
-  │                     └─ Bestätigung als HTML und E-Mail
-  └─ Masterzugang
-       ├─ Geschützter Abruf → lokale Kopie der Buchungen
-       └─ Alternativ Excel → Wünsche → Verteilung → Plan → Excel / Druck
+  └─ Öffentliche Buchung und Anleitung
+       └─ HTTPS → Supabase Edge Function → Postgres-Datenbank je Vorstellung gefiltert
+                        ├─ Bestätigung als HTML und E-Mail
+                        └─ Geschützter Abruf → Tischplaner und Google Tabelle
 ```
 
 | Datei | Aufgabe |
 |---|---|
 | [index.html](../index.html) und [css](../css) | Reiter, Dialoge, responsive Darstellung und Druck |
 | [booking.js](../js/booking.js) | Öffentliches Reservierungsformular und Verfügbarkeit |
-| [planer.html](../planer.html) und [planner.js](../js/planner.js) | Masteranmeldung, Import, automatische Verteilung und verschlüsselter lokaler Speicher |
 | [season.js](../js/season.js) | Gemeinsame Termine und Verbindung zum Reservierungsdienst |
-| [guide.js](../js/guide.js) | Öffentliche Anleitung und zusätzliche Schritte für die Verwaltung |
-| [furniture.js](../js/furniture.js) und [photo.js](../js/photo.js) | Gemeinsame SVG-Möbel und Umschaltung auf das Saalfoto |
-| [gaesteliste.js](../js/gaesteliste.js) | Verknüpfung zwischen Reservierung und Tischplaner, Excel-Gästeliste |
-| [parse.js](../js/parse.js) | Standardtische, Excel-Einlesen, Namensabgleich und Wunschinterpretation |
-| [allocate.js](../js/allocate.js) | Gruppenbildung, erste Verteilung, Optimierung und Auswertung |
-| [app.js](../js/app.js) | Lokaler Plan, reservierte Stühle, manuelle Eingriffe, Export und Druck |
 | [worker.mjs](../backend/worker.mjs) | Serverseitige Prüfung von Terminen, Sitzcodes, Kontingent und Masterzugriff |
 | [confirmation.mjs](../backend/confirmation.mjs) | [Gemeinsame Vorlage für Download und E-Mail](../js/receipt.mjs) mit eingerichtetem [GMX-Versand](../backend/GMX.md) oder Resend |
 | [schema.sql](../backend/schema.sql) und [0001_terms.sql](../backend/0001_terms.sql) | Buchungstabelle und Kennung der bestätigten Bedingungen |
-
-**Verteilung** · Die Software bündelt Gruppen, berücksichtigt feste Tische und baut eine erste Belegung auf. Danach verschiebt oder tauscht sie Gruppen in mehreren Durchläufen. Das Verfahren heißt Simulated Annealing. Es kann vorübergehend schlechtere Zwischenstände zulassen, um weitere Kombinationen zu finden. Die beste gefundene Lösung ist keine Garantie für das mathematische Optimum. Die [Regeln](../RULES.md) erklären die Prioritäten.
+| [guide.js](../js/guide.js) | Öffentliche Anleitung mit Filmen |
+| [furniture.js](../js/furniture.js) | Gemeinsame SVG-Möbel |
+| [gaesteliste.js](../js/gaesteliste.js) und [parse.js](../js/parse.js) | Gemeinsam mit dem Tischplaner: Wünsche im Hinweisfeld, Standardtische |
 
 **Gemeinsamer Speicher** · GET /tickets liefert nur verfügbare Anzahl, vergebene Sitzcodes und Versandstatus. POST /tickets speichert eine Buchung oder hebt sie mit dem passenden Code auf. Der Parameter show enthält das Datum im Format JJJJ-MM-TT. Die Datenbank lässt jeden festen Sitz pro Termin einmal zu. Ein flexibles Ticket hat einen leeren Sitzwert. Die Kapazitätsprüfung erfolgt beim selben Schreibvorgang. GET /admin prüft den Masterschlüssel und liefert die Liste der ausgewählten Vorstellung.
+
+## Zusammenspiel mit dem Tischplaner
+
+Reservierung und Tischplaner sind zwei getrennte Projekte mit eigenem Repository. Sie berühren sich an zwei Stellen:
+
+- **Teamabruf.** Der Tischplaner liest die Buchungen über `GET /admin` mit dem Masterschlüssel. Das Muster dieser Antwort liegt in beiden Projekten unter `tools/testdaten/reservierungen.json`. Im Reservierungsprojekt prüft ein Test den Buchungsdienst dagegen, im Tischplaner den Weg bis zur Verteilung.
+- **Gemeinsame Dateien.** Saal, Möbel, Termine, Gestaltung und die Übersetzung der Wünsche (`js/gaesteliste.js`) liegen in beiden Projekten als Kopie. `node tools/gemeinsam.mjs` vergleicht sie, wenn beide Ordner nebeneinander liegen. Mit `--uebernehmen` holt es die Fassung des Nachbarprojekts.
+
+Bis zum 24. Dezember 2026 lag beides in einem Repository. Der gesamte frühere Verlauf steckt in beiden Projekten, der letzte gemeinsame Stand trägt die Marke [`vor-der-trennung`](https://github.com/AlexanderLeusch/kabaeuske/tree/vor-der-trennung).
 
 ## Prüfung und Veröffentlichung
 
 1. Installiere mit npm install die Entwicklungsabhängigkeiten. Verwende für die Buchungstests Node.js ab 22.13.
 2. Führe npm test aus. Dazu gehört auch die Prüfung des Skripts für die Google Tabelle mit nachgebauten Google-Diensten. Die Buchungstests arbeiten mit temporären Datenbanken (SQLite und Postgres) und prüfen unter anderem die 137. Buchung, Doppelplätze, getrennte Termine, Bestätigung und Zugriffsrechte.
-3. Starte die Oberfläche bei Bedarf mit node tools/serve.mjs. Der öffentliche Dienst erlaubt Browserzugriffe von der GitHub-Pages-Domain. Für lokale Tests der Buchung node tools/serve.mjs --test verwenden. Der Buchungsdienst läuft dann im Arbeitsspeicher, der Masterschlüssel lautet test.
-4. Prüfe am Desktop und auf dem Handy die beiden Buchungswege, einen bereits vergebenen Stuhl, einen Terminwechsel, die abgelaufene Stornofrist und die Masteransicht. Verwende ausschließlich fiktive Testdaten und entferne nur deine eigenen Testbuchungen.
-5. GitHub Pages veröffentlicht die Oberfläche aus main. Der Buchungsdienst wird separat mit tools/Supabase-Einrichten.ps1 -NurFunktion veröffentlicht. Bei Backend-Änderungen ausstehende Datenbankänderungen einbeziehen und die aktive Version prüfen. Einzelheiten zur Konfiguration stehen in der [README](../README.md#betrieb-und-e-mail).
+3. Starte die Oberfläche bei Bedarf mit node tools/serve.mjs. Der öffentliche Dienst erlaubt Browserzugriffe von der GitHub-Pages-Domain. Für lokale Tests der Buchung node tools/serve.mjs --test verwenden. Der Buchungsdienst läuft dann im Arbeitsspeicher, der Masterschlüssel lautet test. Liegt der Tischplaner im Ordner daneben, läuft er unter /kabaeuske-tischplaner/ mit.
+4. Prüfe am Desktop und auf dem Handy die beiden Buchungswege, einen bereits vergebenen Stuhl, einen Terminwechsel, die abgelaufene Stornofrist. Verwende ausschließlich fiktive Testdaten und entferne nur deine eigenen Testbuchungen.
+5. GitHub Pages veröffentlicht die Oberfläche aus main. Der Buchungsdienst wird separat mit tools/Supabase-Einrichten.ps1 -NurFunktion veröffentlicht. Bei Backend-Änderungen ausstehende Datenbankänderungen einbeziehen und die aktive Version prüfen. Einzelheiten zur Konfiguration stehen in der [README](../README.md#betrieb).
 6. Bei Änderungen an Rollen, Terminen, Preisen, Abläufen oder Schnittstellen auch Regelbuch, diese Anleitung und den visuellen Reiter prüfen. Beim Saisonwechsel Datumsliste, serverseitige Terminprüfung, Preise, Texte, Uhrzeiten und Tests gemeinsam aktualisieren.
 
 ## Erklärvideos neu erstellen
 
-Die drei Filme in `videos/` zeigen echte Bildschirmansichten mit erfundenen Namen. Der Film zur Zuteilung nutzt das Ergebnis des echten Algorithmus für die Beispielliste mit 132 Gästen. Nach sichtbaren Änderungen an der Buchung oder am Tischplaner die Filme neu erstellen. Nötig sind Node und Google Chrome sowie der laufende Testdienst auf Port 5174 (`PORT=5174 node tools/serve.mjs --test`). Danach im Ordner `tools/filme`:
+Zwei Filme liegen hier in `videos/`, der Film zur Zuteilung liegt im Tischplaner. Beide Projekte müssen dafür in benachbarten Ordnern liegen (`kabaeuske` und `kabaeuske-tischplaner`), mit `npm install` in beiden. Die Filme zeigen echte Bildschirmansichten mit erfundenen Namen. Der Film zur Zuteilung nutzt das Ergebnis des echten Algorithmus für die Beispielliste mit 132 Gästen. Nach sichtbaren Änderungen an der Buchung oder am Tischplaner die Filme neu erstellen. Nötig sind Node und Google Chrome sowie der laufende Testdienst auf Port 5174 (`PORT=5174 node tools/serve.mjs --test`). Danach im Ordner `tools/filme`:
 
 1. `node capture.mjs <Projektordner> <Projektordner>/tools/filme/shots 1`, ebenso mit 2 und 3. Das nimmt die Ansichten auf. Pfade vollständig angeben.
 2. `node trace.mjs <Projektordner> .` rechnet die Zuteilung für den dritten Film.
-3. `node all.mjs <Projektordner>` schreibt die drei MP4-Dateien.
+3. `node all.mjs <Projektordner>` schreibt die drei MP4-Dateien, den Film zur Zuteilung in den Ordner des Tischplaners.
 
 Texte und Ablauf stehen in `films.js`.
 
