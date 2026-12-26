@@ -1,8 +1,8 @@
 # Kabäuske | Reservierung von der Buchung bis zur Übergabe
 
-Stand 24. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung) · [Bebilderte Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung) · [Regelbuch](../RULES.md)
+Stand 26. Dezember 2026 · [Buchungsseite](https://alexanderleusch.github.io/kabaeuske/#buchung) · [Bebilderte Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung) · [Regelbuch](../RULES.md)
 
-Dieses Projekt nimmt Buchungen für das Pastor-Bouwmans-Haus in Neuss-Reuschenberg an. Gäste wählen einen Platz oder lassen sich später einen zuteilen. Die Verwaltung prüft und verteilt dieselben Buchungen im [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/), siehe dessen [Projektanleitung](https://github.com/AlexanderLeusch/kabaeuske-tischplaner/blob/main/docs/WALKTHROUGH.md).
+Dieses Projekt nimmt Buchungen für das Pastor-Bouwmans-Haus in Neuss-Reuschenberg an. Gäste wählen das Parkett oder eine Empore oder überlassen dem Team die Zuteilung. Die Verwaltung prüft und verteilt dieselben Buchungen im [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/), siehe dessen [Projektanleitung](https://github.com/AlexanderLeusch/kabaeuske-tischplaner/blob/main/docs/WALKTHROUGH.md).
 
 **Testbetrieb** · Die [15 Termine aus dem Jahr 2026](https://www.kabaeuske.de/termine) sind vergangen. Verwende fiktive Namen. Im Test entsteht keine Zahlungspflicht. Die Testbestätigung ist keine Eintrittskarte.
 
@@ -10,17 +10,17 @@ Dieses Projekt nimmt Buchungen für das Pastor-Bouwmans-Haus in Neuss-Reuschenbe
 
 1. Öffne **Buchung** und wähle eine Vorstellung. Kontrolliere Datum und Uhrzeit. Wähle eine bis zehn Personen. Der Bestand erneuert sich alle 30 Sekunden von selbst, mit **Aktualisieren** sofort. Die Seniorenvorstellung bleibt bis zur Preisfestlegung gesperrt.
 2. Entscheide dich für einen der beiden Wege.
-   - **Platz selbst wählen** · Klicke auf **Weiter zur Platzwahl**. Erst dort erscheinen Saal, freie Plätze und Bühnenblick. „Termin oder Personen ändern“ führt zurück. Wähle beispielsweise Tisch 4 im Parkett. Unterhalb der Bühne erscheint der Tisch im Detail. Klicke auf Stuhl 6. In der Zusammenfassung steht nun „Tisch 4 · Platz 6“. In der Übersicht kennzeichnen grüne Punkte freie Stühle und rote Kreuze belegte. Die Zahlen pro Tisch und Bereich zeigen die freien Stühle. Tickets ohne Platzwahl verringern das gesamte Ticketkontingent, bevor sie einem bestimmten Stuhl zugeteilt sind. In der Detailansicht steht unter jedem Stuhl „Verfügbar“ oder „Belegt“.
-   - **Nur Ticket reservieren** · Die Stuhlauswahl entfällt. Jede Person zählt sofort zum Kontingent. Die Verwaltung teilt den Platz später im Saalplan zu.
-3. Wähle **Weiter zu den Angaben**. Trage fiktive Namen für die buchende Person und jeden Gast ein. Deine eigene E-Mail-Adresse ist Pflicht, denn dorthin geht die Bestätigung. Ohne feste Platzwahl kannst du Wünsche zu Tischnachbarn, Verein und Bereich angeben. Prüfe die Zusammenfassung mit Termin und Platzwahl. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Die Reservierung ist verbindlich und verpflichtet zur Zahlung des Eintritts für alle reservierten Plätze vor Ort, in bar oder mit Karte. Wer ohne rechtzeitige Stornierung nicht erscheint, wird als No-Show vermerkt. Im Testbetrieb entsteht keine Zahlungspflicht.
-4. Klicke auf **Zahlungspflichtig reservieren**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen freien Stuhl und prüfe die Zusammenfassung erneut.
+   - **Bereich selbst wählen** · Klicke auf **Weiter zum Saal**. Erst dort erscheinen Saal, freie Plätze und Bühnenblick. „Termin oder Personen ändern“ führt zurück. Klicke zum Beispiel auf **Empore 2**. Die Fläche leuchtet violett, in der Zusammenfassung steht „Empore 2“. Jeder Bereich zeigt seine freien Plätze und ist gesperrt, wenn sie für deine Gruppe nicht reichen. Tisch und Stuhl teilt das Team später in diesem Bereich zu.
+   - **Nur Ticket reservieren** · Die Bereichswahl entfällt. Jede Person zählt sofort zum Kontingent. Das Team teilt Bereich und Tisch später im Saalplan zu.
+3. Wähle **Weiter zu den Angaben**. Trage fiktive Namen für die buchende Person und jeden Gast ein. Deine eigene E-Mail-Adresse ist Pflicht, denn dorthin geht die Bestätigung. Du kannst Wünsche zu Tischnachbarn und Verein angeben, ohne Bereichswahl auch zum Bereich. Prüfe die Zusammenfassung mit Termin und Bereich. Der vorgesehene Preis für Erwachsene beträgt 12,00 €. Die Reservierung ist verbindlich und verpflichtet zur Zahlung des Eintritts für alle reservierten Plätze vor Ort, in bar oder mit Karte. Wer ohne rechtzeitige Stornierung nicht erscheint, wird als No-Show vermerkt. Im Testbetrieb entsteht keine Zahlungspflicht.
+4. Klicke auf **Zahlungspflichtig reservieren**. War ein anderer Gast schneller, wird die Verfügbarkeit aktualisiert. Wähle einen Bereich mit genug Plätzen und prüfe die Zusammenfassung erneut.
 5. Klicke nach erfolgreicher Buchung auf **Bestätigung speichern**. Die HTML-Datei lässt sich im Browser öffnen und drucken. Bewahre sie vor der nächsten Buchung auf. Die Reservierung bleibt auch bei einem Versandfehler bestehen.
 
 **Stornierung** · Bis einschließlich 14 Tage vor Beginn (Ortszeit Neuss) lässt sich die gesamte Reservierung aufheben. Danach ist der Vorgang gesperrt. Bei den Tests für 2026 ist die Frist bereits abgelaufen. Innerhalb der Frist gilt Folgendes. Wähle die ursprüngliche Vorstellung. Öffne „Testreservierung stornieren“, füge den persönlichen Code aus der Bestätigung ein und bestätige. Prüfe anschließend die Verfügbarkeit. Bei einem falschen Code oder Termin ändert sich der Bestand nicht.
 
 ## Buchungsliste, die sich selbst füllt
 
-Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner läuft. Sie hat eine Übersicht und je Vorstellung ein Blatt mit Datum, Uhrzeit, buchender Person, Gästen und Plätzen, wie die Excel aus dem Tischplaner. Sie aktualisiert sich alle zehn Minuten.
+Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner läuft. Sie hat eine Übersicht und je Vorstellung ein Blatt mit Datum, Uhrzeit, buchender Person, Gästen und Bereich, wie die Excel aus dem Tischplaner. Sie aktualisiert sich alle zehn Minuten.
 
 1. Unter [sheets.new](https://sheets.new) eine leere Tabelle anlegen und **Erweiterungen → Apps Script** öffnen.
 2. Den vorhandenen Text löschen, den Inhalt von [Buchungsliste-Google.gs](../tools/Buchungsliste-Google.gs) vollständig einfügen und speichern.
@@ -38,13 +38,13 @@ Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner l
 
 ## Saalansicht
 
-[hall.js](../js/hall.js) verbindet die bestehende Sitzplatzwahl mit [viewer.js](../js/viewer.js). [auditorium.js](../js/auditorium.js) baut den Raum mit der lokal eingebundenen Three.js-Bibliothek auf.
+[hall.js](../js/hall.js) verbindet die Bereichswahl mit [viewer.js](../js/viewer.js). [auditorium.js](../js/auditorium.js) baut den Raum mit der lokal eingebundenen Three.js-Bibliothek auf.
 
 ![Blick von der Bühne auf die drei Emporen](../images/zuschauerraum.png)
 
-Die Besucheransicht zeigt die freie Kartenzahl im Terminmenü. Der gewählte Termin erneuert sich alle 30 Sekunden, die übrigen alle fünf Minuten. „Aktualisieren“ lädt alle sofort neu. Flexible Reservierungen reduzieren das Kontingent, ohne schon einen bestimmten Stuhl zu belegen.
+Die Besucheransicht zeigt die freie Kartenzahl im Terminmenü. Der gewählte Termin erneuert sich alle 30 Sekunden, die übrigen alle fünf Minuten. „Aktualisieren“ lädt alle sofort neu. Flexible Reservierungen reduzieren das Kontingent, ohne schon einen Bereich zu belegen.
 
-Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Ein Klick auf die Tischnummer zeigt die Stühle. Besucher wählen dort ihre Platznummer, das Team sieht die Belegung und die zugehörige Liste. **Alle Tische** führt zurück. Bei geöffnetem Tisch zeigt **Bühnenblick** die Sicht von diesem Platz, über die Nummern im Bild wechselst du den Stuhl. Aus der Übersicht ohne gewählten Stuhl gilt die Sicht aus der Saalmitte. **Bühnenblick** zeigt aus dem Saal die Bühne mit einer Beispielkulisse, gekennzeichnet als Demo-Bild. Die Maße sind aus dem Foto geschätzt. **Plan** zeigt die Übersicht für das Verschieben von Gästen und steht auch ohne 3D zur Verfügung. Beim Drucken stehen die Namen und Platznummern im Fensterrahmen neben der Tischnummer.
+Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Besucher klicken dort auf Parkett, Empore 1, 2 oder 3 oder auf die Namen über dem Bild. **Bühnenblick** zeigt die Bühne aus der Mitte des gewählten Bereichs, über die Namen im Bild lassen sich die Bereiche vergleichen. **Zum Saal** führt zurück. Die Beispielkulisse ist als Demo-Bild gekennzeichnet. Die Maße sind aus dem Foto geschätzt. **Plan** zeigt dieselbe Auswahl in 2D und steht auch ohne 3D zur Verfügung. Im Tischplaner sieht das Team weiterhin jeden Tisch und jeden Stuhl.
 
 ## Technischer Aufbau
 
@@ -82,9 +82,9 @@ Bis zum 24. Dezember 2026 lag beides in einem Repository. Der gesamte frühere V
 ## Prüfung und Veröffentlichung
 
 1. Installiere mit npm install die Entwicklungsabhängigkeiten. Verwende für die Buchungstests Node.js ab 22.13.
-2. Führe npm test aus. Dazu gehört auch die Prüfung des Skripts für die Google Tabelle mit nachgebauten Google-Diensten. Die Buchungstests arbeiten mit temporären Datenbanken (SQLite und Postgres) und prüfen unter anderem die 137. Buchung, Doppelplätze, getrennte Termine, Bestätigung und Zugriffsrechte.
+2. Führe npm test aus. Dazu gehört auch die Prüfung des Skripts für die Google Tabelle mit nachgebauten Google-Diensten. Die Buchungstests arbeiten mit temporären Datenbanken (SQLite und Postgres) und prüfen unter anderem die 137. Buchung, die Grenzen je Bereich, Doppelplätze, getrennte Termine, Bestätigung und Zugriffsrechte.
 3. Starte die Oberfläche bei Bedarf mit node tools/serve.mjs. Der öffentliche Dienst erlaubt Browserzugriffe von der GitHub-Pages-Domain. Für lokale Tests der Buchung node tools/serve.mjs --test verwenden. Der Buchungsdienst läuft dann im Arbeitsspeicher, der Masterschlüssel lautet test. Liegt der Tischplaner im Ordner daneben, läuft er unter /kabaeuske-tischplaner/ mit.
-4. Prüfe am Desktop und auf dem Handy die beiden Buchungswege, einen bereits vergebenen Stuhl, einen Terminwechsel, die abgelaufene Stornofrist. Verwende ausschließlich fiktive Testdaten und entferne nur deine eigenen Testbuchungen.
+4. Prüfe am Desktop und auf dem Handy die beiden Buchungswege, einen vollen Bereich, einen Terminwechsel, die abgelaufene Stornofrist. Verwende ausschließlich fiktive Testdaten und entferne nur deine eigenen Testbuchungen.
 5. GitHub Pages veröffentlicht die Oberfläche aus main. Der Buchungsdienst wird separat mit tools/Supabase-Einrichten.ps1 -NurFunktion veröffentlicht. Bei Backend-Änderungen ausstehende Datenbankänderungen einbeziehen und die aktive Version prüfen. Einzelheiten zur Konfiguration stehen in der [README](../README.md#betrieb).
 6. Bei Änderungen an Rollen, Terminen, Preisen, Abläufen oder Schnittstellen auch Regelbuch, diese Anleitung und den visuellen Reiter prüfen. Beim Saisonwechsel Datumsliste, serverseitige Terminprüfung, Preise, Texte, Uhrzeiten und Tests gemeinsam aktualisieren.
 

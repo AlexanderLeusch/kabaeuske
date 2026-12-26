@@ -33,7 +33,7 @@ const book = (seats, extra = {}) => {
 const state = async () => (await call('/tickets')).json();
 const bridge = token => call('/bridge', { method: 'POST', headers: { Authorization: 'Bearer ' + (token || env.MAIL_BRIDGE_TOKEN) } });
 
-assert.deepEqual(await state(), { groups: true, maxGroup: 10, shortCodes: true, mail: false, free: 136, taken: [] });
+assert.deepEqual(await state(), { groups: true, maxGroup: 10, shortCodes: true, mail: false, free: 136, zones: { 'Parkett': 40, 'Empore 1': 40, 'Empore 2': 28, 'Empore 3': 28 }, taken: [] });
 assert.equal((await bridge('falsch')).status, 403);
 assert.deepEqual(await (await bridge()).json(), {});
 assert.deepEqual(await (await bridge()).json(), {}); // zweites Lebenszeichen
@@ -86,6 +86,13 @@ assert.equal(rush.filter(x => x.status === 409).length, 4);
 assert.equal((await state()).free, 6);
 const race = await Promise.all([book(['9-1']), book(['9-1'])]);
 assert.deepEqual(race.map(x => x.status).sort(), [201, 409]);
+
+// Bereiche: gleichzeitige Gruppen dürfen einen Bereich nicht überbuchen
+await pg.exec('DELETE FROM bookings');
+const areaRush = await Promise.all(Array.from({ length: 6 }, () => book(Array(8).fill(null), { note: 'Wünsche: Bereich Empore 3' })));
+assert.equal(areaRush.filter(x => x.status === 201).length, 3);
+assert.equal(areaRush.filter(x => x.status === 409).length, 3);
+assert.deepEqual((await state()).zones, { 'Parkett': 40, 'Empore 1': 40, 'Empore 2': 28, 'Empore 3': 4 });
 
 // Ablauf nach 24 Stunden
 await pg.exec('UPDATE bookings SET created = created - 86401');

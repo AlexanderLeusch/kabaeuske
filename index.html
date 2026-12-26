@@ -8,11 +8,11 @@
   <title>Kabäuske · Platz reservieren</title>
   <meta name="description" content="Einen Platz beim Theaterkreis Kabäuske reservieren.">
   <link rel="icon" href="images/kabaeuske.png" type="image/png">
-  <link rel="stylesheet" href="css/style.css?v=20261224a">
-  <link rel="stylesheet" href="css/room.css?v=20261224a">
-  <link rel="stylesheet" href="css/booking.css?v=20261224a">
-  <link rel="stylesheet" href="css/guide.css?v=20261224a">
-  <link rel="stylesheet" href="css/theater.css?v=20261224a">
+  <link rel="stylesheet" href="css/style.css?v=20261226a">
+  <link rel="stylesheet" href="css/room.css?v=20261226a">
+  <link rel="stylesheet" href="css/booking.css?v=20261226a">
+  <link rel="stylesheet" href="css/guide.css?v=20261226a">
+  <link rel="stylesheet" href="css/theater.css?v=20261226a">
 </head>
 <body class="visitor">
   <header class="topbar">
@@ -49,7 +49,7 @@
         <p>Pastor-Bouwmans-Haus · Neuss-Reuschenberg</p>
       </div>
       <p class="notice"><strong>Testbetrieb</strong> Alle Termine 2026 sind vorbei. Probiere die Reservierung mit fiktiven Namen aus. Es entsteht keine gültige Karte.</p>
-      <ol class="stepper" aria-label="Fortschritt"><li>Termin und Personen</li><li>Platz wählen</li><li>Namen und E-Mail</li></ol>
+      <ol class="stepper" aria-label="Fortschritt"><li>Termin und Personen</li><li>Bereich wählen</li><li>Namen und E-Mail</li></ol>
       <div class="book-grid">
         <section class="book-panel">
           <div id="setup">
@@ -61,18 +61,17 @@
           </div>
           <h2>Wie möchtest du sitzen?</h2>
           <div class="choices">
-            <label><input type="radio" name="choice" value="fixed" checked><span>Platz selbst wählen<small>Freie Tische und Stühle im nächsten Schritt</small></span></label>
-            <label><input type="radio" name="choice" value="later"><span>Nur Ticket reservieren<small>Wir teilen dir später einen Platz zu</small></span></label>
+            <label><input type="radio" name="choice" value="fixed" checked><span>Bereich selbst wählen<small>Parkett oder Empore im nächsten Schritt</small></span></label>
+            <label><input type="radio" name="choice" value="later"><span>Nur Ticket reservieren<small>Wir teilen dir Bereich und Tisch zu</small></span></label>
           </div>
           </div>
           <div id="pick" hidden>
-            <div class="pick-head"><h2>Tisch und Platz wählen</h2><button type="button" class="linklike" id="back-setup">← Termin oder Personen ändern</button></div><div id="selection" aria-live="polite"></div>
-            <div id="flat"><div class="seat-key"><span>Verfügbar</span><span>Belegt</span></div>
+            <div class="pick-head"><h2>Parkett oder Empore wählen</h2><button type="button" class="linklike" id="back-setup">← Termin oder Personen ändern</button></div>
+            <p class="small muted">Klicke auf den Bereich, in dem ihr sitzen möchtet. Den Tisch teilt euch das Team dort zu. Nur das Parkett ist ohne Stufen erreichbar.</p>
+            <div id="flat">
             <div id="mini-room"></div>
             <div class="stage">Bühne</div>
-            <h3 id="seat-heading">Platz wählen</h3>
-            <div id="chairs"></div>
-            <p class="small muted">Die Bühne liegt unten. Grau markierte Plätze sind bereits belegt.</p></div>
+            </div>
           </div>
         </section>
         <form class="book-panel" id="reserve">
@@ -84,7 +83,7 @@
             <p><b>Deine Reservierung ist verbindlich.</b> Du verpflichtest dich, den Eintritt für alle reservierten Plätze vor Ort in bar oder mit Karte zu zahlen. Wer ohne rechtzeitige Stornierung nicht erscheint, wird als No-Show vermerkt. Im Testbetrieb zahlst du nichts.</p>
           </div>
           <p class="small" id="cancel-info" role="status"></p>
-          <button class="btn" id="submit-ticket" disabled>Weiter zur Platzwahl →</button>
+          <button class="btn" id="submit-ticket" disabled>Weiter zum Saal →</button>
           <p role="alert" id="booking-error"></p>
 
           <details id="cancel-box"><summary>Testreservierung stornieren</summary><p>Der Code storniert alle Plätze dieser Reservierung gemeinsam.</p>
@@ -99,15 +98,15 @@
         <div class="intro-text"><div class="venue">Kabäuske · Reservierung</div>
           <h1>Wer kommt mit?</h1><p id="checkout-date"></p>
         </div>
-        <ol class="stepper" aria-label="Fortschritt"><li>Termin und Personen</li><li>Platz wählen</li><li>Namen und E-Mail</li></ol>
+        <ol class="stepper" aria-label="Fortschritt"><li>Termin und Personen</li><li>Bereich wählen</li><li>Namen und E-Mail</li></ol>
         <form id="checkout-form" class="book-panel" autocomplete="off">
           <h2>Wer reserviert?</h2>
           <p class="small muted">Testbetrieb · Bitte verwende nur erfundene Namen. Die Plätze sind erst nach der Bestätigung reserviert.</p>
           <label>Name der buchenden Person<input required maxlength="70" id="booker" placeholder="Vor- und Nachname"></label>
           <label id="mail-field">E-Mail für die Bestätigung<input type="email" id="email" required maxlength="254" autocomplete="email" placeholder="Nur deine eigene Adresse"></label>
           <p id="mail-status" class="small muted"></p>
-          <h2>Gäste und Plätze</h2>
-          <label class="same"><input type="checkbox" id="same" checked> Ich nutze den ersten Platz selbst</label>
+          <h2>Gäste</h2>
+          <label class="same"><input type="checkbox" id="same" checked> Ich bin selbst der erste Gast</label>
           <div id="guest-names"></div>
           <div id="wishes">
             <h2>Mit wem möchtet ihr sitzen?</h2>
@@ -115,7 +114,7 @@
             <label>Gerne am selben Tisch mit <small>(optional, bis zu 3 Namen mit Komma)</small><input type="text" id="with" placeholder="z. B. Familie Becker, Gabi Roth"></label>
             <label>Verein, Firma oder Freundeskreis <small>(optional)</small><input type="text" id="club" maxlength="60" placeholder="z. B. Kegelclub Alle Neune"></label>
             <p class="small muted">Ihr kommt mit mehreren Reservierungen? Tragt überall denselben Namen ein.</p>
-            <label>Bevorzugter Bereich<select id="zone"><option value="">Egal</option><option value="vorne">Vorne, nah an der Bühne</option><option value="hinten">Weiter hinten</option><option value="empore">Auf der Empore</option></select></label>
+            <label id="zone-field">Bevorzugter Bereich<select id="zone"><option value="">Egal</option><option value="vorne">Vorne, nah an der Bühne</option><option value="hinten">Weiter hinten</option><option value="empore">Auf der Empore</option></select></label>
             <label class="same"><input type="checkbox" id="edge"> Tisch am Rand oder Gang</label>
             <details><summary>Lieber nicht am selben Tisch mit …</summary>
               <label>Namen <small>(optional, bis zu 3, nur für das Team sichtbar)</small><input type="text" id="without" placeholder="z. B. Uwe Brandt"></label>
@@ -123,7 +122,7 @@
           </div>
           <h2>Gut zu wissen</h2>
           <label class="same"><input type="checkbox" id="step-free"> Wir brauchen einen Platz ohne Stufen</label>
-          <p class="small muted">Nur das Parkett (Tische 1 bis 5) ist ohne Stufen erreichbar. Das Team prüft die Angabe. Bitte keine Gründe oder Diagnosen nennen.</p>
+          <p class="small muted">Nur das Parkett ist ohne Stufen erreichbar. Das Team prüft die Angabe. Bitte keine Gründe oder Diagnosen nennen.</p>
           <label for="note">Besondere Hinweise <small>(optional)</small></label>
           <textarea id="note" rows="2" maxlength="180" disabled placeholder="z. B. Geburtstag oder Kinderstuhl"></textarea>
           <div class="ticket"><strong id="checkout-total"></strong><p id="checkout-deadline"></p></div>
@@ -150,12 +149,12 @@
     <nav aria-label="Rechtliches"><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></nav>
   </footer>
 
-  <script src="js/parse.js?v=20261224a"></script>
-  <script src="js/furniture.js?v=20261224a"></script>
-  <script src="js/season.js?v=20261224a"></script>
-  <script src="js/gaesteliste.js?v=20261224a"></script>
-  <script src="js/booking.js?v=20261224a"></script>
-  <script src="js/hall.js?v=20261224a"></script>
-  <script src="js/guide.js?v=20261224a"></script>
+  <script src="js/parse.js?v=20261226a"></script>
+  <script src="js/furniture.js?v=20261226a"></script>
+  <script src="js/season.js?v=20261226a"></script>
+  <script src="js/gaesteliste.js?v=20261226a"></script>
+  <script src="js/booking.js?v=20261226a"></script>
+  <script src="js/hall.js?v=20261226a"></script>
+  <script src="js/guide.js?v=20261226a"></script>
 </body>
 </html>

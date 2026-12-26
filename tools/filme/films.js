@@ -1,21 +1,21 @@
 const typed=(from,step,prefix,n)=>Array.from({length:n},(_,i)=>[from+i*step,prefix+(i+1),.01]);
 const FILMS={
-mit:{kicker:'Theaterkreis Kabäuske',title:'Platz selbst wählen',sub:'In sechs Schritten zum Lieblingsplatz',scenes:[
+mit:{kicker:'Theaterkreis Kabäuske',title:'Bereich selbst wählen',sub:'In sechs Schritten zu eurem Abend im Theater',scenes:[
  {step:1,dur:7,title:'Vorstellung wählen',text:'Such dir im Reiter „Buchung“ einen Termin aus. Neben jedem Termin steht, wie viele Karten noch frei sind.',
   shots:[[0,'a2'],[3.1,'a3']],cam:[[0,null],[1.2,'a2.show']],cur:[[0,[640,700]],[1.6,'a2.show']],click:[2.6],ring:[[3.4,6.6,'a3.free']]},
- {step:2,dur:7.5,title:'Personen und Art',text:'Gib an, zu wievielt ihr kommt, und lass „Platz selbst wählen“ angeklickt. Dann geht es weiter zum Saal.',tip:'Bis zu zehn Personen je Reservierung.',
+ {step:2,dur:7.5,title:'Personen und Art',text:'Gib an, zu wievielt ihr kommt, und lass „Bereich selbst wählen“ angeklickt. Dann geht es weiter zum Saal.',tip:'Bis zu zehn Personen je Reservierung.',
   shots:[[0,'a3'],[1.9,'a4']],cam:[[0,'a3.show'],[.3,[51,440,741,200]],[4.6,null]],cur:[[0,'a3.show'],[.5,'a4.qty'],[2.6,'a4.fixed'],[4.8,'a4.next']],click:[1.5,3.5,6.4],ring:[[2.6,4.6,'a4.fixed']]},
- {step:3,dur:6.5,title:'Tisch auswählen',text:'Der Saal erscheint in 3D. An jedem Tisch steht, wie viele Plätze frei sind. Klicke auf deinen Tisch.',tip:'Lieber schlicht? Über „Plan“ siehst du den Saal in 2D.',
-  shots:[[0,'b1']],cam:[[0,null],[1,'b1.hall']],cur:[[0,'a4.next'],[2.2,'b1.t7']],click:[5],ring:[[3,5.6,'b1.t7']]},
- {step:4,dur:9.5,title:'Stühle und Aussicht',text:'Grün ist frei, Rot ist belegt, Violett ist deine Auswahl. Der „Bühnenblick“ zeigt dir, was du von deinem Platz aus siehst.',
-  shots:[[0,'b2'],[2,'b3'],[3.6,'b4'],[6.1,'b5',.5]],cam:[[0,'b2.hall']],cur:[[0,'b1.t7'],[.7,'b2.s2'],[2.3,'b2.s3'],[4.4,'b4.view'],[6.6,[700,560]]],click:[1.8,3.4,5.8]},
+ {step:3,dur:6.5,title:'Bereich auswählen',text:'Der Saal erscheint in 3D. Wähle das Parkett oder eine der drei Emporen. Überall steht, wie viele Plätze frei sind.',tip:'Lieber schlicht? Über „Plan“ siehst du den Saal in 2D.',
+  shots:[[0,'b1']],cam:[[0,null],[1,'b1.hall']],cur:[[0,'a4.next'],[2.2,'b1.e1']],click:[5],ring:[[3,5.6,'b1.e1']]},
+ {step:4,dur:9.5,title:'Aussicht prüfen',text:'Deine Auswahl leuchtet violett. Der „Bühnenblick“ zeigt, was ihr von dort aus seht. Den Tisch teilt euch das Team im gewählten Bereich zu.',tip:'Nur das Parkett ist ohne Stufen erreichbar.',
+  shots:[[0,'b2'],[4.1,'b5',.5]],cam:[[0,'b2.hall']],cur:[[0,'b1.e1'],[2.2,'b2.view'],[4.8,[700,560]]],click:[3.8]},
  {step:5,dur:9.5,title:'Namen und E-Mail',text:'Trag deine E-Mail-Adresse und alle Gäste mit Vor- und Nachnamen ein. Mit „Zahlungspflichtig reservieren“ ist die Buchung verbindlich.',tip:'Bezahlt wird vor Ort, bar oder mit Karte: 12 € pro Person.',
   shots:[[0,'c1'],...typed(1.1,.11,'c2_',5),...typed(2.4,.11,'c3_',5),...typed(3.8,.11,'c4_',5),[5.6,'c5',.4]],cam:[[0,null],[.4,'c1.booker'],[3,'c1.names'],[5.6,null]],cur:[[0,[900,600]],[.3,'c1.booker'],[1.7,'c1.email'],[3.1,'c1.g2'],[6.2,'c5.finish']],click:[1,2.35,3.75,8.6],ring:[[7,9.4,'c5.finish']]},
- {step:6,dur:9,title:'Bestätigung erhalten',text:'Deine Plätze sind reserviert. Die Bestätigung kommt per E-Mail, mit Datum, Uhrzeit, Plätzen und deinem Stornocode.',tip:'Den Stornocode gut aufheben.',
+ {step:6,dur:9,title:'Bestätigung erhalten',text:'Deine Plätze sind reserviert. Die Bestätigung kommt per E-Mail, mit Datum, Uhrzeit, Bereich und deinem Stornocode.',tip:'Den Stornocode gut aufheben.',
   shots:[[0,'d1']],cam:[[0,null],[.8,'d1.box']],ring:[[1.4,3.6,'d1.code']],mail:[4,'mail1']}],
  end:['Die Plätze gehören erst mit der Bestätigung dir.','Die Reservierung ist verbindlich, gezahlt wird vor Ort.','Stornieren geht bis 14 Tage vor Beginn mit deinem Code.','Wer ohne Absage fehlt, wird als No-Show vermerkt.']},
 ohne:{kicker:'Theaterkreis Kabäuske',title:'Nur Ticket reservieren',sub:'Ihr sagt uns eure Wünsche, wir finden den Tisch',scenes:[
- {step:1,dur:7.5,title:'Nur Ticket wählen',text:'Wähle Termin und Personenzahl und dann „Nur Ticket reservieren“. Die Platzwahl entfällt.',tip:'Die Karten sind trotzdem sofort für euch reserviert.',
+ {step:1,dur:7.5,title:'Nur Ticket wählen',text:'Wähle Termin und Personenzahl und dann „Nur Ticket reservieren“. Die Bereichswahl entfällt.',tip:'Die Karten sind trotzdem sofort für euch reserviert.',
   shots:[[0,'e1'],[3.4,'e2']],cam:[[0,null],[1,[51,440,741,200]],[5,null]],cur:[[0,[640,300]],[1.6,'e1.later'],[5,'e2.next']],click:[3.2,6.8],ring:[[3.7,5.2,'e2.later']]},
  {step:2,dur:7.5,title:'Namen und E-Mail',text:'Trag dich, deine E-Mail-Adresse und alle Gäste mit Vor- und Nachnamen ein.',
   shots:[[0,'f1'],[2,'f2'],[3.8,'f3',.5],[5.2,'f4']],cam:[[0,null]],cur:[[0,'e2.next'],[.6,'f1.booker'],[2.4,'f2.email'],[4.2,'f3.g2']],click:[1.7,5],ring:[[2.2,3.7,'f2.email'],[5.4,7.2,'f4.names']]},
@@ -27,17 +27,17 @@ ohne:{kicker:'Theaterkreis Kabäuske',title:'Nur Ticket reservieren',sub:'Ihr sa
   shots:[[0,'p2']],cam:[[0,null],[3,'p2.room']],ring:[[1,3.2,'p2.run']]}],
  end:['Ticket sofort sicher, der Platz folgt später.','Wünsche sind freiwillig und werden möglichst erfüllt.','Die Reservierung ist verbindlich, gezahlt wird vor Ort.','Stornieren geht bis 14 Tage vor Beginn mit deinem Code.']},
 zuteilung:{kicker:'So arbeitet der Tischplaner',title:'Automatische Tischzuteilung',sub:'Vom Sitzwunsch zum fertigen Saalplan',scenes:[
- {step:1,dur:7.5,title:'Buchungen laden',text:'Das Team wählt die Vorstellung. „Laden & verteilen“ holt alle Reservierungen und plant sofort. Wer seinen Platz selbst gewählt hat, behält ihn.',
+ {step:1,dur:7.5,title:'Buchungen laden',text:'Das Team wählt die Vorstellung. „Laden & verteilen“ holt alle Reservierungen und plant sofort. Wer einen Bereich gewählt hat, sitzt auch dort.',
   shots:[[0,'p2']],cam:[[0,null],[1.2,'p1.show'],[4.8,null]],cur:[[0,[640,600]],[1.4,'p1.show'],[3.2,'p1.imp']],click:[4.5],ring:[[2,3.3,'p1.show'],[3.8,6.4,'p1.imp']]},
  {step:2,dur:9.5,title:'Wünsche verstehen',text:'Der Planer liest jeden Wunsch und übersetzt ihn in eine Regel. Kleine Tippfehler erkennt er.',tip:'Unklare Angaben markiert er, damit das Team nachsieht.',custom:t=>wishScene(t)},
- {step:3,dur:8,title:'Gruppen bilden',text:'Wer zusammen gebucht hat, bleibt zusammen. Aus 132 Gästen werden so 50 Einheiten, die nur gemeinsam umziehen.',tip:'Nur Gruppen, die größer als ein Tisch sind, werden geteilt.',custom:t=>groupScene(t)},
+ {step:3,dur:8,title:'Gruppen bilden',text:'Wer zusammen gebucht hat, bleibt zusammen. Aus 132 Gästen werden so 50 Einheiten, die nur gemeinsam umziehen.',tip:'Geteilt wird nur, wenn eine Gruppe an keinen Tisch mehr passt.',custom:t=>groupScene(t)},
  {step:4,dur:10,title:'Erster Plan',text:'Zuerst kommen feste Tische, dann große Gruppen und Gäste mit vielen Wünschen. Jede Einheit bekommt den Tisch, der gerade am besten passt.',custom:t=>greedyScene(t)},
  {step:5,dur:9.5,title:'Punkte vergeben',text:'Jeder Plan bekommt eine Punktzahl. Erfüllte Wünsche bringen Punkte, Verstöße kosten viele.',tip:'So kann der Computer zwei Pläne vergleichen.',custom:t=>scoreScene(t)},
  {step:6,dur:14,title:'Tauschen und verbessern',text:'Jetzt probiert der Planer rund 200.000-mal: eine Gruppe umsetzen oder zwei tauschen. Bessere Pläne behält er.',tip:'Erst verschwinden zu volle Tische, dann steigen die erfüllten Wünsche. Anfangs sind auch Rückschritte erlaubt.',custom:t=>annealScene(t)},
  {step:7,dur:8.5,title:'Der beste gewinnt',text:'Das Ganze läuft sechsmal mit anderem Zufall. Der Plan mit den meisten Punkten wird übernommen.',tip:'Beispiel mit 132 erfundenen Gästen.',custom:t=>bestScene(t)},
  {step:8,dur:8.5,title:'Das Team entscheidet',text:'Offene Wünsche stehen am Rand. Namen lassen sich von Hand verschieben und bleiben dann fest. Zum Schluss: Excel oder Druck.',
   shots:[[0,'p2'],[1.2,'p3',.5]],cam:[[0,null],[2,'p3.side'],[5,null]],ring:[[2.6,5,'p3.kpi']],shotsEnd:1}],
- end:['Gruppen bleiben zusammen, gewählte Plätze bleiben fest.','Wünsche zählen, Konflikte und volle Tische kosten viel.','Hunderttausende Tauschversuche, der beste Plan gewinnt.','Das letzte Wort hat immer das Team.']}
+ end:['Gruppen bleiben zusammen, gewählte Bereiche gelten fest.','Wünsche zählen, Konflikte und volle Tische kosten viel.','Hunderttausende Tauschversuche, der beste Plan gewinnt.','Das letzte Wort hat immer das Team.']}
 };
 let TR;
 const HUE=['#96467e','#c98500','#4d7ea8','#5b8c4a','#b4533c','#7b5fc0','#c25b95','#3f8f8a','#8a6a3d','#6e2f5c'];

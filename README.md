@@ -5,21 +5,21 @@ Theaterkreis -KABÄUSKE- e. V. · Neuss-Reuschenberg
 | Für Besucher | Für das Team |
 | --- | --- |
 | **[Platz reservieren →](https://alexanderleusch.github.io/kabaeuske/)** | **[Tischplanung öffnen →](https://alexanderleusch.github.io/kabaeuske-tischplaner/)** · [eigenes Projekt](https://github.com/AlexanderLeusch/kabaeuske-tischplaner) |
-| Termin auswählen, Platz sichern oder später zuteilen lassen | Excel importieren, Sitzwünsche prüfen und Tischkarten drucken |
+| Termin auswählen, Parkett oder Empore wählen oder alles dem Team überlassen | Excel importieren, Sitzwünsche prüfen und Tischkarten drucken |
 | [Anleitung in fünf Schritten](https://alexanderleusch.github.io/kabaeuske/#anleitung) | [Projektanleitung](docs/WALKTHROUGH.md) · [Regelbuch](RULES.md) |
 
-Der Theaterkreis nimmt hier Platzreservierungen für 18 Tische mit 136 Plätzen an. Besucher wählen ihren Stuhl in einer 3D-Ansicht des Saals und bekommen eine Bestätigung per E-Mail. Das Team übernimmt die Buchungen in den [Tischplaner](https://github.com/AlexanderLeusch/kabaeuske-tischplaner) und verteilt dort die Gäste.
+Der Theaterkreis nimmt hier Platzreservierungen für 18 Tische mit 136 Plätzen an. Besucher wählen in einer 3D-Ansicht des Saals das Parkett oder eine Empore und bekommen eine Bestätigung per E-Mail. Das Team übernimmt die Buchungen in den [Tischplaner](https://github.com/AlexanderLeusch/kabaeuske-tischplaner) und verteilt dort die Gäste auf die Tische.
 
 > **Testbetrieb:** Alle Termine 2026 sind vorbei. Bitte nur erfundene Namen verwenden. Es entstehen keine gültigen Karten und keine Zahlungen, jede Buchung verfällt nach 24 Stunden.
 
-![Platzwahl mit Parkett und drei Emporen](docs/bilder/platzwahl.jpg)
+![Bereichswahl mit Parkett und drei Emporen](docs/bilder/platzwahl.jpg)
 
 ## Kurze Erklärvideos
 
-| Platz selbst wählen | Nur Ticket reservieren |
+| Bereich selbst wählen | Nur Ticket reservieren |
 |---|---|
-| [![Video: Platz selbst wählen](videos/platz-selbst-waehlen.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/platz-selbst-waehlen.mp4) | [![Video: Nur Ticket reservieren](videos/nur-ticket.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/nur-ticket.mp4) |
-| Vom Termin über Tisch und Stuhl bis zur Bestätigung · 1 Minute | Wünsche angeben, das Team teilt den Platz später zu · 1 Minute |
+| [![Video: Bereich selbst wählen](videos/bereich-waehlen.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/bereich-waehlen.mp4) | [![Video: Nur Ticket reservieren](videos/nur-ticket.jpg)](https://alexanderleusch.github.io/kabaeuske/videos/nur-ticket.mp4) |
+| Vom Termin über Parkett oder Empore bis zur Bestätigung · 1 Minute | Wünsche angeben, das Team teilt den Platz später zu · 1 Minute |
 
 Ein Klick auf ein Bild startet das Video. Beide laufen ohne Ton mit Text im Bild und stehen auch in der [Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung). Wie der Planer die Gäste verteilt, zeigt das [Video im Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/videos/tischzuteilung.mp4).
 
@@ -27,14 +27,14 @@ Ein Klick auf ein Bild startet das Video. Beide laufen ohne Ton mit Text im Bild
 
 ## Reservierungen für Besucher
 
-1. **Termin und Personen:** Vorstellung und eine bis zehn Personen auswählen. Entweder den Platz selbst wählen oder nur ein Ticket reservieren, dann teilt das Team den Platz später zu.
-2. **Platz wählen:** Tischnummer und freie Stühle anklicken. **Bühnenblick** zeigt die Sicht vom gewählten Platz, **Plan** die zweidimensionale Übersicht.
-3. **Namen und E-Mail:** Namen aller Gäste und eine E-Mail-Adresse eintragen und mit **Zahlungspflichtig reservieren** abschließen.
+1. **Termin und Personen:** Vorstellung und eine bis zehn Personen auswählen. Entweder den Bereich selbst wählen oder nur ein Ticket reservieren, dann sucht das Team auch den Bereich aus.
+2. **Bereich wählen:** Parkett, Empore 1, 2 oder 3 anklicken. Einen bestimmten Tisch oder Stuhl vergibt das Team. **Bühnenblick** zeigt die Sicht aus dem Bereich, **Plan** die zweidimensionale Übersicht.
+3. **Namen und E-Mail:** Wünsche zu Tischnachbarn sind möglich. Namen aller Gäste und eine E-Mail-Adresse eintragen und mit **Zahlungspflichtig reservieren** abschließen.
 
 | Regel | Bedeutung |
 |---|---|
 | Freie Plätze | Der gewählte Termin erneuert sich alle 30 Sekunden, die übrigen alle fünf Minuten. **Aktualisieren** lädt sofort neu. |
-| Platz inzwischen vergeben | Ein Hinweis erscheint und der Platz muss neu gewählt werden. Kein Stuhl wird doppelt vergeben. |
+| Bereich inzwischen voll | Ein Hinweis erscheint und der Bereich muss neu gewählt werden. Der Buchungsdienst nimmt je Bereich nur so viele Gäste an, wie es dort Plätze gibt. |
 | Zahlung | Die Reservierung verpflichtet zur Zahlung vor Ort, bar oder mit Karte. Eine Erwachsenenkarte kostet im Beispiel 12,00 €. Im Testbetrieb ist nichts zu zahlen. |
 | No-Show | Wer ohne rechtzeitige Stornierung nicht erscheint, wird vermerkt. Die Software erfasst das noch nicht, das Team notiert es auf der Einlassliste. |
 | Stornierung | Mit dem Stornocode bis 14 Kalendertage vor Beginn zur gleichen Uhrzeit. Ein Code gilt für alle Plätze der Reservierung. Die Fristen 2026 sind abgelaufen. |
@@ -44,9 +44,9 @@ Ein Klick auf ein Bild startet das Video. Beide laufen ohne Ton mit Text im Bild
 
 <img src="docs/bilder/mail.jpg" alt="Bestätigung mit Saalbild, Datum, Beginn, Personenzahl und Stornocode" width="420">
 
-Oben stehen vor dem Bild des Saals Datum, Beginn, Personenzahl und Stornocode. Darunter folgen Gäste mit Tisch und Platz, Adresse, Preis, Zahlungspflicht und Stornofrist. Dieselbe Bestätigung lässt sich nach der Buchung als Datei speichern. Manche Mailprogramme laden Bilder erst nach einem Klick, der Kopf bleibt dann lila und lesbar.
+Oben stehen vor dem Bild des Saals Datum, Beginn, Personenzahl und Stornocode. Darunter folgen Gäste mit ihrem Bereich, Adresse, Preis, Zahlungspflicht und Stornofrist. Dieselbe Bestätigung lässt sich nach der Buchung als Datei speichern. Manche Mailprogramme laden Bilder erst nach einem Klick, der Kopf bleibt dann lila und lesbar.
 
-Vorschau: [mit gewähltem Platz](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html)
+Vorschau: [mit gewähltem Bereich](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html)
 
 ## Buchungsliste für das Team
 

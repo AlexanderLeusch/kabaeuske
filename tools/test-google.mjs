@@ -12,8 +12,8 @@ const { seasonWorkbook, packNote } = require('../js/gaesteliste.js');
 const created = Date.UTC(2026, 8, 1, 17, 5) / 1000; // 19:05 Uhr in Neuss
 const bookings = {
   '2026-10-10': [
-    { id: '1', name: 'Anna Muster', booker: 'Petra Muster', seat: null, group: 'Gruppe 1', created, note: packNote({ mit: ['Gabi Roth'], bereich: 'vorne', verein: 'Kegelclub' }, 'Geburtstag') },
-    { id: '2', name: 'Ben Muster', booker: 'Petra Muster', seat: null, group: 'Gruppe 1', created, note: 'Wünsche: vorne' },
+    { id: '1', name: 'Anna Muster', booker: 'Petra Muster', seat: null, group: 'Gruppe 1', created, note: packNote({ zone: 'Empore 2', mit: ['Gabi Roth'], verein: 'Kegelclub' }, 'Geburtstag') },
+    { id: '2', name: 'Ben Muster', booker: 'Petra Muster', seat: null, group: 'Gruppe 1', created, note: 'Wünsche: Bereich Empore 2' },
     { id: '3', name: 'Rosa Klein', booker: '', seat: '12-3', group: '', created, note: '=IMPORTXML("https://example.com")' }
   ]
 };

@@ -44,11 +44,12 @@ for (const [names, ...rest] of [
   [['Karin von der Heide', 'Max von der Heide'], { stufenlos: true }],
   [['Lea Sommer', 'Tim Sommer'], { verein: 'Tennis 09' }],
   [['Ole Winter'], { verein: 'tennis 09', mit: ['Karin von der Heide'] }],
-  [['Rosa Klein', 'Emil Klein'], {}, '', ['12-3', '12-4']]
+  [['Rosa Klein', 'Emil Klein'], {}, '', ['12-3', '12-4']],
+  [['Nora Feld', 'Jan Feld'], { zone: 'Empore 3', mit: ['Lea Sommer'] }, 'Torte']
 ]) assert.equal((await book(names, ...rest)).status, 201, names[0]);
 
 const rows = await (await worker.fetch(new Request(url('admin'), { headers: { 'X-Booking-Key': 'test' } }), env)).json();
-assert.equal(rows.length, 13);
+assert.equal(rows.length, 15);
 assert.doesNotMatch(await (await worker.fetch(new Request(url('tickets')), env)).text(), /Becker|Kegelclub/, 'Namen sind nicht öffentlich');
 
 assert.ok(rows.every(r => Math.abs(r.created - Date.now() / 1000) < 60), 'Buchungszeit fehlt');

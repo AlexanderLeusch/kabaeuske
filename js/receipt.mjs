@@ -16,6 +16,9 @@ export function readCode(text) {
   return shortCode.test(code) ? code : null;
 }
 
+// Gewählter Bereich aus dem Hinweisfeld. Er steht dort immer an erster Stelle.
+export const readZone = note => /^Wünsche: Bereich (Parkett|Empore [1-3])(?=;| \||$)/.exec(note || '')?.[1] || null;
+
 export function deadline(show) {
   const day = new Date(show+'T12:00Z');
   const time = show === '2026-09-28' ? '14:30' : day.getUTCDay()===0 ? '17:00' : '20:00';
@@ -27,11 +30,11 @@ export function deadline(show) {
   return {time,until:nominal-offset*3600000,label:local.split('-').reverse().join('.')+' um '+time+' Uhr'};
 }
 
-export function confirmation({name, seat, seats = [seat], names, id}, show) {
+export function confirmation({name, seat, seats = [seat], names, id, zone}, show) {
   const date = show.split('-').reverse().join('.');
   const {time,label} = deadline(show);
   const count = seats.length;
-  const place = seat ? seats.map(key=>'Tisch '+key.split('-')[0]+' · Platz '+key.split('-')[1]).join(', ') : 'Zuteilung durch das Theater';
+  const place = seat ? seats.map(key=>'Tisch '+key.split('-')[0]+' · Platz '+key.split('-')[1]).join(', ') : zone ? zone+' · Tisch folgt' : 'Zuteilung durch das Theater';
   const cards = count === 1 ? '1 Karte' : count+' Karten';
   const weekday = ['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'][new Date(show+'T12:00Z').getUTCDay()];
   const fact = (title,value,width) => `<td width="${width}" valign="top" style="padding:0 8px 0 0;color:#fff"><div style="font-size:11px;letter-spacing:1px;color:#f5d399;font-weight:bold">${title}</div><div style="font-size:18px;line-height:1.35;font-weight:bold;white-space:nowrap">${value}</div></td>`;
@@ -55,10 +58,10 @@ export function confirmation({name, seat, seats = [seat], names, id}, show) {
 <tr><td style="padding:24px">
 <strong style="color:#922366">Testbetrieb · Keine gültige Eintrittskarte</strong>
 <p>Guten Tag${name?' '+escapeHTML(name.trim()):''},</p>
-<p>vielen Dank für Ihre Reservierung beim Kabäuske! ${seat ? (count===1?'Wir haben Ihren Wunschplatz für Sie vorgemerkt.':'Wir haben Ihre Wunschplätze für Sie vorgemerkt.') : 'Wir haben '+cards+' für Sie vorgemerkt. Unser Team übernimmt die Platzvergabe.'}</p>
+<p>vielen Dank für Ihre Reservierung beim Kabäuske! ${seat ? (count===1?'Wir haben Ihren Wunschplatz für Sie vorgemerkt.':'Wir haben Ihre Wunschplätze für Sie vorgemerkt.') : 'Wir haben '+cards+(zone ? (zone==='Parkett' ? ' im Parkett' : ' auf der '+zone) : '')+' für Sie vorgemerkt. '+(zone ? 'Unser Team teilt Ihnen dort den Tisch zu.' : 'Unser Team übernimmt die Platzvergabe.')}</p>
 <div style="background:#fbf2f8;border:1px solid #ead3e3;border-radius:14px;padding:18px">
 <strong style="color:#762155;font-size:19px">${escapeHTML(date)} · ${time} Uhr</strong>
-<div style="font-size:18px;font-weight:bold;margin:5px 0 12px">${names ? names.map((guest,i)=>escapeHTML(guest)+' · '+(seats[i]?'Tisch '+escapeHTML(seats[i].replace('-',' · Platz ')):'Platz folgt')).join('<br>') : escapeHTML(place)}</div>
+<div style="font-size:18px;font-weight:bold;margin:5px 0 12px">${names ? names.map((guest,i)=>escapeHTML(guest)+' · '+(seats[i]?'Tisch '+escapeHTML(seats[i].replace('-',' · Platz ')):zone ? zone+' · Tisch folgt' : 'Platz folgt')).join('<br>') : escapeHTML(place)}</div>
 Pastor-Bouwmans-Haus<br>Pastor-Doppelfeld-Platz 3, 41466 Neuss
 <div style="border-top:1px dashed #bb93ae;margin-top:14px;padding-top:12px">${cards} für Erwachsene · <b>${12*count},00 €</b></div>
 </div>

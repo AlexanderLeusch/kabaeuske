@@ -1,11 +1,12 @@
 (() => {
   'use strict';
-  const template = import('./receipt.mjs?v=20261224a').catch(()=>null);
+  const template = import('./receipt.mjs?v=20261226a').catch(()=>null);
   const {request} = KabSeason;
   const el = id => document.getElementById(id);
   const event = el('performance');
   const tables = KabParse.defaultTables();
-  let receiptURL, table = 1, selected = [], fixed = true, inventory = null, pending = null, sending = false;
+  const zones = [...new Set(tables.map(t => t.bereich))].reverse();
+  let receiptURL, zone = null, fixed = true, inventory = null, pending = null, sending = false;
   const message = text => { el('booking-error').textContent = text; };
   const labels = new Map([...event.options].map(opt => [opt.value,opt.text]));
   const date = () => labels.get(event.value);
@@ -30,50 +31,40 @@
   event.querySelector('[value="2026-09-28"]').text += ' · Noch nicht buchbar';
   const post = data => request('/tickets',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
   const quantity = el('quantity'), note = el('note');
-  const labelSeat = key => 'Tisch '+key.split('-')[0]+' · Platz '+key.split('-')[1];
   const list = id => el(id).value.split(/[,;]+/).map(v=>v.trim()).filter(Boolean);
   // Die Wünsche reisen im Hinweisfeld mit, siehe gaesteliste.js.
   function fullNote() {
-    const seating = fixed ? {} : {mit:list('with'),nicht:list('without'),bereich:el('zone').value,rand:el('edge').checked,verein:el('club').value.trim()};
-    return KabGaesteliste.packNote({...seating,stufenlos:el('step-free').checked},note.value.trim());
+    return KabGaesteliste.packNote({zone:fixed && zone,mit:list('with'),nicht:list('without'),bereich:fixed ? '' : el('zone').value,rand:el('edge').checked,verein:el('club').value.trim(),stufenlos:el('step-free').checked},note.value.trim());
   }
   function checkWishes() {
     for (const id of ['with','without']) {
-      const names = fixed ? [] : list(id);
+      const names = list(id);
       el(id).setCustomValidity(names.length > 3 ? 'Bitte höchstens drei Namen eintragen.' :
         names.some(v=>!/^\p{L}[\p{L}\p{M} .'’&-]*$/u.test(v)) ? 'Bitte nur Namen eintragen, getrennt durch Kommas.' : '');
     }
-    el('club').setCustomValidity(fixed || /^[\p{L}\p{M}\p{N} .'’&-]*$/u.test(el('club').value) ? '' : 'Bitte nur Buchstaben, Ziffern und einfache Zeichen verwenden.');
+    el('club').setCustomValidity(/^[\p{L}\p{M}\p{N} .'’&-]*$/u.test(el('club').value) ? '' : 'Bitte nur Buchstaben, Ziffern und einfache Zeichen verwenden.');
     // Stufenlos ist nur das Parkett. Ein widersprüchlicher Bereich entfällt.
     const free = el('step-free').checked;
     for (const opt of el('zone').options) opt.disabled = free && ['hinten','empore'].includes(opt.value);
     if (el('zone').selectedOptions[0].disabled) el('zone').value = '';
-    const high = free && fixed && selected.some(key=>Number(key.split('-')[0]) > 5);
-    el('step-free').setCustomValidity(high ? 'Mindestens ein gewählter Platz liegt auf einer Empore und ist nur über Stufen erreichbar. Bitte wähle Plätze an Tisch 1 bis 5.' : '');
+    const high = free && fixed && zone && zone !== 'Parkett';
+    el('step-free').setCustomValidity(high ? 'Die '+zone+' ist nur über Stufen erreichbar. Bitte wähle das Parkett.' : '');
     const over = fullNote().length - KabGaesteliste.NOTE_LIMIT;
     note.setCustomValidity(over > 0 ? 'Wünsche und Hinweis sind zusammen '+over+' Zeichen zu lang. Bitte kürzen.' : '');
   }
-  // Schritt 1: Termin, Personen und Art. Schritt 2: Platzwahl. Schritt 3: Namen und E-Mail.
+  // Schritt 1: Termin, Personen und Art. Schritt 2: Bereich. Schritt 3: Namen und E-Mail.
   let started = false, ready = false;
   const senior = () => event.value === '2026-09-28';
   const past = () => started && fixed && !senior() && ['#platz','#angaben'].includes(location.hash);
   function render() {
     const picking = past();
     const count = Number(quantity.value);
+    const own = fixed && zone;
     const groupMode = !!inventory?.groups;
     quantity.disabled = note.disabled = sending || !groupMode;
     // Größere Gruppen erst anbieten, wenn der Buchungsdienst sie annimmt.
     for (const opt of quantity.options) opt.hidden = opt.disabled = +opt.value > (inventory?.maxGroup || 8);
     el('total').textContent = (12*count).toFixed(2).replace('.',',')+' €';
-    el('selection').textContent = count>1 ? selected.length+' von '+count+' Plätzen ausgewählt. ' : '';
-    selected.forEach(key=>{
-      const remove=document.createElement('button');
-      remove.type='button';
-      remove.textContent=labelSeat(key)+' ×';
-      remove.setAttribute('aria-label',labelSeat(key)+' entfernen');
-      remove.onclick=()=>{ if (!sending) { selected=selected.filter(v=>v!==key); render(); } };
-      el('selection').append(remove);
-    });
     const blocked = senior();
     el('setup').hidden = picking;
     el('pick').hidden = !picking;
@@ -88,47 +79,29 @@
     el('conditions').hidden = blocked;
     el('mail-field').hidden = blocked;
     el('mail-status').textContent = inventory?.mail ? 'Wir senden dir die Kabäuske-Bestätigung an diese Adresse.' : 'Der E-Mail-Versand ist gerade nicht verbunden. Deine Reservierung funktioniert trotzdem. Bitte speichere die Bestätigung im nächsten Schritt.';
-    el('wishes').hidden = fixed;
+    el('zone-field').hidden = fixed;
     checkWishes();
 
     el('date-label').textContent = date();
     const participants = count===1 ? '1 Person' : count+' Personen';
     el('summary').textContent = blocked ? 'Seniorenvorstellung · Buchung noch nicht freigeschaltet' :
-      participants+' · '+(fixed ? (selected.map(labelSeat).join(', ') || (picking ? 'Bitte Platz wählen' : 'Platzwahl im nächsten Schritt')) : 'Platzvergabe durch das Team');
-    el('submit-ticket').textContent = blocked ? 'Noch nicht buchbar' : fixed && !picking ? 'Weiter zur Platzwahl →' : 'Weiter zu den Angaben →';
-    el('submit-ticket').disabled = blocked || sending || !inventory?.free || inventory.free < count || (picking && selected.length !== count) || (!groupMode && count>1);
+      participants+' · '+(fixed ? (own || (picking ? 'Bitte Bereich wählen' : 'Bereich im nächsten Schritt')) : 'Platzvergabe durch das Team');
+    el('submit-ticket').textContent = blocked ? 'Noch nicht buchbar' : fixed && !picking ? 'Weiter zum Saal →' : 'Weiter zu den Angaben →';
+    el('submit-ticket').disabled = blocked || sending || !inventory?.free || inventory.free < count || (picking && !fits()) || (!groupMode && count>1);
     if (!inventory) return;
     el('available').textContent = blocked ? 'Noch nicht buchbar' : inventory.free ? inventory.free + ' von 136 Tickets verfügbar'+(count>inventory.free?' · Bitte Personenzahl reduzieren':'') : 'Ausgebucht';
-    const rows = [...new Set(tables.map(t => t.bereich))].reverse();
-    const countLabel = n => `<small class="free-count${n ? '' : ' full'}">${n ? n+' frei' : 'Voll'}</small>`;
-    el('mini-room').innerHTML = rows.map(zone => {
-      let zoneFree = 0;
-      const buttons = tables.filter(t => t.bereich === zone).map(t => {
-        const occupied = new Set();
-        for (let n=1; n<=t.cap; n++) if (unavailable(t.nr,n)) occupied.add(n);
-        const free = t.cap - occupied.size;
-        zoneFree += free;
-        return `<button aria-label="Tisch ${t.nr}, ${free} frei" data-t="${t.nr}" aria-pressed="${table===t.nr}" ${free?'':'disabled'}>
-          ${KabFurniture.tischSvg(t,occupied,true)}${countLabel(free)}
-        </button>`;
-      }).join('');
-      return `<div><span>${zone}${countLabel(zoneFree)}</span>${buttons}</div>`;
+    el('mini-room').innerHTML = zones.map(name => {
+      const free = zoneFree(name), short = free != null && free < count;
+      const status = free == null ? '' : free ? free+' frei' : 'Voll';
+      const seats = tables.filter(t => t.bereich === name).map(t =>
+        `<i data-t="${t.nr}">${KabFurniture.tischSvg({...t,nr:''})}</i>`).join('');
+      return `<button type="button" data-zone="${name}" aria-pressed="${zone===name}" aria-label="${name}${status && ', '+status}${short && free ? ', zu wenig für '+count+' Personen' : ''}" ${short || !inventory.free ? 'disabled' : ''}>
+        <span class="zone-name">${name}<small class="free-count${free === 0 ? ' full' : ''}">${status}</small></span><span class="zone-tables">${seats}</span></button>`;
     }).join('');
-    el('seat-heading').textContent = 'Tisch ' + table + ' · Platz wählen';
-    const cap = tables[table-1].cap;
-    const chairs = Array.from({length:cap},(_,i) => {
-      const n = i+1, full = unavailable(table,n);
-      const status = full ? 'Belegt' : 'Verfügbar';
-      return `<button aria-label="Platz ${n}, ${status}" data-seat="${n}" aria-pressed="${selected.includes(table+'-'+n)}" ${full?'disabled':''}>
-        <span class="chair-icon"><svg viewBox="0 0 30 34" aria-hidden="true"><use href="#wood-chair" x="15" y="1"/></svg><b>${n}</b></span>
-        <span class="chair-status">${status}</span>
-      </button>`;
-    });
-    el('chairs').innerHTML = '<div>'+chairs.slice(0,3).join('')+'</div><div>'+chairs[3]+'<strong>'+KabFurniture.tischSvg({nr:table,cap:0})+'</strong>'+(cap===8?chairs[4]:'<span></span>')+'</div><div>'+chairs.slice(-3).join('')+'</div>';
   }
-  function unavailable(nr,n) {
-    return !inventory.free || inventory.taken.includes(nr+'-'+n);
-  }
+  // Ältere Fassungen des Buchungsdienstes melden keine Zahlen je Bereich.
+  const zoneFree = name => inventory.zones?.[name];
+  const fits = () => zone && inventory.free >= Number(quantity.value) && !(zoneFree(zone) < Number(quantity.value));
   let revision = 0;
   async function refresh() {
     const r = ++revision;
@@ -136,7 +109,6 @@
     counts.delete(opt.value);
     inventory = null;
     el('available').textContent = 'Verfügbarkeit wird geprüft …';
-    el('chairs').replaceChildren();
     el('mini-room').replaceChildren();
     render();
     try {
@@ -144,7 +116,7 @@
       if (r !== revision) return;
       inventory = data;
       if (opt.value !== '2026-09-28') updateCount(opt,data.free);
-      selected = selected.filter(key=>!data.taken.includes(key));
+      if (!fits()) zone = null;
       render();
     } catch {
       if (r === revision && opt.value !== '2026-09-28') updateCount(opt,null);
@@ -155,26 +127,25 @@
   const PAUSE = 30000;
   let lastPoll = Date.now(), lastCounts = Date.now();
   async function poll() {
-    // Nach einer Buchung ohne Antwort könnte der belegte Platz der eigene sein. Dann nicht eingreifen.
+    // Nach einer Buchung ohne Antwort könnten die belegten Plätze die eigenen sein. Dann nicht eingreifen.
     if (document.hidden || sending || pending) return;
     lastPoll = Date.now();
     const r = revision;
     const data = await request('/tickets').catch(()=>null);
     if (!data || r !== revision || sending || pending) return;
     if (JSON.stringify(data) === JSON.stringify(inventory)) return;
-    const lost = selected.filter(key=>data.taken.includes(key));
     const count = Number(quantity.value);
     inventory = data;
     if (!senior()) updateCount(event.selectedOptions[0],data.free);
-    selected = selected.filter(key=>!lost.includes(key));
-    const active = document.activeElement, {t,seat} = active?.dataset || {};
-    const area = active?.closest?.('#mini-room, #chairs')?.id;
+    const lost = zone && !fits() ? zone : null;
+    if (lost) zone = null;
+    const active = document.activeElement?.closest?.('#mini-room') && document.activeElement.dataset.zone;
     render();
-    if (area) el(area).querySelector(t ? '[data-t="'+t+'"]' : '[data-seat="'+seat+'"]')?.focus({preventScroll:true});
+    if (active) el('mini-room').querySelector('[data-zone="'+active+'"]').focus({preventScroll:true});
     const short = data.free < count;
-    if (lost.length) message(lost.map(labelSeat).join(', ')+(lost.length>1?' wurden':' wurde')+' gerade von jemand anderem gebucht. Bitte wähle neu.');
+    if (lost && !short) message('Im Bereich „'+lost+'“ sind gerade nicht mehr genug Plätze frei. Bitte wähle neu.');
     else if (short && ready) message('Für diese Vorstellung sind nicht mehr genug Plätze frei. Bitte wähle neu.');
-    if (ready && (lost.length || short)) {ready=false; location.hash=fixed && data.free ? 'platz' : 'buchung';}
+    if (ready && (lost || short)) {ready=false; location.hash=fixed && data.free ? 'platz' : 'buchung';}
   }
   function watch() {
     if (document.hidden) return;
@@ -197,10 +168,10 @@
   checkDeadline();
   event.onchange = () => {
     checkDeadline();
-    selected = []; table = 1; message(''); refresh();
+    zone = null; message(''); refresh();
   };
   quantity.onchange = () => {
-    selected = selected.slice(0,Number(quantity.value));
+    if (inventory && !fits()) zone = null;
     message(''); render();
   };
   el('refresh').onclick = () => { refresh(); loadCounts(); };
@@ -208,22 +179,10 @@
     fixed = input.value === 'fixed'; render();
   });
   el('mini-room').onclick = e => {
-    if (!e.target.dataset.t) return;
-    if (sending) return;
-    table = Number(e.target.dataset.t); if (+quantity.value===1) selected=[]; render();
+    const button = e.target.closest('button');
+    if (!button || sending) return;
+    zone = button.dataset.zone; message(''); render();
     el('mini-room').querySelector('[aria-pressed=true]').focus({preventScroll:true});
-  };
-  el('chairs').onclick = e => {
-    if (!e.target.dataset.seat) return;
-    if (sending) return;
-    const key = table+'-'+e.target.dataset.seat;
-    message('');
-    if (selected.includes(key)) selected=selected.filter(v=>v!==key);
-    else if (+quantity.value===1) selected=[key];
-    else if (selected.length < Number(quantity.value)) selected.push(key);
-    else return message('Bitte zuerst einen gewählten Platz abwählen oder die Personenzahl erhöhen.');
-    render();
-    el('chairs').querySelector('[data-seat="'+e.target.dataset.seat+'"]').focus({preventScroll:true});
   };
   const checkout=el('checkout-form');
   function page() {
@@ -266,8 +225,8 @@
     el('guest-names').replaceChildren();
     for(let i=0;i<Number(quantity.value);i++){
       const label=document.createElement('label'), input=document.createElement('input');
-      const key=fixed ? selected[i] : 'guest-'+i;
-      label.textContent=fixed ? labelSeat(key) : 'Gast '+(i+1)+' · spätere Zuteilung';
+      const key='guest-'+i;
+      label.textContent='Gast '+(i+1);
       input.dataset.key=key;
       input.value=previous.get(key)||'';
       input.required=true; input.maxLength=70; input.placeholder='Vor- und Nachname';
@@ -276,7 +235,7 @@
     }
     copyBooker();
     el('checkout-date').textContent=date();
-    el('checkout-total').textContent=quantity.selectedOptions[0].text+' · Eintritt vor Ort '+el('total').textContent;
+    el('checkout-total').textContent=quantity.selectedOptions[0].text+(fixed ? ' · '+zone : '')+' · Eintritt vor Ort '+el('total').textContent;
     el('checkout-deadline').textContent=el('cancel-info').textContent;
     el('checkout-error').textContent='';
     ready=true;
@@ -298,8 +257,8 @@
       el('checkout-error').textContent='Bitte gib für jede Person Vor- und Nachnamen ein.';
       return;
     }
-    const seats = fixed ? [...selected] : Array(Number(quantity.value)).fill(null);
-    const chosen = seats[0];
+    // Einzelne Stühle vergibt das Team. Der Bereich steht im Hinweis und wird vom Dienst geprüft.
+    const seats = Array(Number(quantity.value)).fill(null);
     const hint = fullNote();
     const email = el('email').value.trim();
     const signature = JSON.stringify([event.value,seats,hint,email,booker,names]);
@@ -316,7 +275,7 @@
     const info = date()+' · '+el('summary').textContent;
     message('');
     try {
-      const result = await post({id:pending.id,email,booker,names,terms:"reservation-only-test",seat:chosen,seats,note:hint});
+      const result = await post({id:pending.id,email,booker,names,terms:"reservation-only-test",seat:null,seats,note:hint});
       el('confirmation').textContent = info;
       el('receipt').hidden = false;
       el('booking-id').textContent = el('code').value = result.id;
@@ -327,7 +286,7 @@
         result.mail === 'accepted' ? 'Bestätigung an den Versanddienst übergeben.' :
         result.mail === 'duplicate' ? 'Diese Reservierung war bereits gespeichert. Bitte die Bestätigung hier speichern.' :
         'Die E-Mail konnte nicht versendet werden. Bitte die Bestätigung hier speichern.';
-      pending = null; selected=[]; note.value=''; quantity.value='1';
+      pending = null; zone=null; note.value=''; quantity.value='1';
       checkout.reset();
       el('guest-names').replaceChildren();
       ready=started=false;
@@ -337,7 +296,7 @@
       // Abgelehnte Buchungen sind nicht gespeichert.
       if (['400','409'].includes(err.message)) pending = null;
       if (err.message==='409') {
-        message('Die gewählten Plätze sind nicht mehr gemeinsam verfügbar. Bitte prüfe die Auswahl.');
+        message(fixed ? 'Im gewählten Bereich sind nicht mehr genug Plätze frei. Bitte prüfe die Auswahl.' : 'Es sind nicht mehr genug Plätze frei. Bitte prüfe die Auswahl.');
         ready=false; location.hash=fixed?'platz':'buchung';
       } else {
         el('checkout-error').textContent=err.message==='400'?'Bitte prüfe die Namen und die E-Mail-Adresse.':'Keine Bestätigung erhalten. Bitte mit denselben Daten erneut versuchen.';

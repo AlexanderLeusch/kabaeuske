@@ -5,14 +5,14 @@
   const bookTab = document.querySelector('[data-view="buchung"]');
   const steps = [
     ['Vorstellung wählen','Wähle im Reiter „Buchung“ einen Termin. Die Zahl der verfügbaren Tickets gilt nur für diese Vorstellung.','<b>10. OKT</b><span>Samstag · 20 Uhr</span>'],
-    ['Personen und Art wählen','Wähle eine bis zehn Personen. Mit „Platz selbst wählen“ bestimmst du im nächsten Schritt Tisch und Stuhl. Bei „Nur Ticket reservieren“ übernimmt das Theater die Platzvergabe später.','<div class="guide-table">'+KabFurniture.tischSvg({nr:4,cap:8})+'</div>'],
-    ['Deinen Stuhl auswählen','Klicke auf „Weiter zur Platzwahl“. Dort klickst du zuerst auf den Tisch und dann auf eine Stuhlnummer. Grün bedeutet frei, Rot bedeutet belegt. Mit „Alle Tische“ kommst du zurück. Über „Plan“ wechselst du zur Übersicht in 2D. Deine Auswahl ist violett markiert. Bei einem flexiblen Ticket entfällt dieser Schritt.','<svg viewBox="0 0 30 34" width="54" aria-hidden="true"><use href="#wood-chair" x="15" y="1"/></svg><span>Tisch 4 · Platz 6</span>'],
-    ['Angaben prüfen','Prüfe Termin und Platz. Klicke auf „Weiter zu den Angaben“. Trage deine E-Mail-Adresse und die fiktiven Vor- und Nachnamen aller Gäste ein. Ohne festen Platz kannst du angeben, mit wem ihr sitzen möchtet und welcher Bereich euch gefällt. Klicke auf „Zahlungspflichtig reservieren“. Die Reservierung ist verbindlich, den Eintritt zahlst du vor Ort. Nichterscheinen wird als No-Show vermerkt. Im Testbetrieb zahlst du nichts.','<b>12,00 €</b><span>Vor Ort · bar oder Karte</span>'],
+    ['Personen und Art wählen','Wähle eine bis zehn Personen. Mit „Bereich selbst wählen“ entscheidest du im nächsten Schritt zwischen Parkett und Empore. Bei „Nur Ticket reservieren“ sucht das Theater auch den Bereich für euch aus.','<div class="guide-table">'+KabFurniture.tischSvg({nr:4,cap:8})+'</div>'],
+    ['Parkett oder Empore wählen','Klicke auf „Weiter zum Saal“ und dann auf das Parkett oder eine der drei Emporen. Überall steht, wie viele Plätze frei sind. Deine Auswahl ist violett markiert. Der „Bühnenblick“ zeigt die Aussicht, „Plan“ die Übersicht in 2D. Den Tisch teilt euch das Team in diesem Bereich zu. Nur das Parkett ist ohne Stufen erreichbar. Bei „Nur Ticket“ entfällt dieser Schritt.','<svg viewBox="0 0 30 34" width="54" aria-hidden="true"><use href="#wood-chair" x="15" y="1"/></svg><span>Empore 2</span>'],
+    ['Angaben prüfen','Prüfe Termin und Bereich. Klicke auf „Weiter zu den Angaben“. Trage deine E-Mail-Adresse und die fiktiven Vor- und Nachnamen aller Gäste ein. Du kannst angeben, mit wem ihr am Tisch sitzen möchtet. Klicke auf „Zahlungspflichtig reservieren“. Die Reservierung ist verbindlich, den Eintritt zahlst du vor Ort. Nichterscheinen wird als No-Show vermerkt. Im Testbetrieb zahlst du nichts.','<b>12,00 €</b><span>Vor Ort · bar oder Karte</span>'],
     ['Bestätigung sichern','Erst die Bestätigung sichert deine Buchung. Sie geht an deine E-Mail-Adresse. Speichere sie zusätzlich direkt auf der Seite. Bis 14 Tage vor Beginn kannst du mit deinem Code die gesamte Reservierung stornieren. Für 2026 ist diese Frist abgelaufen.','<b>✓</b><span>Bestätigung</span>']
   ];
   const films = [
-    ['platz-selbst-waehlen','Platz selbst wählen','Mit Tisch, Stuhl und Bühnenblick · 1 Minute'],
-    ['nur-ticket','Nur Ticket reservieren','Wünsche angeben, wir teilen den Platz zu · 1 Minute']
+    ['bereich-waehlen','Bereich selbst wählen','Parkett oder Empore, mit Bühnenblick · 1 Minute'],
+    ['nur-ticket','Nur Ticket reservieren','Wünsche angeben, wir teilen Bereich und Tisch zu · 1 Minute']
   ];
   panel.querySelector('h1').textContent = 'Buchungen in ' + steps.length + ' Schritten';
   panel.querySelector('.intro-text p').textContent = 'Von der Auswahl deiner Vorstellung bis zur Reservierungsbestätigung.';

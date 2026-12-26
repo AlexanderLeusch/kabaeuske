@@ -1,4 +1,4 @@
-import {deadline,shortCode} from '../js/receipt.mjs';
+import {deadline,shortCode,readZone} from '../js/receipt.mjs';
 import {bridge,bridgeActive,directActive,enqueue,mailTest} from './outbox.mjs';
 import {mailEnabled,confirmation,sendReceipt} from './confirmation.mjs';
 import {validMailbox} from './gmx.mjs';
@@ -17,6 +17,14 @@ function validGuestName(value) {
   return typeof value === 'string' && value.length <= 70 &&
     /^ *\p{L}[\p{L}\p{M} .’'‐‑-]*$/u.test(value);
 }
+// Bereiche des Saals: erster und letzter Tisch, Plätze je Tisch
+const areas = {'Parkett':[1,5,8],'Empore 1':[6,10,8],'Empore 2':[11,14,7],'Empore 3':[15,18,7]};
+const areaSize = area => (areas[area][1]-areas[area][0]+1)*areas[area][2];
+const areaOf = seat => Object.keys(areas).find(area=>Number(seat.split('-')[0]) <= areas[area][1]);
+const areaSeats = Object.fromEntries(Object.entries(areas).map(([area,[from,to,chairs]])=>[area,
+  Array.from({length:(to-from+1)*chairs},(_,i)=>`'${from+Math.floor(i/chairs)}-${i%chairs+1}'`).join()]));
+// Der gewählte Bereich steht als erster Wunsch im Hinweisfeld, siehe packNote in js/gaesteliste.js.
+const rowArea = ({seat,terms}) => seat ? areaOf(seat) : terms?.startsWith('{') ? readZone(JSON.parse(terms).note) : null;
 function validSeat(seat) {
   if (seat === null) return true;
   if (typeof seat !== 'string' || !/^([1-9]|1[0-8])-[1-8]$/.test(seat)) return false;
@@ -54,8 +62,10 @@ export default {
     }
     if (path !== '/tickets') return reply({},404);
     if (req.method === 'GET') {
-      const rows = (await db.prepare('SELECT seat FROM bookings WHERE show_id=?').bind(show).all()).results;
-      return reply({groups:true,maxGroup,shortCodes:true,mail:mailEnabled(env) || await directActive(env) || await bridgeActive(env),free:capacity-rows.length, taken:rows.map(r=>r.seat).filter(Boolean)});
+      const rows = (await db.prepare('SELECT seat,terms FROM bookings WHERE show_id=?').bind(show).all()).results;
+      const free = capacity-rows.length, zones = {};
+      for (const area of Object.keys(areas)) zones[area] = Math.max(0,Math.min(free,areaSize(area)-rows.filter(r=>rowArea(r)===area).length));
+      return reply({groups:true,maxGroup,shortCodes:true,mail:mailEnabled(env) || await directActive(env) || await bridgeActive(env),free, zones, taken:rows.map(r=>r.seat).filter(Boolean)});
     }
     if (req.method !== 'POST' || !req.headers.get('content-type')?.startsWith('application/json')) return reply({},405);
     if (Number(req.headers.get('content-length')) > 8192) return reply({},413);
@@ -81,6 +91,11 @@ export default {
     if ((data.booker !== undefined || data.names !== undefined) &&
         (!validGuestName(data.booker) || !Array.isArray(data.names) ||
          data.names.length !== seats.length || !data.names.every(validGuestName))) return reply({},400);
+    const zone = readZone(note);
+    if (zone && seat !== null) return reply({},400);
+    // Wie viele Plätze die Anfrage in welchem Bereich braucht
+    const wanted = new Map();
+    for (const s of seats) { const area = s ? areaOf(s) : zone; if (area) wanted.set(area,(wanted.get(area) || 0)+1); }
     const booker = data.booker?.trim();
     const names = data.names?.map(value=>value.trim());
     // Keep legacy single-ticket rows readable without a schema migration.
@@ -91,20 +106,24 @@ export default {
       names?.[i] ?? (seats.length > 1 ? name + ' · ' + (i+1) : name),s]);
     // One statement, one snapshot. Never skip individual rows on a conflict.
     const values = rows.map(()=>'(?,?,?)').join(',');
+    // Auch der Bereich darf nicht überbucht werden. Tickets ohne Bereich zählen nur zum ganzen Saal.
+    const areaRules = [...wanted.keys()].map(area=>`
+        AND (SELECT COUNT(*) FROM bookings WHERE show_id=? AND (terms LIKE ? OR seat IN (${areaSeats[area]}))) <= ?`).join('');
+    const areaValues = [...wanted].flatMap(([area,count])=>[show,`%"note":"Wünsche: Bereich ${area}%`,areaSize(area)-count]);
     const result = await db.prepare(`
       WITH requested(id,name,seat) AS (VALUES ${values})
       INSERT INTO bookings(id,name,seat,show_id,terms)
       SELECT id,name,seat,?,? FROM requested
       WHERE (SELECT COUNT(*) FROM bookings WHERE show_id=?) <= ?
-        AND NOT EXISTS (SELECT 1 FROM bookings WHERE id=? OR (show_id=? AND seat IN (SELECT seat FROM requested)))
-    `).bind(...rows.flat(),show,terms,show,capacity-seats.length,key,show).run();
+        AND NOT EXISTS (SELECT 1 FROM bookings WHERE id=? OR (show_id=? AND seat IN (SELECT seat FROM requested)))${areaRules}
+    `).bind(...rows.flat(),show,terms,show,capacity-seats.length,key,show,...areaValues).run();
     if (!result.meta.changes) {
       const prior = await db.prepare('SELECT seat,name,terms FROM bookings WHERE (id=? OR id LIKE ?) AND show_id=? ORDER BY id')
         .bind(key,key+':%',show).all();
       if (prior.results.length !== rows.length || prior.results.some((r,i)=>
         r.name !== rows[i][1] || r.seat !== seats[i] || r.terms !== terms)) return reply({},409);
     }
-    const receipt = confirmation({id,name:booker || name,seat,seats,names},show);
+    const receipt = confirmation({id,name:booker || name,seat,seats,names,zone},show);
     let mail = 'duplicate';
     if (result.meta.changes) {
       mail = !mailEnabled(env)

@@ -128,7 +128,7 @@ function zeilen_(rows) {
       booked ? Utilities.formatDate(booked,ZONE,'dd.MM.yyyy') : '',
       booked ? Utilities.formatDate(booked,ZONE,'HH:mm') : '',
       row.booker || row.name, row.group ? rows.filter(r => r.group === row.group).length : 1, row.name,
-      row.seat ? Number(seat[0]) : '', row.seat ? Number(seat[1]) : '', row.seat ? 'selbst gewählt' : 'Platz folgt',
+      row.seat ? Number(seat[0]) : '', row.seat ? Number(seat[1]) : '', row.seat ? 'selbst gewählt' : (/^Bereich (.+)$/.exec(hinweis_(row.note).wuensche.split('; ')[0]) || [])[1] || 'Platz folgt',
       note.wuensche, note.verein, note.hinweis, PREIS
     ];
   });

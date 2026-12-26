@@ -1,6 +1,6 @@
 # Kabäuske · Reservierung
 
-Stand 24. Dezember 2026 · Theaterkreis -KABÄUSKE- e. V. · Pastor-Bouwmans-Haus, Neuss-Reuschenberg
+Stand 26. Dezember 2026 · Theaterkreis -KABÄUSKE- e. V. · Pastor-Bouwmans-Haus, Neuss-Reuschenberg
 
 Dieses Projekt nimmt die Platzreservierungen der Besucher an. Die Vorbereitung des Theaterabends geschieht im [Tischplaner](https://github.com/AlexanderLeusch/kabaeuske-tischplaner), einem eigenen Projekt. Beide Bereiche nutzen dieselben Tischnummern. Online-Reservierungen zählen zentral für alle Geräte. Die eigentliche Tischplanung findet auf dem Gerät des Teams statt.
 
@@ -19,15 +19,17 @@ Die Reservierung ist verbindlich und verpflichtet zur Zahlung des Eintritts für
 
 ## 2. So reservieren Gäste
 
-1. **Vorstellung wählen.** Das Auswahlfeld zeigt den Bestand je Termin. Der gewählte Termin erneuert sich bei offener Seite alle 30 Sekunden von selbst, die übrigen alle fünf Minuten. Wird ein markierter Platz inzwischen vergeben, erscheint ein Hinweis. „Aktualisieren“ lädt alle Zahlen sofort neu.
-2. **Eine bis zehn Personen angeben.** Wer selbst wählen möchte, kommt über „Weiter zur Platzwahl“ zum Saal und markiert dort pro Person einen nummerierten Stuhl. Vorher sind Saal und Bühnenblick nicht zu sehen. Die Gruppe darf sich auf mehrere Tische verteilen. Bei „Nur Ticket reservieren“ übernimmt das Team die Zuteilung später.
-3. **Auswahl prüfen.** Grün bedeutet verfügbar, Rot belegt. Eine Bitte um stufenlosen Zugang muss das Team prüfen. Sie garantiert keinen bestimmten Platz. Keine Gesundheitsdaten eingeben.
-4. **Weiter zu den Angaben.** Auf einer eigenen Seite stehen Felder für die buchende Person und jeden Gast sowie die Pflichtangabe der E-Mail-Adresse. Ohne feste Platzwahl folgen Wünsche für die Tischplanung (Tischnachbarn, Verein, Bereich, Rand). Ein Platz ohne Stufen und ein Hinweis lassen sich immer angeben. Erst „Zahlungspflichtig reservieren“ übermittelt die Reservierung.
-5. **Bestätigung speichern.** Die Bestätigungsseite bietet einen HTML-Download mit den Plätzen oder dem Hinweis zur späteren Vergabe. Den gemeinsamen Stornocode vertraulich aufbewahren. Bei einem E-Mail-Problem die gespeicherte Bestätigung nutzen.
+1. **Vorstellung wählen.** Das Auswahlfeld zeigt den Bestand je Termin. Der gewählte Termin erneuert sich bei offener Seite alle 30 Sekunden von selbst, die übrigen alle fünf Minuten. Reichen die Plätze im gewählten Bereich nicht mehr, erscheint ein Hinweis. „Aktualisieren“ lädt alle Zahlen sofort neu.
+2. **Eine bis zehn Personen angeben.** Bei „Bereich selbst wählen“ führt „Weiter zum Saal“ zur Auswahl zwischen Parkett und den Emporen 1 bis 3. Einzelne Tische und Stühle sind seit dem 26. Dezember 2026 nicht mehr wählbar, die vergibt das Team. Bei „Nur Ticket reservieren“ sucht das Team auch den Bereich aus.
+3. **Auswahl prüfen.** Jeder Bereich zeigt seine freien Plätze. Reichen sie für die Gruppe nicht, ist er gesperrt. Nur das Parkett ist ohne Stufen erreichbar. Eine Bitte um stufenlosen Zugang muss das Team prüfen. Keine Gesundheitsdaten eingeben.
+4. **Weiter zu den Angaben.** Auf einer eigenen Seite stehen Felder für die buchende Person und jeden Gast sowie die Pflichtangabe der E-Mail-Adresse. Danach folgen Wünsche für die Tischplanung (Tischnachbarn, Verein, Rand und ohne Bereichswahl auch der bevorzugte Bereich). Ein Platz ohne Stufen und ein Hinweis lassen sich immer angeben. Erst „Zahlungspflichtig reservieren“ übermittelt die Reservierung.
+5. **Bestätigung speichern.** Die Bestätigungsseite bietet einen HTML-Download mit dem Bereich oder dem Hinweis zur späteren Vergabe. Den gemeinsamen Stornocode vertraulich aufbewahren. Bei einem E-Mail-Problem die gespeicherte Bestätigung nutzen.
 
-### Wenn zwei Personen denselben Stuhl wählen
+### Wenn ein Bereich knapp wird
 
-Die Auswahl im Browser hält keinen Platz frei. Wenn zwei Gruppen gleichzeitig Tisch 4, Platz 6 für dieselbe Vorstellung anfragen, erhält die erste erfolgreich gespeicherte Gruppe den Platz. Die andere bekommt einen Hinweis und muss neu wählen. Es entsteht keine Teilreservierung. Flexible Tickets reduzieren sofort die Gesamtzahl verfügbarer Karten. Darum können mehr einzelne Stühle frei aussehen, als noch Karten verfügbar sind.
+Die Auswahl im Browser hält keinen Platz frei. Wenn zwei Gruppen gleichzeitig die letzten Plätze auf Empore 2 anfragen, erhält die erste erfolgreich gespeicherte Gruppe den Zuschlag. Die andere bekommt einen Hinweis und muss neu wählen. Es entsteht keine Teilreservierung. Der Buchungsdienst zählt je Bereich höchstens 40, 40, 28 und 28 Personen. Tickets ohne Bereich verringern nur die Gesamtzahl von 136. Deshalb zeigt ein Bereich nie mehr freie Plätze, als insgesamt noch Karten da sind.
+
+Der Bereich steht als erster Eintrag im Hinweisfeld, zum Beispiel „Wünsche: Bereich Empore 2; mit Gabi Roth“. So braucht die Datenbank keine neue Spalte, und auch die Google Tabelle zeigt ihn an. Feste Stühle nimmt der Dienst technisch weiter an, die Seite bietet sie nicht mehr an.
 
 ### Stornierung und Ablauf
 
@@ -67,7 +69,7 @@ Ohne WebGL steht der zweidimensionale Plan bereit. Original-Logo, Violetttöne, 
 
 GitHub Pages liefert die Oberfläche aus dem Hauptzweig main. Die Supabase Edge Function `buchung` im Projekt „Kabaeuske Reservierung“ (Frankfurt) verwaltet die Daten. Das Schema `kabaeuske` ist nicht über die Data API erreichbar. Eine Änderung auf GitHub aktualisiert den Dienst nicht automatisch. Bei einer neuen Datenbank `backend/supabase.sql` im SQL-Editor ausführen. `tools/Supabase-Einrichten.ps1` überträgt die Geheimnisse BOOKING_ADMIN und MAIL_BRIDGE_TOKEN und veröffentlicht den Dienst, nach Änderungen genügt der Schalter `-NurFunktion`. Kostenlose Projekte pausiert Supabase nach etwa sieben Tagen ohne Nutzung. Dann im Supabase-Dashboard wieder starten. schema.sql, 0001_terms.sql und 0002_outbox.sql gehören zum früheren Dienst und zu den SQLite-Tests. Niemals Schlüssel, echte Listen oder Kennwörter veröffentlichen.
 
-**Datenschutz.** Öffentlich sieht man nur Kontingente und belegte Nummern. Intern werden fiktive Namen, Gruppe, Termin, Plätze, Hinweise, Zeitpunkt, Testbedingungen und ein Prüfwert des Codes verarbeitet. Die E-Mail-Adresse wird für den Versand verwendet und nicht in der Buchungstabelle abgelegt. Hinweise fehlen bewusst in der Mail. Für Downloads, Ausdrucke und Postfächer gelten eigene Löschwege. Siehe [Datenschutz](https://alexanderleusch.github.io/kabaeuske/datenschutz.html) und [Impressum](https://alexanderleusch.github.io/kabaeuske/impressum.html).
+**Datenschutz.** Öffentlich sieht man nur Kontingente, auch je Bereich, und belegte Nummern. Intern werden fiktive Namen, Gruppe, Termin, Plätze, Hinweise, Zeitpunkt, Testbedingungen und ein Prüfwert des Codes verarbeitet. Die E-Mail-Adresse wird für den Versand verwendet und nicht in der Buchungstabelle abgelegt. Hinweise fehlen bewusst in der Mail. Für Downloads, Ausdrucke und Postfächer gelten eigene Löschwege. Siehe [Datenschutz](https://alexanderleusch.github.io/kabaeuske/datenschutz.html) und [Impressum](https://alexanderleusch.github.io/kabaeuske/impressum.html).
 
 ### Zusammenspiel mit dem Tischplaner
 
@@ -92,11 +94,11 @@ Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten un
 
 ### Erklärvideos
 
-In der Anleitung und im README stehen zwei Filme ohne Ton: Platz selbst wählen und Nur Ticket reservieren. Der dritte, Automatische Tischzuteilung, gehört zum Tischplaner. Erstellt werden alle drei hier, weil die Aufnahme beide Seiten braucht. Bei sichtbaren Änderungen an Buchung, Regeln oder Tischplaner müssen sie neu erstellt werden. Der Weg steht in `docs/WALKTHROUGH.md`.
+In der Anleitung und im README stehen zwei Filme ohne Ton: Bereich selbst wählen und Nur Ticket reservieren. Der dritte, Automatische Tischzuteilung, gehört zum Tischplaner. Erstellt werden alle drei hier, weil die Aufnahme beide Seiten braucht. Bei sichtbaren Änderungen an Buchung, Regeln oder Tischplaner müssen sie neu erstellt werden. Der Weg steht in `docs/WALKTHROUGH.md`.
 
 ## 7. Prüfen und weiterentwickeln
 
-- Mit aktuellem Node.js einschließlich node:sqlite `npm test` ausführen. Mit `node tools/serve.mjs --test` läuft der ganze Ablauf samt Tischplaner im Nachbarordner lokal mit einem Buchungsdienst im Arbeitsspeicher (Schlüssel: test). Die Tests prüfen unter anderem Gruppen, Platzkonkurrenz, Fristen, Verwaltung und Versand.
+- Mit aktuellem Node.js einschließlich node:sqlite `npm test` ausführen. Mit `node tools/serve.mjs --test` läuft der ganze Ablauf samt Tischplaner im Nachbarordner lokal mit einem Buchungsdienst im Arbeitsspeicher (Schlüssel: test). Die Tests prüfen unter anderem Gruppen, Grenzen je Bereich, Platzkonkurrenz, Fristen, Verwaltung und Versand.
 - Im Browser beide Reservierungswege, kleine Bildschirme und Bühnenblick prüfen.
 - Am 21. Dezember 2026 wurde eine Testreservierung für den 10. Oktober 2026, Tisch 4, Platz 6, zentral gespeichert. GMX nahm die Nachricht an das eigene Testpostfach an. Der Eingang wurde nicht geprüft.
 - Für 2027 Termine, Beginnzeiten, Preise, Seniorenregelung, Kontingent, Testmodus, Aufbewahrung, Kontaktadresse und Datenschutz vor der Freigabe mit dem Verein abstimmen. Testablauf nach 24 Stunden und vergangene Fristen keinesfalls unverändert übernehmen. Danach Frontend, Server, Bestätigung und Tests gemeinsam prüfen.

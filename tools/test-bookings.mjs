@@ -52,6 +52,34 @@ const call = (data, show='2026-09-25', admin) => worker.fetch(
   assert.equal((await call({id,cancel:true})).status,200);
   assert.equal(taken(),0);
 }
+// Bereichswahl: eigene Obergrenze je Bereich, ohne Tisch und Stuhl
+{
+  const show = '2026-10-02';
+  const area = (zone,n,rest='') => ({email:'bereich@example.invalid',id:crypto.randomUUID(),terms:'reservation-only-test',seat:null,seats:Array(n).fill(null),note:'Wünsche: Bereich '+zone+rest});
+  const zones = async () => (await (await call(undefined,show)).json()).zones;
+  const first = area('Empore 2',10,'; mit Gabi Roth | Torte');
+  const answer = await call(first,show);
+  assert.equal(answer.status,201);
+  assert.match((await answer.json()).html,/10 Karten auf der Empore 2 für Sie vorgemerkt/);
+  assert.equal((await zones())['Empore 2'],18);
+  assert.equal((await call(area('Empore 2',10),show)).status,201);
+  assert.equal((await call(area('Empore 2',9),show)).status,409);
+  // Zwei gleichzeitige Anfragen auf die letzten acht Plätze
+  assert.deepEqual((await Promise.all([call(area('Empore 2',8),show),call(area('Empore 2',8),show)])).map(r=>r.status).sort(),[201,409]);
+  assert.deepEqual(await zones(),{'Parkett':40,'Empore 1':40,'Empore 2':0,'Empore 3':28});
+  // Feste Stühle und Bereiche zählen gemeinsam, ein Hinweistext zählt nicht als Bereich
+  const chair = {email:'a@example.invalid',id:crypto.randomUUID(),terms:'reservation-only-test',seat:'11-1'};
+  assert.equal((await call(chair,show)).status,409);
+  assert.equal((await call({...chair,note:'Wünsche: Bereich Parkett'},show)).status,400);
+  assert.equal((await call({...area('Parkett',1),note:'"note":"Wünsche: Bereich Empore 3'},show)).status,201);
+  assert.equal((await zones())['Empore 3'],28);
+  // Tickets ohne Bereich verringern den ganzen Saal
+  for (let i=0;i<10;i++) assert.equal((await call({...area('',10),note:''},show)).status,201);
+  assert.deepEqual(await zones(),{'Parkett':7,'Empore 1':7,'Empore 2':0,'Empore 3':7});
+  assert.equal((await call({id:first.id,cancel:true},show)).status,200);
+  assert.equal((await zones())['Empore 2'],10);
+  db.exec("DELETE FROM bookings WHERE show_id='"+show+"'");
+}
 const ticket = seat => ({email:'guest@example.invalid',id:crypto.randomUUID(),terms:'reservation-only-test',name:'<Test>',seat});
 const t = ticket('4-6');
 assert.equal((await call({...t,terms:null})).status,400);
@@ -71,7 +99,7 @@ assert.match(result.html,/Testgast [A-F0-9]{8}/);
 assert.equal((await call(t)).status,201);
 assert.equal((await call(ticket(t.seat))).status,409);
 assert.equal((await call(ticket(t.seat),'2026-09-26')).status,201);
-assert.deepEqual(await (await call()).json(),{groups:true,maxGroup:10,shortCodes:true,free:135,mail:false,taken:['4-6']});
+assert.deepEqual(await (await call()).json(),{groups:true,maxGroup:10,shortCodes:true,free:135,zones:{'Parkett':39,'Empore 1':40,'Empore 2':28,'Empore 3':28},mail:false,taken:['4-6']});
 assert.equal((await call(undefined,undefined,'wrong')).status,403);
 const adminRow = (await (await call(undefined,undefined,env.BOOKING_ADMIN)).json())[0];
 assert.notEqual(adminRow.id,t.id);

@@ -29,11 +29,11 @@ try {
     if(!r.ok) console.log('seed',r.status,names[0]);
     return r.ok;
   };
-  const fixedAt=['1-1','2-3','4-1','8-5','9-1','12-1','16-2','14-1','6-2'];
+  const zones=['Parkett','Parkett','Parkett','Empore 1','Empore 1','Empore 2','Empore 3','Empore 2','Empore 1'];
   let k=0;
   const big=list.filter(g=>g.length>1), rest=[];
   for(const g of big) {
-    if(k<fixedAt.length && g.length<=4) {const [t,n]=fixedAt[k++].split('-').map(Number);await post(g,g.map((_,i)=>t+'-'+(n+i)));}
+    if(k<zones.length && g.length<=4) await post(g,null,{zone:zones[k++]});
     else rest.push(g);
   }
   let img=0;
@@ -70,14 +70,10 @@ try {
   await pick('#quantity','2');await snap('a4',T1);
   await click('#submit-ticket',7000);
   await c.ev(`document.querySelector('.hall').scrollIntoView({block:'center'});`);await sleep(500);
-  const pin=(a)=>`js:document.querySelector('[data-pin="${a}"]')`;
-  const T2={hall:'.hall',t7:pin('7-0'),sum:'.ticket',next:'#submit-ticket',view:"js:[...document.querySelectorAll('.hall button')].find(b=>/Bühnenblick/.test(b.textContent))"};
+  const pin=(a)=>`js:document.querySelector('.zone-area[data-pin="${a}"]')`;
+  const T2={hall:'.hall',e1:pin('Empore 1'),sum:'.ticket',next:'#submit-ticket',view:"js:[...document.querySelectorAll('.hall button')].find(b=>/Bühnenblick/.test(b.textContent))"};
   await snap('b1',T2);
-  await click(pin('7-0'),1200);
-  const T3={...T2,s2:pin('7-2'),s3:pin('7-3'),t7:'.hall'};
-  await snap('b2',T3);
-  await click(pin('7-2'),500);await snap('b3',T3);
-  await click(pin('7-3'),500);await snap('b4',T3);
+  await click(pin('Empore 1'),900);await snap('b2',T2);
   await click(T2.view,1200);await snap('b5',{hall:'.hall',next:'#submit-ticket',sum:'.ticket',view:T2.view});
   await click('#submit-ticket',700);
   await see('#email');await sleep(300);
