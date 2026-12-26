@@ -6,6 +6,11 @@ Dieses Dokument erklärt, was zwischen dem Klick auf „Zahlungspflichtig reserv
 
 ## Der Weg im Überblick
 
+<img src="bilder/buchungsablauf.png" width="900" alt="Ablauf in Bildern: Der Gast wählt einen Bereich, trägt Namen und E-Mail ein und reserviert. Der Buchungsdienst prüft, ob noch Platz ist. Wenn ja, wird gespeichert, sofort bestätigt und die E-Mail verschickt. Wenn nein, wählt der Gast neu. Später teilt das Team den Tisch zu.">
+
+<details>
+<summary>Technisches Diagramm für Entwickler anzeigen</summary>
+
 ```mermaid
 sequenceDiagram
   participant B as Browser des Gastes
@@ -28,6 +33,8 @@ sequenceDiagram
     S-->>B: Hinweis, nichts wurde gespeichert
   end
 ```
+
+</details>
 
 ## Schritt für Schritt
 
@@ -67,7 +74,7 @@ Der Gast sieht die Bestätigung sofort und kann sie als Datei speichern. Gleichz
 
 - Klappt der Versand nicht, bleibt die E-Mail in der Warteschlange. Der Dienst versucht es nach etwa einer Minute noch einmal. Danach stößt jeder Aufruf der Seite und jeder Abruf der Google Tabelle einen neuen Versuch an, höchstens 24 Stunden lang.
 - Lehnt GMX die Anmeldung ab, pausiert der Versand 30 Minuten, damit das Konto nicht gesperrt wird.
-- **Bei großem Andrang warten die E-Mails.** In zehn Minuten gehen höchstens 30 hinaus, die übrigen folgen der Reihe nach. Keine geht dadurch verloren. Bei 100 Buchungen auf einmal kommt die letzte E-Mail nach gut 30 Minuten.
+- **Bei großem Andrang warten die E-Mails.** In zehn Minuten gehen höchstens 30 hinaus, die übrigen folgen der Reihe nach. Keine geht dadurch verloren. Bei 100 Buchungen auf einmal kommt die letzte E-Mail nach gut 30 Minuten. Die Seite kündigt vorsichtshalber bis zu 60 Minuten an.
 - Immer nur ein Aufruf spricht mit GMX, damit nicht viele Anmeldungen gleichzeitig eingehen.
 - Je Adresse gibt es höchstens drei E-Mails in zehn Minuten. Eine vierte Buchung gilt trotzdem, bekommt aber keine E-Mail. Die Seite bittet dann, die Bestätigung zu speichern.
 - Das Fenster `GMX-Start.ps1` auf dem PC ist nur noch die Reserve.

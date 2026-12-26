@@ -78,7 +78,7 @@
     });
     el('conditions').hidden = blocked;
     el('mail-field').hidden = blocked;
-    el('mail-status').textContent = inventory?.mail ? 'Wir senden dir die Kabäuske-Bestätigung an diese Adresse.' : 'Der E-Mail-Versand ist gerade nicht verbunden. Deine Reservierung funktioniert trotzdem. Bitte speichere die Bestätigung im nächsten Schritt.';
+    el('mail-status').textContent = inventory?.mail ? 'Wir senden dir die Kabäuske-Bestätigung an diese Adresse. In Stoßzeiten kann das bis zu 60 Minuten dauern.' : 'Der E-Mail-Versand ist gerade nicht verbunden. Deine Reservierung funktioniert trotzdem. Bitte speichere die Bestätigung im nächsten Schritt.';
     el('zone-field').hidden = fixed;
     checkWishes();
 
@@ -282,7 +282,7 @@
       if (receiptURL) URL.revokeObjectURL(receiptURL);
       receiptURL = URL.createObjectURL(new Blob([result.html],{type:'text/html;charset=utf-8'}));
       el('download').href = receiptURL;
-      el('delivery').textContent = result.mail === 'queued' ? 'Die Bestätigung geht per E-Mail an '+email+'. Bei großem Andrang kann das etwas dauern. Bitte zusätzlich speichern.' :
+      el('delivery').textContent = result.mail === 'queued' ? 'Die Bestätigung geht per E-Mail an '+email+'. In Stoßzeiten kann das bis zu 60 Minuten dauern. Bitte zusätzlich speichern.' :
         result.mail === 'accepted' ? 'Bestätigung an den Versanddienst übergeben.' :
         result.mail === 'duplicate' ? 'Diese Reservierung war bereits gespeichert. Bitte die Bestätigung hier speichern.' :
         'Die E-Mail konnte nicht versendet werden. Bitte die Bestätigung hier speichern.';
