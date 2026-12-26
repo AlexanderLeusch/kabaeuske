@@ -149,11 +149,11 @@ Jede Bestätigung geht zugleich als Blindkopie an das GMX-Postfach des Theaterkr
 
 Die Regeln stehen in GMX unter **Einstellungen → Postfach organisieren → Filterregeln** und suchen zum Beispiel nach `Testreservierung für den 25.09.2026`. **Ändern sich Betreff oder Termine, müssen die Regeln mitgeändert werden.** Sonst landen die Kopien im Posteingang oder im Spam.
 
+Soll die Kopie an eine andere Adresse gehen, in Supabase unter **Edge Functions → Secrets** den Eintrag `MAIL_COPY` anlegen.
+
 ### Buchungen einer Vorstellung in Supabase ansehen
 
 Unterordner gibt es in der Datenbank nicht. Alle Buchungen stehen in der Tabelle `bookings`, der Termin in der Spalte `show_id`. Im **Table Editor** über **Filter** `show_id` gleich `2026-09-25` wählen. Zum Arbeiten ist die Google Tabelle besser, sie hat je buchbarer Vorstellung ein eigenes Blatt.
-
-Soll die Kopie an eine andere Adresse gehen, in Supabase unter **Edge Functions → Secrets** den Eintrag `MAIL_COPY` anlegen.
 
 ### Was den Versand anstößt
 
