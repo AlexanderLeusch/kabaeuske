@@ -137,8 +137,21 @@ Jede Bestätigung geht zugleich als Blindkopie an das GMX-Postfach des Theaterkr
 - **Stornierungen** fehlen. Vor einer Wiederherstellung mit der Google Tabelle abgleichen.
 - **Ohne E-Mail keine Kopie.** Das betrifft die vierte Buchung derselben Adresse in zehn Minuten und Nachrichten, die nach 24 Stunden verfallen oder deren Adresse GMX ablehnt.
 - Lehnt GMX nur die Kopie ab, etwa weil das Postfach voll ist, bekommt der Gast seine E-Mail trotzdem. Im Protokoll steht dann `Kopie abgelehnt`.
-- Ein Filter in GMX kann die Kopien in einen eigenen Ordner legen, zum Beispiel nach dem Betreff „Kabäuske · Ihre Testreservierung“.
+- **Geordnet nach Spielwochenende.** Im GMX-Postfach liegt unter „Buchungen“ ein Ordner je Wochenende. Vier Filterregeln sortieren die Kopien nach dem Datum im Betreff ein.
 - Die Kopien enthalten Stornocodes. Zugang zum Postfach haben deshalb nur Personen aus dem Team, die ihn brauchen.
+
+| Ordner unter „Buchungen“ | Vorstellungen |
+|---|---|
+| 1 - 25 bis 28 September | 25., 26., 27. und 28.09.2026 (Seniorenvorstellung, noch gesperrt) |
+| 2 - 2 bis 4 Oktober | 2., 3. und 4.10.2026 |
+| 3 - 8 bis 11 Oktober | 8., 9., 10. und 11.10.2026 |
+| 4 - 15 bis 18 Oktober | 15., 16., 17. und 18.10.2026 |
+
+Die Regeln stehen in GMX unter **Einstellungen → Postfach organisieren → Filterregeln** und suchen zum Beispiel nach `Testreservierung für den 25.09.2026`. **Ändern sich Betreff oder Termine, müssen die Regeln mitgeändert werden.** Sonst landen die Kopien im Posteingang oder im Spam.
+
+### Buchungen einer Vorstellung in Supabase ansehen
+
+Unterordner gibt es in der Datenbank nicht. Alle Buchungen stehen in der Tabelle `bookings`, der Termin in der Spalte `show_id`. Im **Table Editor** über **Filter** `show_id` gleich `2026-09-25` wählen. Zum Arbeiten ist die Google Tabelle besser, sie hat je buchbarer Vorstellung ein eigenes Blatt.
 
 Soll die Kopie an eine andere Adresse gehen, in Supabase unter **Edge Functions → Secrets** den Eintrag `MAIL_COPY` anlegen.
 
