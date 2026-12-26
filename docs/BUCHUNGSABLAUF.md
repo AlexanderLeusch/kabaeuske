@@ -70,7 +70,7 @@ Eine Gruppe wird ganz oder gar nicht gespeichert. Wollen zwei Gruppen gleichzeit
 
 ### 6. Bestätigen
 
-Der Gast sieht die Bestätigung sofort und kann sie als Datei speichern. Gleichzeitig legt der Dienst die E-Mail verschlüsselt in eine Warteschlange. Danach meldet er sich mit dem hinterlegten App-Passwort bei GMX an und verschickt sie. **Dafür muss kein PC laufen.**
+Der Gast sieht die Bestätigung sofort und kann sie als Datei speichern. Gleichzeitig legt der Dienst die E-Mail verschlüsselt in eine Warteschlange. Danach meldet er sich mit dem hinterlegten App-Passwort bei GMX an und verschickt sie. **Dafür muss kein PC laufen.** Wie das genau geht, steht unter [So funktioniert der E-Mail-Versand](#so-funktioniert-der-e-mail-versand).
 
 - Klappt der Versand nicht, bleibt die E-Mail in der Warteschlange. Der Dienst versucht es nach etwa einer Minute noch einmal. Danach stößt jeder Aufruf der Seite und jeder Abruf der Google Tabelle einen neuen Versuch an, höchstens 24 Stunden lang.
 - Lehnt GMX die Anmeldung ab, pausiert der Versand 30 Minuten, damit das Konto nicht gesperrt wird.
@@ -86,6 +86,66 @@ Termin und Code genügen. Der Dienst prüft die Frist von 14 Tagen selbst und l�
 ### 8. Übergabe an das Team
 
 Mit dem Masterschlüssel liest der [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/) die Buchungen einer Vorstellung und sucht jedem Gast einen Tisch im gebuchten Bereich. Eine Google Tabelle holt dieselben Daten alle zehn Minuten. Beide lesen nur und ändern keine Buchung.
+
+## So funktioniert der E-Mail-Versand
+
+Supabase verschickt selbst keine E-Mails. Dort läuft unser Buchungsdienst als kleines Programm, eine sogenannte Edge Function. Dieses Programm meldet sich bei GMX an, so wie es ein Mailprogramm auf dem PC tut, und übergibt die Nachricht. Absender ist das GMX-Konto des Theaterkreises.
+
+<img src="bilder/mailversand.png" width="900" alt="Versand in fünf Schritten: E-Mail schreiben, verschlüsseln, in die Warteschlange einreihen, prüfen ob gesendet werden darf, an GMX übergeben. Danach ist die E-Mail übernommen, kommt bei einer Störung zurück in die Warteschlange oder wurde wegen der Adresse abgelehnt.">
+
+### Die fünf Schritte
+
+1. **Schreiben.** [js/receipt.mjs](../js/receipt.mjs) setzt Betreff und Inhalt aus der Buchung zusammen. Dieselbe Vorlage nutzt die Seite für „Bestätigung speichern“.
+2. **Verschlüsseln.** Empfänger, Betreff und Inhalt werden mit AES-GCM verschlüsselt. Der Schlüssel wird aus dem Geheimnis `MAIL_BRIDGE_TOKEN` gebildet, das nicht in der Datenbank steht.
+3. **Einreihen.** Die Nachricht kommt in die Tabelle `bridge_jobs`. Damit ist die Anfrage des Gastes beantwortet. Mit `EdgeRuntime.waitUntil` arbeitet Supabase danach im Hintergrund weiter, der Gast wartet nicht auf GMX.
+4. **Prüfen.** Vor jeder Nachricht fragt der Dienst drei Dinge ab: Gibt es gerade eine Pause? Spricht schon ein anderer Aufruf mit GMX? Sind in den letzten zehn Minuten weniger als 30 hinausgegangen? Erst dann nimmt er die älteste Nachricht aus der Tabelle. Weil sie vor dem Senden entnommen wird, kann kein zweiter Aufruf sie noch einmal verschicken.
+5. **Übergeben.** [backend/gmx.mjs](../backend/gmx.mjs) baut eine verschlüsselte Verbindung zu `mail.gmx.net` auf Port 465 auf und überträgt die Nachricht nach dem Standard SMTP. Nach zwölf Sekunden ohne Ergebnis bricht der Dienst ab.
+
+### Das Gespräch mit GMX
+
+Dienst und GMX wechseln sich ab. Auf jeden Befehl antwortet GMX mit einer Zahl. Zahlen mit 2 oder 3 am Anfang bedeuten „weiter“, mit 4 „später noch einmal“, mit 5 „abgelehnt“.
+
+| Der Dienst sendet | Bedeutung | GMX antwortet |
+|---|---|---:|
+| (Verbindung mit TLS) | GMX meldet sich | 220 |
+| `EHLO` | Begrüßung | 250 |
+| `AUTH LOGIN`, Adresse, App-Passwort | Anmeldung | 334, 334, 235 |
+| `MAIL FROM` | Absender | 250 |
+| `RCPT TO` | Empfänger | 250 |
+| `DATA` | Ankündigung der Nachricht | 354 |
+| Kopfzeilen und Inhalt | Die eigentliche E-Mail | 250 |
+
+### Was nach der Übergabe passiert
+
+| Ergebnis im Protokoll | Bedeutung | Was der Dienst tut |
+|---|---|---|
+| `accepted` | GMX hat die E-Mail übernommen | Fertig. Ob sie im Posteingang oder im Spam landet, erfährt er nicht. |
+| `failed` | Störung oder Zeitüberschreitung vor der Übergabe | Zurück in die Warteschlange, eine Minute Pause, neuer Versuch |
+| `denied` | GMX lehnt die Anmeldung ab | Zurück in die Warteschlange, 30 Minuten Pause |
+| `rejected` | Adresse oder Nachricht endgültig abgelehnt | Kein weiterer Versuch |
+| `unclear` | Übertragen, aber die Antwort fehlt | Kein weiterer Versuch, sonst käme die E-Mail womöglich doppelt |
+
+Das Protokoll steht in Supabase unter **Edge Functions → buchung → Logs**. Es enthält nur diese Wörter, keine Adressen und keine Inhalte.
+
+### Was den Versand anstößt
+
+Es läuft kein dauerhaftes Programm. Der Dienst arbeitet nur, wenn ihn jemand aufruft:
+
+- **Eine neue Buchung** verschickt ihre E-Mail in der Regel sofort.
+- **Jeder Aufruf der Buchungsseite** arbeitet wartende Nachrichten mit ab.
+- **Die Google Tabelle** ruft den Dienst alle zehn Minuten auf und leert die Warteschlange auch nachts.
+
+Nach 24 Stunden verfällt eine nicht verschickte Nachricht. Wird vorher storniert, verschwindet sie sofort.
+
+### Welche Geheimnisse nötig sind
+
+| Name | Zweck |
+|---|---|
+| `MAIL_FROM` | Absenderadresse bei GMX |
+| `GMX_APP_PASSWORD` | Eigenes App-Passwort nur für diesen Dienst, nicht das normale Kennwort |
+| `MAIL_BRIDGE_TOKEN` | Verschlüsselung der Warteschlange und Zugang für den Reserve-PC |
+
+Alle drei liegen als Geheimnisse bei Supabase und nie auf GitHub. `MAIL_BRIDGE_TOKEN` entsteht bei der Ersteinrichtung, die beiden anderen setzt `tools/Supabase-Einrichten.ps1 -Mail`. Mehr dazu unter [Versand über GMX](../backend/GMX.md).
 
 ## Technische Grenzen
 
