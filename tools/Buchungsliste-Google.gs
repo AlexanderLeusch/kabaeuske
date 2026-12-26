@@ -19,8 +19,8 @@ const MINUTEN = 10, PLAETZE = 136, PREIS = 12, ZONE = 'Europe/Berlin';
 // Die Seniorenvorstellung am 28.09. ist nicht online buchbar.
 const TAGE = ['09-25','09-26','09-27','10-02','10-03','10-04','10-08','10-09','10-10','10-11','10-15','10-16','10-17','10-18'];
 const BESONDERS = {'09-25':'Premiere','10-18':'Dernière'};
-const SPALTEN = ['Gebucht am','Uhrzeit','Gebucht von','Personen','Gast','Tisch','Platz','Platzwahl','Wünsche','Verein','Hinweis','Eintritt €'];
-const BREITEN = [95,70,170,75,170,55,55,115,260,150,260,80];
+const SPALTEN = ['Gebucht am','Uhrzeit','Gebucht von','Personen','Gast','Bereich','Tisch','Platz','Sitzt gern mit','Nicht mit','Weitere Wünsche','Verein','Hinweis','Eintritt €'];
+const BREITEN = [95,70,170,75,170,85,55,55,190,190,180,150,260,80];
 
 function onOpen() {
   SpreadsheetApp.getUi().createMenu('Kabäuske')
@@ -80,7 +80,7 @@ function aktualisieren() {
       return result.fehler;
     }
     // Unveränderte Buchungen nicht neu schreiben. Das hält auch den Versionsverlauf klein.
-    const content = JSON.stringify(result.listen.map(rows => rows.map(r => [r.name,r.booker,r.seat,r.note,r.group,r.created])));
+    const content = JSON.stringify([SPALTEN,result.listen.map(rows => rows.map(r => [r.name,r.booker,r.seat,r.note,r.group,r.created]))]);
     const stamp = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,content,Utilities.Charset.UTF_8));
     const names = TAGE.map(blattname_);
     const complete = ['Übersicht'].concat(names).every(name => book.getSheetByName(name));
@@ -121,27 +121,32 @@ function zeilen_(rows) {
   return rows.map((row,i) => {
     const id = row.group || 'einzeln-'+i, first = !seen.has(id);
     seen.add(id);
-    const note = first ? hinweis_(row.note) : {wuensche:'',verein:'',hinweis:''};
+    const note = hinweis_(first ? row.note : '');
     const seat = (row.seat || '').split('-');
     const booked = row.created ? new Date(row.created*1000) : null;
     return [
       booked ? Utilities.formatDate(booked,ZONE,'dd.MM.yyyy') : '',
       booked ? Utilities.formatDate(booked,ZONE,'HH:mm') : '',
       row.booker || row.name, row.group ? rows.filter(r => r.group === row.group).length : 1, row.name,
-      row.seat ? Number(seat[0]) : '', row.seat ? Number(seat[1]) : '', row.seat ? 'selbst gewählt' : (/^Bereich (.+)$/.exec(hinweis_(row.note).wuensche.split('; ')[0]) || [])[1] || 'Platz folgt',
-      note.wuensche, note.verein, note.hinweis, PREIS
+      row.seat ? bereich_(Number(seat[0])) : hinweis_(row.note).bereich, row.seat ? Number(seat[0]) : '', row.seat ? Number(seat[1]) : '',
+      note.mit, note.nicht, note.rest, note.verein, note.hinweis, PREIS
     ];
   });
 }
 
-/** Aufbau wie unpackNote in js/gaesteliste.js: „Wünsche: mit Gabi Roth; vorne; Verein Kegelclub | Geburtstag“ */
+const bereich_ = tisch => tisch <= 5 ? 'Parkett' : tisch <= 10 ? 'Empore 1' : tisch <= 14 ? 'Empore 2' : 'Empore 3';
+
+/** Aufbau wie splitWishes in js/gaesteliste.js: „Wünsche: Bereich Parkett; mit Gabi Roth; Randplatz; Verein Kegelclub | Geburtstag“ */
 function hinweis_(value) {
   const text = String(value || ''), prefix = 'Wünsche: ';
-  if (!text.startsWith(prefix)) return {wuensche:'',verein:'',hinweis:text};
+  if (!text.startsWith(prefix)) return {bereich:'',mit:'',nicht:'',rest:'',verein:'',hinweis:text};
   const cut = text.indexOf(' | ');
   const items = text.slice(prefix.length,cut < 0 ? undefined : cut).split(';').map(s => s.trim()).filter(Boolean);
   const club = items.find(s => s.startsWith('Verein ')) || '';
-  return {wuensche:items.filter(s => s !== club).join('; '),verein:club.slice(7),hinweis:cut < 0 ? '' : text.slice(cut+3)};
+  const area = (/^Bereich (Parkett|Empore [1-3])$/.exec(items[0] || '') || [])[1] || '';
+  const names = start => items.filter(s => s.startsWith(start)).map(s => s.slice(start.length)).join(', ');
+  const rest = items.filter((s,i) => s !== club && !(area && i === 0) && !/^(nicht )?mit /.test(s)).join('; ');
+  return {bereich:area,mit:names('mit '),nicht:names('nicht mit '),rest,verein:club.slice(7),hinweis:cut < 0 ? '' : text.slice(cut+3)};
 }
 
 function uebersicht_(book,lists) {

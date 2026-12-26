@@ -12,7 +12,7 @@ const { seasonWorkbook, packNote } = require('../js/gaesteliste.js');
 const created = Date.UTC(2026, 8, 1, 17, 5) / 1000; // 19:05 Uhr in Neuss
 const bookings = {
   '2026-10-10': [
-    { id: '1', name: 'Anna Muster', booker: 'Petra Muster', seat: null, group: 'Gruppe 1', created, note: packNote({ zone: 'Empore 2', mit: ['Gabi Roth'], verein: 'Kegelclub' }, 'Geburtstag') },
+    { id: '1', name: 'Anna Muster', booker: 'Petra Muster', seat: null, group: 'Gruppe 1', created, note: packNote({ zone: 'Empore 2', mit: ['Gabi Roth', 'Familie Becker'], nicht: ['Max Laut'], rand: true, stufenlos: true, verein: 'Kegelclub' }, 'Geburtstag') },
     { id: '2', name: 'Ben Muster', booker: 'Petra Muster', seat: null, group: 'Gruppe 1', created, note: 'Wünsche: Bereich Empore 2' },
     { id: '3', name: 'Rosa Klein', booker: '', seat: '12-3', group: '', created, note: '=IMPORTXML("https://example.com")' }
   ]
@@ -88,9 +88,14 @@ const rows = bookings['2026-10-10'];
 const wb = seasonWorkbook([{ key: '2026-10-10', date: 'Sa., 10.10.2026', time: '20:00 Uhr', name: '', rows }], XLSX, new Date(), 12);
 const excel = XLSX.utils.sheet_to_json(wb.Sheets['Sa 10.10.'], { header: 1, defval: '' });
 const list = book.getSheetByName('Sa 10.10.').data;
-assert.equal(list[3][10], "'" + rows[2].note, 'Hinweis wird keine Formel');
+assert.equal(list[3][12], "'" + rows[2].note, 'Hinweis wird keine Formel');
 assert.deepEqual(JSON.parse(JSON.stringify(list)).map(l => l.map(v => typeof v === 'string' ? v.replace(/^'/, '') : v)), excel);
 assert.deepEqual(list[1].slice(0, 2), ['01.09.2026', '19:05']);
+// Bereich, Tischnachbarn und übrige Wünsche stehen in eigenen Spalten
+assert.deepEqual([...list[0].slice(5, 13)], ['Bereich', 'Tisch', 'Platz', 'Sitzt gern mit', 'Nicht mit', 'Weitere Wünsche', 'Verein', 'Hinweis']);
+assert.deepEqual([...list[1].slice(5, 13)], ['Empore 2', '', '', 'Gabi Roth, Familie Becker', 'Max Laut', 'Randplatz; barrierefrei', 'Kegelclub', 'Geburtstag']);
+assert.deepEqual([...list[2].slice(5, 13)], ['Empore 2', '', '', '', '', '', '', '']);
+assert.deepEqual([...list[3].slice(5, 8)], ['Empore 2', 12, 3]);
 const total = book.getSheetByName('Übersicht').data;
 assert.deepEqual([...total.at(-1)], ['Gesamt', '', '', 2, 3, 1, 2, 14 * 136 - 3, 36]);
 assert.deepEqual([...total[3].slice(0, 3)], ['Fr., 25.09.2026', '20:00 Uhr', 'Premiere']);

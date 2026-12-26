@@ -20,7 +20,7 @@ Dieses Projekt nimmt Buchungen für das Pastor-Bouwmans-Haus in Neuss-Reuschenbe
 
 ## Buchungsliste, die sich selbst füllt
 
-Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner läuft. Sie hat eine Übersicht und je Vorstellung ein Blatt mit Datum, Uhrzeit, buchender Person, Gästen und Bereich, wie die Excel aus dem Tischplaner. Sie aktualisiert sich alle zehn Minuten.
+Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner läuft. Sie hat eine Übersicht und je Vorstellung ein Blatt mit Datum, Uhrzeit, buchender Person, Gästen, Bereich, Tischnachbarn und weiteren Wünschen in eigenen Spalten, wie die Excel aus dem Tischplaner. Sie aktualisiert sich alle zehn Minuten.
 
 1. Unter [sheets.new](https://sheets.new) eine leere Tabelle anlegen und **Erweiterungen → Apps Script** öffnen.
 2. Den vorhandenen Text löschen, den Inhalt von [Buchungsliste-Google.gs](../tools/Buchungsliste-Google.gs) vollständig einfügen und speichern.
@@ -31,6 +31,7 @@ Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner l
 
 - **Jetzt aktualisieren** holt den Stand sofort. **Datei → Herunterladen → Microsoft Excel** speichert ihn als Excel-Datei.
 - Stornierte und abgelaufene Buchungen verschwinden beim nächsten Abruf. Der Versionsverlauf von Google kann ältere Stände behalten.
+- **Neue Fassung des Skripts:** Unter **Erweiterungen → Apps Script** den ganzen Text ersetzen, speichern und in der Tabelle **Kabäuske → Jetzt aktualisieren** wählen. Schlüssel und Automatik bleiben erhalten.
 - Die Blätter der Vorstellungen werden überschrieben. Eigene Notizen gehören in ein eigenes Blatt.
 - Die Tabelle enthält Namen und Wünsche. Nur gezielt im Team freigeben, nie über einen öffentlichen Link. Nach der Saison löschen.
 - Bei einer Störung bleiben die alten Daten stehen, die Übersicht nennt den Grund.
