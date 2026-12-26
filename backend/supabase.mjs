@@ -25,11 +25,15 @@ if (gmx.MAIL_FROM && gmx.GMX_APP_PASSWORD) {
   env.sendDirect = (to, receipt) => sendGMX(connect, gmx, to, receipt);
 }
 // Läuft nach der Antwort weiter. Protokoll ohne Adresse und Inhalt.
-async function sendWaiting() {
+// Nach einer Buchung wartet der Aufruf auf einen laufenden Versand, damit die neue Nachricht nicht liegen bleibt.
+// Nach 100 Sekunden ist Schluss, Supabase beendet Aufrufe im kostenlosen Tarif nach 150.
+async function sendWaiting(booked) {
+  const pause = ms => new Promise(resolve => setTimeout(resolve, ms)), end = Date.now() + 100000;
   try {
-    for (let round = 0; round < 3; round++) {
+    while (Date.now() < end) {
       const state = await deliver(env, result => console.log('Mailversand', result));
-      if (state === 'failed') await new Promise(resolve => setTimeout(resolve, 61000));
+      if (state === 'failed') await pause(61000);
+      else if (state === 'busy' && booked) await pause(5000);
       else if (state !== 'more') return;
     }
   } catch (error) { console.error('Mailversand', error?.code || error?.name); }
@@ -39,8 +43,8 @@ Deno.serve(async req => {
   url.pathname = url.pathname.replace(/^(\/functions\/v1)?\/buchung/, '') || '/';
   try {
     const response = await worker.fetch(new Request(url, req), env);
-    // Jede Buchung und jeder Seitenaufruf stößt wartende Bestätigungen an.
-    if (env.sendDirect && url.pathname === '/tickets' && response.ok) EdgeRuntime.waitUntil(sendWaiting());
+    // Jede Buchung, jeder Seitenaufruf und jeder Abruf der Google Tabelle stößt wartende Bestätigungen an.
+    if (env.sendDirect && ['/tickets','/admin'].includes(url.pathname) && response.ok) EdgeRuntime.waitUntil(sendWaiting(req.method === 'POST'));
     return response;
   }
   catch (error) {

@@ -10,7 +10,8 @@ Mit hinterlegtem Zugang verschickt der Buchungsdienst jede Bestätigung selbst. 
 2. Am eingerichteten Windows-PC im Projektordner `powershell -NoProfile -ExecutionPolicy Bypass -File .\tools\Supabase-Einrichten.ps1 -Mail` ausführen und das App-Passwort verdeckt eingeben.
 3. Das Skript prüft die Anmeldung zuerst vom PC, legt `MAIL_FROM` und `GMX_APP_PASSWORD` als Geheimnisse in Supabase ab, veröffentlicht den Dienst und prüft die Anmeldung von dort. Lehnt GMX sie ab, entfernt es das Passwort wieder aus Supabase.
 
-- **Störung:** Die Nachricht bleibt verschlüsselt in der Warteschlange. Der Dienst versucht es nach einer Minute erneut, höchstens dreimal, danach bei jedem Aufruf der Buchungsseite. Nach 24 Stunden verfällt sie.
+- **Störung:** Die Nachricht bleibt verschlüsselt in der Warteschlange. Der Dienst versucht es nach einer Minute noch einmal, danach bei jedem Aufruf der Buchungsseite und jedem Abruf der Google Tabelle. Nach 24 Stunden verfällt sie.
+- **Andrang:** In zehn Minuten gehen höchstens 30 Nachrichten hinaus (`sendLimit` in `outbox.mjs`), auch über den PC. Die übrigen warten und folgen der Reihe nach.
 - **Abgelehnte Anmeldung:** 30 Minuten Pause, damit GMX das Konto nicht sperrt. Die Seite meldet so lange den fehlenden Versand.
 - **Kein zweiter Versuch** bei einer endgültig abgelehnten Adresse oder wenn nach der Übergabe die Antwort von GMX fehlt. So kommt keine Bestätigung doppelt.
 - **Protokoll:** In Supabase steht nur das Ergebnis, etwa `accepted`, ohne Adresse und Inhalt.

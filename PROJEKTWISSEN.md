@@ -88,7 +88,7 @@ Bis zum 24. Dezember 2026 lag beides in einem Repository. Der gesamte frühere V
 
 **Reserve über den PC.** Auf dem eingerichteten Windows-PC im Projektordner `pwsh -NoProfile -STA -File .\tools\GMX-Start.ps1` ausführen. Im Fenster anmelden und es geöffnet lassen. Der PC muss aktiv und online bleiben. Das Passwort gehört ausschließlich in die lokale Anmeldung oder in die verdeckte Eingabe des Einrichtungsskripts. Der Helfer meldet sich regelmäßig beim Server. Nach 45 Sekunden ohne Lebenszeichen weist die Seite auf den fehlenden Versand hin.
 
-Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten und einmalig abgeholt. Es gelten höchstens drei Nachrichten je Empfänger und 30 insgesamt pro zehn Minuten. Die Annahme durch GMX ist keine Zustellgarantie. Bei einem Problem den Download verwenden und keine zweite Reservierung anlegen. [Einrichtung und Fehlerhilfe](backend/GMX.md).
+Versandaufträge werden verschlüsselt für höchstens 24 Stunden vorgehalten und einmalig abgeholt. Es gelten höchstens drei Nachrichten je Empfänger pro zehn Minuten. Insgesamt gehen in dieser Zeit höchstens 30 hinaus, weitere warten in der Warteschlange. Die Annahme durch GMX ist keine Zustellgarantie. Bei einem Problem den Download verwenden und keine zweite Reservierung anlegen. [Einrichtung und Fehlerhilfe](backend/GMX.md).
 
 ### Automatische Buchungsliste
 

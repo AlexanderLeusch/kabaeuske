@@ -1,7 +1,7 @@
 import {DatabaseSync} from 'node:sqlite';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
-import {bridge,bridgeActive,deliver,directActive,enqueue,mailTest} from '../backend/outbox.mjs';
+import {bridge,bridgeActive,deliver,directActive,enqueue,mailTest,sendLimit} from '../backend/outbox.mjs';
 import {sendGMX} from '../backend/gmx.mjs';
 
 const db = new DatabaseSync(':memory:');
@@ -66,10 +66,10 @@ assert.equal(await bridgeActive(env),false);
 assert.equal(await queue(book(),'new@example.invalid'),'queued');
 assert.equal((await (await poll()).json()).to,'new@example.invalid');
 for(let i=5;i<30;i++) assert.equal(await queue(book(),i+'@example.invalid'),'queued');
-assert.equal(await queue(book(),'extra@example.invalid'),'failed');
+assert.equal(await queue(book(),'extra@example.invalid'),'queued'); // kein Verlust bei Andrang
 db.exec("UPDATE bridge_jobs SET payload='invalid'");
 assert.equal((await poll()).status,503);
-assert.equal(count(),24);
+assert.equal(count(),25);
 // Direkter Versand vom Server, ohne Versand-PC
 db.exec('DELETE FROM bridge_jobs; DELETE FROM bridge_history; DELETE FROM bookings');
 assert.equal(await deliver(env),'off');
@@ -118,9 +118,31 @@ assert.equal(await deliver({...env,sendDirect:async()=>{ db.prepare('DELETE FROM
 assert.equal(count(),0); endPause();
 answer='accepted';
 for(let i=0;i<6;i++) await queue(book(),'viele'+i+'@example.invalid');
-assert.deepEqual(await Promise.all([run(),run()]),['done','done']);
+assert.deepEqual((await Promise.all([run(),run()])).sort(),['busy','more']); // nur ein Aufruf spricht mit GMX
+assert.equal(await run(),'done');
 assert.equal(new Set(gone.filter(g=>g[0]?.startsWith('viele')).map(g=>g[0])).size,6);
 assert.equal(gone.filter(g=>g[0]?.startsWith('viele')).length,6);
+// Erster Verkaufstag: 100 Buchungen auf einmal. Je zehn Minuten gehen 30 hinaus, am Ende hat jeder genau eine.
+db.exec("DELETE FROM bridge_history WHERE booking LIKE '!%'");
+for(let i=0;i<100;i++) assert.equal(await queue(book(),'start'+i+'@example.invalid'),'queued');
+const started=()=>gone.filter(g=>g[0]?.startsWith('start')).map(g=>g[0]);
+for (const total of [30,60,90,100]) {
+  let state; do state=(await Promise.all([run(),run(),run()])).find(s=>s!=='busy'); while(state==='more');
+  assert.equal(state,total<100?'limited':'done');
+  assert.equal(started().length,total);
+  if(total<100) assert.deepEqual(await (await poll()).json(),{}); // die Grenze gilt auch für den Versand-PC
+  db.exec("UPDATE bridge_history SET created=created-600 WHERE booking LIKE '!sent:%'");
+}
+assert.equal(new Set(started()).size,100);
+assert.deepEqual(started(),Array.from({length:100},(_,i)=>'start'+i+'@example.invalid')); // der Reihe nach
+// Ein abgebrochener Aufruf blockiert den Versand nur kurz
+db.exec("INSERT INTO bridge_history VALUES('!busy','abgebrochen',unixepoch()+30)");
+await queue(book(),'danach@example.invalid');
+assert.equal(await run(),'busy');
+db.exec("UPDATE bridge_history SET created=unixepoch() WHERE booking='!busy'");
+assert.equal(await run(),'done');
+assert.equal(gone.at(-1)[0],'danach@example.invalid');
+assert.equal(sendLimit,30);
 assert.doesNotMatch(JSON.stringify(log),/@/);
 // Anmeldetest
 const check=(token,settings=direct,method='POST')=>mailTest(new Request('https://example.invalid/mailtest',{method,headers:{Authorization:'Bearer '+token}}),settings);

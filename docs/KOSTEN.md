@@ -48,7 +48,7 @@ Bei Supabase die Ausgabengrenze („Spend Cap“) eingeschaltet lassen. Sie ist 
 
 **Eigene Organisation anlegen.** Supabase rechnet pro Organisation ab. Heute liegt das Projekt zusammen mit einem anderen in derselben Organisation. Dort wären es 35 $ statt 25 $ im Monat, solange beide laufen.
 
-**E-Mails.** Weder Supabase noch GMX berechnen etwas pro Nachricht. Der Buchungsdienst verschickt höchstens 30 in zehn Minuten. Eine verbindliche Tagesgrenze von GMX haben wir nicht gefunden. Falls sie im Vorverkauf stört, wäre [Resend](https://resend.com/pricing) eine Alternative: kostenlos bis 100 E-Mails am Tag und 3.000 im Monat, danach 20 $ im Monat.
+**E-Mails.** Weder Supabase noch GMX berechnen etwas pro Nachricht. Der Buchungsdienst verschickt höchstens 30 in zehn Minuten, weitere warten kurz und gehen danach hinaus. Eine verbindliche Tagesgrenze von GMX haben wir nicht gefunden. Falls sie im Vorverkauf stört, wäre [Resend](https://resend.com/pricing) eine Alternative: kostenlos bis 100 E-Mails am Tag und 3.000 im Monat, danach 20 $ im Monat.
 
 ## Veröffentlichte Preise von Eventfrog
 

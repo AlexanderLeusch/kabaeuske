@@ -43,25 +43,36 @@ export async function enqueue(env, email, receipt, key) {
     const hmac = await crypto.subtle.importKey('raw',bridgeEncoder.encode(env.MAIL_BRIDGE_TOKEN),
       {name:'HMAC',hash:'SHA-256'},false,['sign']);
     const recipient = bridgeBase64(await crypto.subtle.sign('HMAC',hmac,bridgeEncoder.encode(email.toLowerCase())));
-    // Ein Schreibvorgang prüft Buchung, Doppelversand und beide Limits.
+    // Ein Schreibvorgang prüft Buchung, Doppelversand und das Limit je Adresse.
+    // Das Limit für alle Nachrichten gilt erst beim Versand (take). Bei Andrang warten sie, statt verloren zu gehen.
     const result = await db.prepare(`INSERT INTO bridge_jobs(booking,payload,nonce,recipient)
       SELECT ?,?,?,?
       WHERE EXISTS (SELECT 1 FROM bookings WHERE id=? AND created>unixepoch()-86400)
       AND NOT EXISTS (SELECT 1 FROM bridge_history WHERE booking=?)
-      AND (SELECT count(*) FROM bridge_history WHERE created>unixepoch()-600)<30
       AND (SELECT count(*) FROM bridge_history WHERE created>unixepoch()-600 AND recipient=?)<3`)
       .bind(key,bridgeBase64(payload),bridgeBase64(nonce),recipient,key,key,recipient).run();
     return result.meta.changes ? 'queued' : 'failed';
   } catch { return 'failed'; }
 }
+// Höchstens so viele Nachrichten gehen in zehn Minuten hinaus, damit GMX das Konto nicht einschränkt.
+export const sendLimit = 30;
 // Entnimmt den ältesten Auftrag. DELETE RETURNING gibt ihn auch bei paralleler Abholung höchstens einmal heraus.
+// Vorher belegt eine Zeile '!sent:…' in bridge_history einen der Versandplätze. Sind alle belegt, bleibt der Auftrag liegen.
 async function take(env) {
+  const slot = '!sent:' + crypto.randomUUID();
+  const free = await env.DB.prepare(`INSERT INTO bridge_history(booking,recipient,created)
+    SELECT ?,'',unixepoch() WHERE (SELECT count(*) FROM bridge_history WHERE booking LIKE '!sent:%' AND created>unixepoch()-600)<${sendLimit}`)
+    .bind(slot).run();
+  if (!free.meta.changes) return 'limited';
   const row = await env.DB.prepare(`DELETE FROM bridge_jobs WHERE booking=(
       SELECT j.booking FROM bridge_jobs j JOIN bookings b ON b.id=j.booking
       WHERE j.created>unixepoch()-86400 AND b.created>unixepoch()-86400
       ORDER BY j.created,j.rowid LIMIT 1
     ) RETURNING booking,nonce,payload,recipient,created`).first();
-  if (!row) return null;
+  if (!row) {
+    await env.DB.prepare('DELETE FROM bridge_history WHERE booking=?').bind(slot).run();
+    return null;
+  }
   const plaintext = await crypto.subtle.decrypt({
     name:'AES-GCM',iv:bridgeBytes(row.nonce),additionalData:bridgeEncoder.encode(row.booking)
   },await bridgeKey(env),bridgeBytes(row.payload));
@@ -88,16 +99,28 @@ export async function directActive(env) {
   try { return directReady(env) && await pauseReason(env.DB) !== 'denied'; }
   catch { return false; }
 }
-// Versendet wartende Aufträge direkt vom Server. Antwort: off, done, more, paused, failed oder denied.
+// Nur ein Aufruf spricht gleichzeitig mit GMX: Zeile '!busy' in bridge_history, created ist das Ende der Belegung.
+// Bricht ein Aufruf ab, wird die Belegung nach 30 Sekunden frei.
+const claim = async (db,token) => (await db.prepare(`INSERT INTO bridge_history(booking,recipient,created)
+  VALUES('!busy',?,unixepoch()+30) ON CONFLICT(booking) DO UPDATE SET recipient=excluded.recipient,created=excluded.created
+  WHERE bridge_history.created<=unixepoch() OR bridge_history.recipient=excluded.recipient`).bind(token).run()).meta.changes > 0;
+// Versendet wartende Aufträge direkt vom Server.
+// Antwort: off, done, more, busy (ein anderer Aufruf versendet), limited (Versandgrenze erreicht), paused, failed oder denied.
 export async function deliver(env, report = () => {}) {
   if (!directReady(env)) return 'off';
-  const db = env.DB;
+  const db = env.DB, token = crypto.randomUUID();
+  try { return await sendJobs(env,db,token,report); }
+  finally { await db.prepare("DELETE FROM bridge_history WHERE booking='!busy' AND recipient=?").bind(token).run(); }
+}
+async function sendJobs(env,db,token,report) {
   for (let sent = 0; sent < 5; sent++) {
     if (!await db.prepare('SELECT booking FROM bridge_jobs LIMIT 1').first()) return 'done';
     if (await pauseReason(db)) return 'paused';
+    if (!await claim(db,token)) return 'busy';
     let job;
     try { job = await take(env); }
     catch { report('unreadable'); continue; }
+    if (job === 'limited') return 'limited';
     if (!job) return 'done';
     let result;
     try { result = await env.sendDirect(job.message.to,job.message); }
@@ -130,6 +153,6 @@ export async function bridge(req,env) {
     const db = env.DB;
     await db.prepare('INSERT INTO bridge_heartbeat(id,seen) VALUES(1,unixepoch()) ON CONFLICT(id) DO UPDATE SET seen=excluded.seen').run();
     await bridgeCleanup(db);
-    return respond((await take(env))?.message);
+    return respond((await take(env))?.message); // leer, wenn nichts wartet oder die Versandgrenze erreicht ist
   } catch { return respond({},503); }
 }

@@ -65,9 +65,11 @@ Eine Gruppe wird ganz oder gar nicht gespeichert. Wollen zwei Gruppen gleichzeit
 
 Der Gast sieht die Bestätigung sofort und kann sie als Datei speichern. Gleichzeitig legt der Dienst die E-Mail verschlüsselt in eine Warteschlange. Danach meldet er sich mit dem hinterlegten App-Passwort bei GMX an und verschickt sie. **Dafür muss kein PC laufen.**
 
-- Klappt der Versand nicht, bleibt die E-Mail in der Warteschlange. Der Dienst versucht es noch zweimal im Abstand von etwa einer Minute. Danach stößt jeder Aufruf der Seite einen neuen Versuch an, höchstens 24 Stunden lang.
+- Klappt der Versand nicht, bleibt die E-Mail in der Warteschlange. Der Dienst versucht es nach etwa einer Minute noch einmal. Danach stößt jeder Aufruf der Seite und jeder Abruf der Google Tabelle einen neuen Versuch an, höchstens 24 Stunden lang.
 - Lehnt GMX die Anmeldung ab, pausiert der Versand 30 Minuten, damit das Konto nicht gesperrt wird.
-- Höchstens drei E-Mails je Adresse und 30 insgesamt gehen in zehn Minuten hinaus. Wird diese Grenze überschritten, gilt die Buchung trotzdem, aber es kommt keine E-Mail. Die Seite bittet dann, die Bestätigung zu speichern.
+- **Bei großem Andrang warten die E-Mails.** In zehn Minuten gehen höchstens 30 hinaus, die übrigen folgen der Reihe nach. Keine geht dadurch verloren. Bei 100 Buchungen auf einmal kommt die letzte E-Mail nach gut 30 Minuten.
+- Immer nur ein Aufruf spricht mit GMX, damit nicht viele Anmeldungen gleichzeitig eingehen.
+- Je Adresse gibt es höchstens drei E-Mails in zehn Minuten. Eine vierte Buchung gilt trotzdem, bekommt aber keine E-Mail. Die Seite bittet dann, die Bestätigung zu speichern.
 - Das Fenster `GMX-Start.ps1` auf dem PC ist nur noch die Reserve.
 
 ### 7. Stornieren
@@ -80,18 +82,19 @@ Mit dem Masterschlüssel liest der [Tischplaner](https://alexanderleusch.github.
 
 ## Technische Grenzen
 
-**Ergebnis:** Für echte Buchungen reicht Supabase Pro für 25 $ im Monat. Alle übrigen Dienste bleiben kostenlos. Eng wird es nicht bei Datenbank oder Seitenaufrufen, sondern **beim E-Mail-Versand am ersten Verkaufstag**.
+**Ergebnis:** Für echte Buchungen reicht Supabase Pro für 25 $ im Monat. Alle übrigen Dienste bleiben kostenlos. Datenbank und Seitenaufrufe sind weit von ihren Grenzen entfernt. Offen ist vor allem, **wie viele E-Mails GMX am ersten Verkaufstag zulässt**.
 
 ### Vor dem echten Verkauf zu lösen
 
 | Grenze | Folge | Was zu tun ist |
 |---|---|---|
-| Höchstens 30 E-Mails in zehn Minuten, im Dienst selbst festgelegt | Ab der 31. Buchung in zehn Minuten bekommen Gäste keine E-Mail, auch nicht später. Die Buchung gilt trotzdem. | Vor dem Start erhöhen und überzählige E-Mails warten lassen statt verwerfen |
 | GMX schränkt den Versand ein, wenn viele E-Mails in kurzer Zeit hinausgehen. Eine Zahl nennt GMX nicht. | Bestätigungen kommen verspätet oder gar nicht | Mit GMX klären oder zu einem Versanddienst wie Resend wechseln |
 | GitHub Pages ist nicht für Seiten gedacht, die vor allem Verkäufe abwickeln | Die Seite könnte gesperrt werden. Ob eine Reservierung mit Zahlung vor Ort darunter fällt, ist offen. | Klären oder die Seite auf den Webspace von kabaeuske.de legen |
 | Testbuchungen verfallen nach 24 Stunden | Echte Reservierungen wären am nächsten Tag weg | Ablauf entfernen |
 | Kein Schutz vor automatischen Buchungen | Ein Programm könnte den Saal leer buchen | Schutz einbauen, zum Beispiel eine Bestätigung per E-Mail-Link |
 | Termine 2026 stehen fest im Code | Neue Vorstellungen werden abgelehnt | Termine in Seite, Dienst und Google-Skript gemeinsam ändern |
+
+**Schon gelöst:** Der Dienst verschickt höchstens 30 E-Mails in zehn Minuten, das sind bis zu 180 in der Stunde. Überzählige warten in der Warteschlange. Der Wert steht als `sendLimit` in [backend/outbox.mjs](../backend/outbox.mjs) und lässt sich senken, falls GMX bremst.
 
 ### Grenzen der Dienste
 
@@ -101,7 +104,7 @@ Mit dem Masterschlüssel liest der [Tischplaner](https://alexanderleusch.github.
 | Supabase, Datenbank | Kostenlos 500 MB, Pro 8 GB | Rund 2.000 Karten je Saison, weit unter 10 MB |
 | Supabase, Datenverkehr im Monat | Kostenlos 5 GB, Pro 250 GB | Gering, die Antworten sind sehr klein |
 | Supabase, gleichzeitige Verbindungen | 60 zur Datenbank, 200 über den Verteiler, in beiden Tarifen | Höchstens drei je laufender Instanz des Dienstes. Ein großer Ansturm ist noch nicht getestet. |
-| Supabase, Laufzeit eines Aufrufs | Kostenlos 150 Sekunden, Pro 400 | Gut zwei Minuten, wenn der Mailversand zweimal wiederholt wird |
+| Supabase, Laufzeit eines Aufrufs | Kostenlos 150 Sekunden, Pro 400 | Nach einer Störung bis etwa 100 Sekunden, sonst wenige Sekunden |
 | Supabase, Pause | Kostenlos nach einer Woche ohne Nutzung, Pro nie | Im Verkauf darf nichts pausieren |
 | GitHub Pages | Seite höchstens 1 GB, Richtwert 100 GB Datenverkehr im Monat | Projekt rund 21 MB. Ein Film hat 8 MB, das wären über 10.000 Abrufe. |
 | Google Tabelle | 20.000 Abrufe und 90 Minuten Laufzeit am Tag | 2.160 Abrufe. Jeder Lauf darf im Schnitt 37 Sekunden dauern. |

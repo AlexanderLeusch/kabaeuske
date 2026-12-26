@@ -282,7 +282,7 @@
       if (receiptURL) URL.revokeObjectURL(receiptURL);
       receiptURL = URL.createObjectURL(new Blob([result.html],{type:'text/html;charset=utf-8'}));
       el('download').href = receiptURL;
-      el('delivery').textContent = result.mail === 'queued' ? 'Die Bestätigung geht per E-Mail an '+email+'. Bitte zusätzlich speichern.' :
+      el('delivery').textContent = result.mail === 'queued' ? 'Die Bestätigung geht per E-Mail an '+email+'. Bei großem Andrang kann das etwas dauern. Bitte zusätzlich speichern.' :
         result.mail === 'accepted' ? 'Bestätigung an den Versanddienst übergeben.' :
         result.mail === 'duplicate' ? 'Diese Reservierung war bereits gespeichert. Bitte die Bestätigung hier speichern.' :
         'Die E-Mail konnte nicht versendet werden. Bitte die Bestätigung hier speichern.';

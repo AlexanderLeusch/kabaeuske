@@ -99,7 +99,7 @@ Die Nummerierung beginnt pro Tisch bei 1. Von der Bühne aus gesehen stehen 1–
 
 ## 5. E-Mail-Versand
 
-Mit hinterlegtem GMX-Zugang verschickt der Buchungsdienst die Bestätigungen selbst, ohne PC. Der Versand-PC bleibt die Reserve. Ist keiner der beiden Wege verbunden, weist die Seite auf den fehlenden Versand hin. Reservieren bleibt möglich. Maximal drei Nachrichten pro Empfänger und 30 insgesamt pro zehn Minuten sind vorgesehen. Die Warteschlange hält verschlüsselte Aufträge bis zu 24 Stunden vor, damit sie nach einer Störung oder der nächsten Anmeldung des Versand-PCs hinausgehen. Die Entnahme ist einmalig. Bei Störungen die Bestätigung lokal speichern. Die Buchung bleibt gültig.
+Mit hinterlegtem GMX-Zugang verschickt der Buchungsdienst die Bestätigungen selbst, ohne PC. Der Versand-PC bleibt die Reserve. Ist keiner der beiden Wege verbunden, weist die Seite auf den fehlenden Versand hin. Reservieren bleibt möglich. In zehn Minuten gehen höchstens drei Nachrichten je Empfänger und 30 insgesamt hinaus. Bei großem Andrang warten die übrigen und folgen danach. Die Warteschlange hält verschlüsselte Aufträge bis zu 24 Stunden vor, damit sie nach einer Störung oder der nächsten Anmeldung des Versand-PCs hinausgehen. Die Entnahme ist einmalig. Bei Störungen die Bestätigung lokal speichern. Die Buchung bleibt gültig.
 
 Wie das Team die Gäste verteilt und was es vor der Ausgabe prüft, steht im [Regelbuch des Tischplaners](https://github.com/AlexanderLeusch/kabaeuske-tischplaner/blob/main/RULES.md).
 

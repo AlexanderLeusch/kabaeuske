@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import worker from '../backend/worker.mjs';
 import { postgresDB } from '../backend/postgres.mjs';
-import { deliver } from '../backend/outbox.mjs';
+import { deliver, enqueue } from '../backend/outbox.mjs';
 import { newCode } from '../js/receipt.mjs';
 
 const realNow = Date.now;
@@ -118,6 +118,21 @@ answer = 'accepted';
 assert.equal(await deliver(env), 'done');
 assert.deepEqual(gone, [post.data.email, post.data.email]);
 assert.equal((await state()).mail, true);
+
+// Andrang: 40 Bestätigungen auf einmal, 30 gehen sofort hinaus und 10 später. Keine geht verloren oder doppelt hinaus.
+await pg.exec("DELETE FROM bridge_history; DELETE FROM bookings");
+gone.length = 0;
+const crowd = Array.from({ length: 40 }, (_, i) => 'start' + i + '@example.invalid');
+for (const [i, to] of crowd.entries()) {
+  await pg.query("INSERT INTO bookings(id,name,show_id) VALUES ($1,'Test','2026-10-10')", ['andrang' + i]);
+  assert.equal(await enqueue(env, to, { subject: 'Test', html: 'Test' }, 'andrang' + i), 'queued');
+}
+const drain = async () => { let s; do s = (await Promise.all([deliver(env), deliver(env)])).find(x => x !== 'busy'); while (s === 'more'); return s; };
+assert.equal(await drain(), 'limited');
+assert.equal(gone.length, 30);
+await pg.exec("UPDATE bridge_history SET created=created-600 WHERE booking LIKE '!sent:%'");
+assert.equal(await drain(), 'done');
+assert.deepEqual(gone, crowd);
 
 // Öffentliche Rollen kommen nicht an die Daten
 await pg.exec('CREATE ROLE anon');
