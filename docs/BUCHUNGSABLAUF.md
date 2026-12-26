@@ -112,6 +112,7 @@ Dienst und GMX wechseln sich ab. Auf jeden Befehl antwortet GMX mit einer Zahl. 
 | `AUTH LOGIN`, Adresse, App-Passwort | Anmeldung | 334, 334, 235 |
 | `MAIL FROM` | Absender | 250 |
 | `RCPT TO` | Empfänger | 250 |
+| `RCPT TO` | Kopie an das eigene Postfach | 250 |
 | `DATA` | Ankündigung der Nachricht | 354 |
 | Kopfzeilen und Inhalt | Die eigentliche E-Mail | 250 |
 
@@ -126,6 +127,20 @@ Dienst und GMX wechseln sich ab. Auf jeden Befehl antwortet GMX mit einer Zahl. 
 | `unclear` | Übertragen, aber die Antwort fehlt | Kein weiterer Versuch, sonst käme die E-Mail womöglich doppelt |
 
 Das Protokoll steht in Supabase unter **Edge Functions → buchung → Logs**. Es enthält nur diese Wörter, keine Adressen und keine Inhalte.
+
+### Sicherungskopie jeder Buchung
+
+Jede Bestätigung geht zugleich als Blindkopie an das GMX-Postfach des Theaterkreises. So bleibt jede verschickte Buchung auch dann erhalten, wenn die Datenbank ausfällt. Der Gast sieht davon nichts.
+
+- **Enthalten:** Namen aller Gäste, Termin, Bereich, Preis, Stornocode und E-Mail-Adresse des Gastes.
+- **Nicht enthalten:** Wünsche und Hinweise. Sie stehen in der Datenbank und in der Google Tabelle.
+- **Stornierungen** fehlen. Vor einer Wiederherstellung mit der Google Tabelle abgleichen.
+- **Ohne E-Mail keine Kopie.** Das betrifft die vierte Buchung derselben Adresse in zehn Minuten und Nachrichten, die nach 24 Stunden verfallen oder deren Adresse GMX ablehnt.
+- Lehnt GMX nur die Kopie ab, etwa weil das Postfach voll ist, bekommt der Gast seine E-Mail trotzdem. Im Protokoll steht dann `Kopie abgelehnt`.
+- Ein Filter in GMX kann die Kopien in einen eigenen Ordner legen, zum Beispiel nach dem Betreff „Kabäuske · Ihre Testreservierung“.
+- Die Kopien enthalten Stornocodes. Zugang zum Postfach haben deshalb nur Personen aus dem Team, die ihn brauchen.
+
+Soll die Kopie an eine andere Adresse gehen, in Supabase unter **Edge Functions → Secrets** den Eintrag `MAIL_COPY` anlegen.
 
 ### Was den Versand anstößt
 
@@ -143,9 +158,10 @@ Nach 24 Stunden verfällt eine nicht verschickte Nachricht. Wird vorher stornier
 |---|---|
 | `MAIL_FROM` | Absenderadresse bei GMX |
 | `GMX_APP_PASSWORD` | Eigenes App-Passwort nur für diesen Dienst, nicht das normale Kennwort |
+| `MAIL_COPY` | Freiwillig: andere Adresse für die Sicherungskopie |
 | `MAIL_BRIDGE_TOKEN` | Verschlüsselung der Warteschlange und Zugang für den Reserve-PC |
 
-Alle drei liegen als Geheimnisse bei Supabase und nie auf GitHub. `MAIL_BRIDGE_TOKEN` entsteht bei der Ersteinrichtung, die beiden anderen setzt `tools/Supabase-Einrichten.ps1 -Mail`. Mehr dazu unter [Versand über GMX](../backend/GMX.md).
+Alle liegen als Geheimnisse bei Supabase und nie auf GitHub. `MAIL_BRIDGE_TOKEN` entsteht bei der Ersteinrichtung, Absender und App-Passwort setzt `tools/Supabase-Einrichten.ps1 -Mail`. Mehr dazu unter [Versand über GMX](../backend/GMX.md).
 
 ## Technische Grenzen
 
@@ -195,6 +211,7 @@ Welche Tarife daraus folgen, steht im [Kostenvergleich](KOSTEN.md#welche-tarife-
 | Stornocode | Dort nur als Prüfwert, nicht im Klartext | Wie die Buchung |
 | E-Mail-Adresse und fertige E-Mail | Verschlüsselt in der Warteschlange, nicht bei der Buchung | Bis zum Versand, höchstens 24 Stunden |
 | Zugänge zu GMX und Masterschlüssel | Geheimnisse bei Supabase | Bis sie ersetzt werden |
+| Sicherungskopie jeder Bestätigung | GMX-Postfach des Theaterkreises | Löscht das Team selbst, spätestens nach der Saison |
 | Kopien der Buchungen | Tischplaner, Excel, Google Tabelle | Löscht das Team selbst |
 
 Nach 24 Stunden löscht der nächste Aufruf des Dienstes eine Testbuchung. Für echte Buchungen muss dieser Ablauf vorher entfernt werden.

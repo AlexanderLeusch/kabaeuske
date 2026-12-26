@@ -6,15 +6,18 @@ const encode = value => btoa(String.fromCharCode(...new TextEncoder().encode(val
 
 // Ergebnis: accepted, authenticated (nur Anmeldung geprüft), denied (GMX lehnt die Anmeldung ab),
 // rejected (Nachricht endgültig abgelehnt), unclear (Antwort nach der Übergabe fehlt), failed (später erneut versuchen).
+// MAIL_COPY bekommt von jeder Bestätigung eine Blindkopie zur Sicherung. Der Gast sieht diese Adresse nicht.
 export async function sendGMX(connect, env, to, receipt) {
   const from = env.MAIL_FROM;
   if (!validMailbox(from) || (receipt && !validMailbox(to)) || !env.GMX_APP_PASSWORD) return 'failed';
+  const copy = receipt && validMailbox(env.MAIL_COPY) && env.MAIL_COPY.toLowerCase() !== to.toLowerCase() ? env.MAIL_COPY : null;
   let socket, reader, writer, over = false, phase = 'login';
   const close = async target => { try { await target?.close(); } catch { /* schon geschlossen */ } };
   const decoder = new TextDecoder();
   const encoder = new TextEncoder();
   let buffer = '';
-  async function expect(code) {
+  // Liest eine vollständige Antwort, auch über mehrere Zeilen, und liefert ihren Code.
+  async function reply() {
     for (let lines = 0; lines < 64; lines++) {
       while (!buffer.includes('\r\n')) {
         const {done, value} = await reader.read();
@@ -24,10 +27,14 @@ export async function sendGMX(connect, env, to, receipt) {
       const end = buffer.indexOf('\r\n');
       const line = buffer.slice(0, end);
       buffer = buffer.slice(end + 2);
-      if (line === String(code) || line.startsWith(code + ' ')) return;
-      if (!line.startsWith(code + '-')) throw Object.assign(new Error('SMTP'), {permanent:/^5\d\d/.test(line)});
+      if (!/^\d{3}(?:[ -]|$)/.test(line)) throw new Error('SMTP');
+      if (line[3] !== '-') return Number(line.slice(0,3));
     }
     throw new Error('SMTP');
+  }
+  async function expect(code) {
+    const answer = await reply();
+    if (answer !== code) throw Object.assign(new Error('SMTP'), {permanent:answer >= 500});
   }
   async function command(line, code) {
     await writer.write(encoder.encode(line + '\r\n'));
@@ -53,6 +60,11 @@ export async function sendGMX(connect, env, to, receipt) {
     await command('MAIL FROM:<' + from + '>', 250);
     phase = 'message';
     await command('RCPT TO:<' + to + '>', 250);
+    if (copy) {
+      // Eine abgelehnte Kopie darf die Bestätigung für den Gast nicht aufhalten.
+      await writer.write(encoder.encode('RCPT TO:<' + copy + '>\r\n'));
+      if (await reply() !== 250) env.copyRefused?.();
+    }
     await command('DATA', 354);
     phase = 'handover';
     await command([

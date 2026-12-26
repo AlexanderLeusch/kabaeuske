@@ -19,7 +19,10 @@ const env = {
   MAIL_BRIDGE_TOKEN:Deno.env.get('MAIL_BRIDGE_TOKEN')
 };
 // Mit hinterlegtem GMX-Zugang verschickt der Server die Bestätigungen selbst, ohne Versand-PC.
-const gmx = {MAIL_FROM:Deno.env.get('MAIL_FROM'), GMX_APP_PASSWORD:Deno.env.get('GMX_APP_PASSWORD')};
+const gmx = {MAIL_FROM:Deno.env.get('MAIL_FROM'), GMX_APP_PASSWORD:Deno.env.get('GMX_APP_PASSWORD'),
+  // Sicherungskopie jeder Bestätigung, ohne eigene Angabe an das Absenderkonto
+  MAIL_COPY:Deno.env.get('MAIL_COPY') || Deno.env.get('MAIL_FROM'),
+  copyRefused:() => console.warn('Mailversand', 'Kopie abgelehnt')};
 if (gmx.MAIL_FROM && gmx.GMX_APP_PASSWORD) {
   const connect = ({hostname,port}) => Deno.connectTls({hostname,port});
   env.sendDirect = (to, receipt) => sendGMX(connect, gmx, to, receipt);

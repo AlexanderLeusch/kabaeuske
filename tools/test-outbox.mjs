@@ -172,5 +172,27 @@ assert.equal(await smtp(ok+'250 g\r\n354 h\r\n554 no\r\n'),'rejected');
 assert.equal(await smtp(ok+'250 g\r\n354 h\r\n'),'unclear');
 assert.equal(await smtp(ok+'250 g\r\n354 h\r\n250 i\r\n'),'accepted');
 assert.equal(await sendGMX(async()=>{throw new Error('Netz');},{MAIL_FROM:'sender@example.invalid',GMX_APP_PASSWORD:'x'},address,receipt),'failed');
+// Sicherungskopie als Blindkopie
+const withCopy=async(text,to=address,extra={})=>{
+  const lines=[]; let refused=0;
+  const result=await sendGMX(async()=>({
+    readable:new ReadableStream({start(c){c.enqueue(new TextEncoder().encode(text)); c.close();}}),
+    writable:new WritableStream({write(chunk){lines.push(new TextDecoder().decode(chunk));}}),close() {}
+  }),{MAIL_FROM:'verein@example.invalid',GMX_APP_PASSWORD:'x',MAIL_COPY:'verein@example.invalid',copyRefused:()=>refused++,...extra},to,receipt);
+  return {result,refused,to:lines.filter(l=>l.startsWith('RCPT')).map(l=>l.slice(9,-3)),message:lines.at(-1)};
+};
+const done='354 h\r\n250 i\r\n';
+let mail=await withCopy(ok+'250 g\r\n250 k\r\n'+done);
+assert.deepEqual([mail.result,mail.refused,mail.to],['accepted',0,[address,'verein@example.invalid']]);
+assert.doesNotMatch(mail.message,/^(?:Bcc|Cc):/mi);
+assert.match(mail.message,/^To: <guest@example\.invalid>\r$/m);
+// Der Gast bekommt seine Bestätigung auch, wenn GMX die Kopie ablehnt.
+for (const no of ['550 voll\r\n','452 später\r\n','550-voll\r\n550 wirklich\r\n']) {
+  mail=await withCopy(ok+'250 g\r\n'+no+done);
+  assert.deepEqual([mail.result,mail.refused],['accepted',1]);
+}
+assert.equal((await withCopy(ok+'550 unknown\r\n')).result,'rejected'); // falsche Gastadresse: keine Kopie allein
+assert.deepEqual((await withCopy(ok+'250 g\r\n'+done,'Verein@example.invalid')).to,['Verein@example.invalid']); // nicht doppelt
+assert.deepEqual((await withCopy(ok+'250 g\r\n'+done,address,{MAIL_COPY:'a@b.de>\r\nX'})).to,[address]);
 db.close();
 console.log('Mail-Brücke, Verschlüsselung, Ablauf, Stornierung, Versandlimits und Direktversand geprüft.');

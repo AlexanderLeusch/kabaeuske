@@ -17,7 +17,7 @@ async function start() {
   let input='';
   for await (const chunk of process.stdin) input+=chunk;
   const {token,from,password}=JSON.parse(input);
-  const credentials={MAIL_FROM:from,GMX_APP_PASSWORD:password};
+  const credentials={MAIL_FROM:from,GMX_APP_PASSWORD:password,MAIL_COPY:from};
   if(await sendGMX(connect,credentials,null,null)!=='authenticated') return 2;
   if(process.argv.includes('--check')) return 0;
   let failures=0, rejected=0;
