@@ -39,6 +39,7 @@ export function confirmation({name, seat, seats = [seat], names, id, zone}, show
   const weekday = ['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'][new Date(show+'T12:00Z').getUTCDay()];
   const fact = (title,value,width) => `<td width="${width}" valign="top" style="padding:0 8px 0 0;color:#fff"><div style="font-size:11px;letter-spacing:1px;color:#f5d399;font-weight:bold">${title}</div><div style="font-size:18px;line-height:1.35;font-weight:bold;white-space:nowrap">${value}</div></td>`;
   const subject = 'Kabäuske · Ihre Testreservierung für den '+date;
+  // Das Saalbild ist ein normales Bild. GMX und andere Postfächer entfernen die Größe von Hintergrundbildern.
   const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>${escapeHTML(subject)}</title></head>
 <body style="margin:0;padding:20px 10px;background:#f7f3f6;color:#382431;font:16px/1.55 Arial,sans-serif">
@@ -46,7 +47,8 @@ export function confirmation({name, seat, seats = [seat], names, id, zone}, show
 <tr><td align="center" style="padding:0 12px">
 <img src="https://alexanderleusch.github.io/kabaeuske/images/kabaeuske.png" alt="Theaterkreis Kabäuske" width="146" height="146" style="display:block;color:#9e226f;font-weight:bold">
 </td></tr>
-<tr><td bgcolor="#481737" background="https://alexanderleusch.github.io/kabaeuske/images/mail-saal.jpg" style="padding:150px 24px 24px;color:#fff;background:#481737 url(https://alexanderleusch.github.io/kabaeuske/images/mail-saal.jpg) center top/cover no-repeat;border-bottom:4px solid #b13983">
+<tr><td bgcolor="#481737" style="padding:0;background:#481737;color:#f5d399;font-size:0;line-height:0"><img src="https://alexanderleusch.github.io/kabaeuske/images/mail-kopf.jpg" alt="" width="580" style="display:block;width:100%;max-width:100%;height:auto;border:0"></td></tr>
+<tr><td bgcolor="#481737" style="padding:8px 24px 24px;color:#fff;background:#481737;border-bottom:4px solid #b13983">
 <strong style="font-size:11px;letter-spacing:1px;color:#f5d399">THEATERKREIS KABÄUSKE · SAISON 2026</strong>
 <h1 style="font:normal 30px/1.2 Georgia,serif;margin:8px 0 0">Ihre Reservierung ist bestätigt</h1>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr>${fact('DATUM',weekday+' '+date,'44%')}${fact('BEGINN',time+' Uhr','28%')}${fact('PERSONEN',count,'28%')}</tr></table>

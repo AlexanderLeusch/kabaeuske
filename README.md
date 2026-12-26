@@ -6,7 +6,7 @@ Theaterkreis -KABÄUSKE- e. V. · Neuss-Reuschenberg
 | --- | --- |
 | **[Platz reservieren →](https://alexanderleusch.github.io/kabaeuske/)** | **[Tischplanung öffnen →](https://alexanderleusch.github.io/kabaeuske-tischplaner/)** · [eigenes Projekt](https://github.com/AlexanderLeusch/kabaeuske-tischplaner) |
 | Termin auswählen, Parkett oder Empore wählen oder alles dem Team überlassen | Excel importieren, Sitzwünsche prüfen und Tischkarten drucken |
-| [Anleitung in fünf Schritten](https://alexanderleusch.github.io/kabaeuske/#anleitung) | [Projektanleitung](docs/WALKTHROUGH.md) · [Regelbuch](RULES.md) |
+| [Anleitung in fünf Schritten](https://alexanderleusch.github.io/kabaeuske/#anleitung) | [Projektanleitung](docs/WALKTHROUGH.md) · [Regelbuch](RULES.md) · [Kosten](docs/KOSTEN.md) |
 
 Der Theaterkreis nimmt hier Platzreservierungen für 18 Tische mit 136 Plätzen an. Besucher wählen in einer 3D-Ansicht des Saals das Parkett oder eine Empore und bekommen eine Bestätigung per E-Mail. Das Team übernimmt die Buchungen in den [Tischplaner](https://github.com/AlexanderLeusch/kabaeuske-tischplaner) und verteilt dort die Gäste auf die Tische.
 
@@ -23,7 +23,7 @@ Der Theaterkreis nimmt hier Platzreservierungen für 18 Tische mit 136 Plätzen 
 
 Ein Klick auf ein Bild startet das Video. Beide laufen ohne Ton mit Text im Bild und stehen auch in der [Anleitung](https://alexanderleusch.github.io/kabaeuske/#anleitung). Wie der Planer die Gäste verteilt, zeigt das [Video im Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/videos/tischzuteilung.mp4).
 
-**Inhalt:** [Reservierung](#reservierungen-für-besucher) · [Bestätigung per E-Mail](#bestätigung-per-e-mail) · [Buchungsliste](#buchungsliste-für-das-team) · [Technik](#so-hängt-alles-zusammen) · [Zusammenspiel](#zusammenspiel-mit-dem-tischplaner) · [Betrieb](#betrieb) · [Datenschutz](#datenschutz) · [Entwicklung](#entwicklung) · [Gesamtes Projektwissen](PROJEKTWISSEN.md)
+**Inhalt:** [Reservierung](#reservierungen-für-besucher) · [Bestätigung per E-Mail](#bestätigung-per-e-mail) · [Buchungsliste](#buchungsliste-für-das-team) · [Technik](#so-hängt-alles-zusammen) · [Buchungsablauf](docs/BUCHUNGSABLAUF.md) · [Kosten und Vergleich mit Eventfrog](docs/KOSTEN.md) · [Zusammenspiel](#zusammenspiel-mit-dem-tischplaner) · [Betrieb](#betrieb) · [Datenschutz](#datenschutz) · [Entwicklung](#entwicklung) · [Gesamtes Projektwissen](PROJEKTWISSEN.md)
 
 ## Reservierungen für Besucher
 
@@ -44,7 +44,7 @@ Ein Klick auf ein Bild startet das Video. Beide laufen ohne Ton mit Text im Bild
 
 <img src="docs/bilder/mail.jpg" alt="Bestätigung mit Saalbild, Datum, Beginn, Personenzahl und Stornocode" width="420">
 
-Oben stehen vor dem Bild des Saals Datum, Beginn, Personenzahl und Stornocode. Darunter folgen Gäste mit ihrem Bereich, Adresse, Preis, Zahlungspflicht und Stornofrist. Dieselbe Bestätigung lässt sich nach der Buchung als Datei speichern. Manche Mailprogramme laden Bilder erst nach einem Klick, der Kopf bleibt dann lila und lesbar.
+Unter dem Bild des Saals stehen Datum, Beginn, Personenzahl und Stornocode. Danach folgen Gäste mit ihrem Bereich, Adresse, Preis, Zahlungspflicht und Stornofrist. Dieselbe Bestätigung lässt sich nach der Buchung als Datei speichern. Manche Mailprogramme laden Bilder erst nach einem Klick, der Kopf bleibt dann lila und lesbar.
 
 Vorschau: [mit gewähltem Bereich](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html)
 
@@ -69,6 +69,8 @@ flowchart LR
   T --> A[Tischplan, Einlassliste,<br>Tischkarten]
 ```
 
+Was bei einer Buchung im Einzelnen passiert, erklärt [So funktioniert eine Buchung technisch](docs/BUCHUNGSABLAUF.md).
+
 ## Zusammenspiel mit dem Tischplaner
 
 Reservierung und Tischplaner sind zwei getrennte Projekte mit eigenem Repository. Sie berühren sich an zwei Stellen:
@@ -92,7 +94,7 @@ Ein Push auf GitHub aktualisiert nur die Webseite. Den Buchungsdienst veröffent
 
 **Schlüssel.** `BOOKING_ADMIN`, `MAIL_BRIDGE_TOKEN` und `GMX_APP_PASSWORD` liegen nur als Geheimnisse in Supabase, nie in diesem Repository. Der Masterschlüssel verschlüsselt auch den lokalen Plan. Vor einem Wechsel deshalb lokale Pläne exportieren.
 
-**Pause.** Das kostenlose Supabase-Projekt pausiert nach etwa sieben Tagen ohne Nutzung. Dann stehen Buchung und Versand still, bis es im Dashboard wieder gestartet wird.
+**Pause.** Das kostenlose Supabase-Projekt pausiert nach etwa sieben Tagen ohne Nutzung. Dann stehen Buchung und Versand still, bis es im Dashboard wieder gestartet wird. Was der Tarif ohne Pause kostet, steht im [Kostenvergleich](docs/KOSTEN.md).
 
 **Vor der nächsten Saison** Termine, Preise, Texte, Verbindlichkeit, Stornoregeln und Buchungsschluss in Oberfläche und Buchungsdienst aktualisieren, den Standardplan mit der tatsächlichen Bestuhlung abgleichen und die [Hostingbedingungen](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) sowie die Datenverarbeitung mit allen Dienstleistern klären.
 

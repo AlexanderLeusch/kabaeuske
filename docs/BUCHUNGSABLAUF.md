@@ -1,0 +1,145 @@
+# Kabäuske | So funktioniert eine Buchung technisch
+
+Stand 26. Dezember 2026 · [Reservierung](https://alexanderleusch.github.io/kabaeuske/) · [Regelbuch](../RULES.md) · [Projektanleitung](WALKTHROUGH.md)
+
+Dieses Dokument erklärt, was zwischen dem Klick auf „Zahlungspflichtig reservieren“ und der Bestätigung im Postfach passiert. Das Wichtigste: Die Seite im Browser zeigt nur an. **Ob ein Platz frei ist, entscheidet allein der Buchungsdienst.**
+
+## Der Weg im Überblick
+
+```mermaid
+sequenceDiagram
+  participant B as Browser des Gastes
+  participant S as Buchungsdienst (Supabase)
+  participant D as Datenbank
+  participant G as GMX
+  B->>S: Wie viele Plätze sind frei?
+  S->>D: Buchungen dieser Vorstellung zählen
+  S-->>B: Frei im Saal und je Bereich
+  Note over B: Bereich wählen, Namen und E-Mail eintragen
+  B->>S: Reservierung mit Stornocode senden
+  S->>S: Angaben prüfen
+  S->>D: Platz prüfen und speichern in einem Schritt
+  alt genug Plätze
+    S->>D: Bestätigung verschlüsselt in die Warteschlange
+    S-->>B: Reservierung bestätigt
+    S->>G: Bestätigung verschicken
+    G-->>B: E-Mail im Postfach
+  else Bereich oder Saal voll
+    S-->>B: Hinweis, nichts wurde gespeichert
+  end
+```
+
+## Schritt für Schritt
+
+### 1. Freie Plätze anzeigen
+
+Die Seite liegt bei GitHub Pages. Sie fragt den Buchungsdienst nach dem Bestand jeder Vorstellung. Der gewählte Termin wird alle 30 Sekunden neu abgefragt, die übrigen alle fünf Minuten. Als Antwort kommen nur Zahlen, keine Namen: freie Plätze im Saal und je Bereich.
+
+### 2. Bereich und Angaben
+
+Der Gast wählt Parkett, Empore 1, 2 oder 3 oder reserviert nur ein Ticket. Damit ist noch nichts gesichert. Der Bereich steht mit den Wünschen in einem gemeinsamen Textfeld, zum Beispiel `Wünsche: Bereich Empore 2; mit Gabi Roth`. Den Tisch vergibt später das Team.
+
+### 3. Absenden
+
+Der Browser erzeugt den Stornocode, zum Beispiel K7MF-3QX9, und schickt ihn mit Termin, Namen, E-Mail-Adresse und Wünschen verschlüsselt über HTTPS an den Dienst. Der Code dient zugleich als Kennung der Anfrage. Bricht die Verbindung ab und wird dieselbe Anfrage wiederholt, entsteht keine zweite Buchung.
+
+### 4. Prüfen
+
+Der Dienst prüft Termin, Gruppengröße (eine bis zehn Personen), Namen, E-Mail-Adresse und Textlänge. Ist etwas ungültig, lehnt er ab. Auf die Prüfung im Browser verlässt er sich nicht.
+
+### 5. Speichern, ohne zu überbuchen
+
+Zählen und Speichern geschehen in einem einzigen Datenbankschritt. Dabei gelten zwei Grenzen:
+
+| Grenze | Plätze |
+|---|---:|
+| Ganzer Saal | 136 |
+| Parkett | 40 |
+| Empore 1 | 40 |
+| Empore 2 | 28 |
+| Empore 3 | 28 |
+
+Eine Gruppe wird ganz oder gar nicht gespeichert. Wollen zwei Gruppen gleichzeitig die letzten Plätze, bekommt sie die zuerst gespeicherte. Die andere sieht einen Hinweis und kann neu wählen. Tickets ohne Bereich zählen nur zum ganzen Saal.
+
+### 6. Bestätigen
+
+Der Gast sieht die Bestätigung sofort und kann sie als Datei speichern. Gleichzeitig legt der Dienst die E-Mail verschlüsselt in eine Warteschlange. Danach meldet er sich mit dem hinterlegten App-Passwort bei GMX an und verschickt sie. **Dafür muss kein PC laufen.**
+
+- Klappt der Versand nicht, bleibt die E-Mail in der Warteschlange. Der Dienst versucht es noch zweimal im Abstand von etwa einer Minute. Danach stößt jeder Aufruf der Seite einen neuen Versuch an, höchstens 24 Stunden lang.
+- Lehnt GMX die Anmeldung ab, pausiert der Versand 30 Minuten, damit das Konto nicht gesperrt wird.
+- Höchstens drei E-Mails je Adresse und 30 insgesamt gehen in zehn Minuten hinaus. Wird diese Grenze überschritten, gilt die Buchung trotzdem, aber es kommt keine E-Mail. Die Seite bittet dann, die Bestätigung zu speichern.
+- Das Fenster `GMX-Start.ps1` auf dem PC ist nur noch die Reserve.
+
+### 7. Stornieren
+
+Termin und Code genügen. Der Dienst prüft die Frist von 14 Tagen selbst und löscht dann alle Plätze der Gruppe. Sie sind sofort wieder frei.
+
+### 8. Übergabe an das Team
+
+Mit dem Masterschlüssel liest der [Tischplaner](https://alexanderleusch.github.io/kabaeuske-tischplaner/) die Buchungen einer Vorstellung und sucht jedem Gast einen Tisch im gebuchten Bereich. Eine Google Tabelle holt dieselben Daten alle zehn Minuten. Beide lesen nur und ändern keine Buchung.
+
+## Technische Grenzen
+
+**Ergebnis:** Für echte Buchungen reicht Supabase Pro für 25 $ im Monat. Alle übrigen Dienste bleiben kostenlos. Eng wird es nicht bei Datenbank oder Seitenaufrufen, sondern **beim E-Mail-Versand am ersten Verkaufstag**.
+
+### Vor dem echten Verkauf zu lösen
+
+| Grenze | Folge | Was zu tun ist |
+|---|---|---|
+| Höchstens 30 E-Mails in zehn Minuten, im Dienst selbst festgelegt | Ab der 31. Buchung in zehn Minuten bekommen Gäste keine E-Mail, auch nicht später. Die Buchung gilt trotzdem. | Vor dem Start erhöhen und überzählige E-Mails warten lassen statt verwerfen |
+| GMX schränkt den Versand ein, wenn viele E-Mails in kurzer Zeit hinausgehen. Eine Zahl nennt GMX nicht. | Bestätigungen kommen verspätet oder gar nicht | Mit GMX klären oder zu einem Versanddienst wie Resend wechseln |
+| GitHub Pages ist nicht für Seiten gedacht, die vor allem Verkäufe abwickeln | Die Seite könnte gesperrt werden. Ob eine Reservierung mit Zahlung vor Ort darunter fällt, ist offen. | Klären oder die Seite auf den Webspace von kabaeuske.de legen |
+| Testbuchungen verfallen nach 24 Stunden | Echte Reservierungen wären am nächsten Tag weg | Ablauf entfernen |
+| Kein Schutz vor automatischen Buchungen | Ein Programm könnte den Saal leer buchen | Schutz einbauen, zum Beispiel eine Bestätigung per E-Mail-Link |
+| Termine 2026 stehen fest im Code | Neue Vorstellungen werden abgelehnt | Termine in Seite, Dienst und Google-Skript gemeinsam ändern |
+
+### Grenzen der Dienste
+
+| Dienst | Grenze | Unser Bedarf |
+|---|---|---|
+| Supabase, Aufrufe im Monat | Kostenlos 500.000, Pro 2 Millionen | Google Tabelle rund 66.000. Eine offene Buchungsseite braucht rund 280 pro Stunde. Es bleiben mit Pro etwa 6.900 Besucherstunden, kostenlos etwa 1.500. |
+| Supabase, Datenbank | Kostenlos 500 MB, Pro 8 GB | Rund 2.000 Karten je Saison, weit unter 10 MB |
+| Supabase, Datenverkehr im Monat | Kostenlos 5 GB, Pro 250 GB | Gering, die Antworten sind sehr klein |
+| Supabase, gleichzeitige Verbindungen | 60 zur Datenbank, 200 über den Verteiler, in beiden Tarifen | Höchstens drei je laufender Instanz des Dienstes. Ein großer Ansturm ist noch nicht getestet. |
+| Supabase, Laufzeit eines Aufrufs | Kostenlos 150 Sekunden, Pro 400 | Gut zwei Minuten, wenn der Mailversand zweimal wiederholt wird |
+| Supabase, Pause | Kostenlos nach einer Woche ohne Nutzung, Pro nie | Im Verkauf darf nichts pausieren |
+| GitHub Pages | Seite höchstens 1 GB, Richtwert 100 GB Datenverkehr im Monat | Projekt rund 21 MB. Ein Film hat 8 MB, das wären über 10.000 Abrufe. |
+| Google Tabelle | 20.000 Abrufe und 90 Minuten Laufzeit am Tag | 2.160 Abrufe. Jeder Lauf darf im Schnitt 37 Sekunden dauern. |
+
+Quellen: Supabase zu [Tarifen](https://supabase.com/pricing), [Funktionen](https://supabase.com/docs/guides/functions/limits) und [Verbindungen](https://supabase.com/docs/guides/platform/compute-and-disk) · [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) · [Google Apps Script](https://developers.google.com/apps-script/guides/services/quotas) · [GMX](https://hilfe.gmx.net/email/keine-emails-senden.html). Gelesen am 26. Dezember 2026.
+
+### Grenzen der Buchung
+
+- Eine bis zehn Personen je Reservierung, 136 Plätze je Vorstellung.
+- Bereich, Wünsche und Hinweis zusammen höchstens 180 Zeichen, jeder Name höchstens 70.
+- Höchstens drei E-Mails je Adresse in zehn Minuten.
+- Stornieren bis 14 Tage vor Beginn, immer für die ganze Gruppe.
+
+Welche Tarife daraus folgen, steht im [Kostenvergleich](KOSTEN.md#welche-tarife-wir-brauchen).
+
+## Was wo gespeichert wird
+
+| Daten | Ort | Dauer |
+|---|---|---|
+| Namen, Termin, Bereich, Wünsche | Datenbank bei Supabase in Frankfurt | Im Testbetrieb 24 Stunden |
+| Stornocode | Dort nur als Prüfwert, nicht im Klartext | Wie die Buchung |
+| E-Mail-Adresse und fertige E-Mail | Verschlüsselt in der Warteschlange, nicht bei der Buchung | Bis zum Versand, höchstens 24 Stunden |
+| Zugänge zu GMX und Masterschlüssel | Geheimnisse bei Supabase | Bis sie ersetzt werden |
+| Kopien der Buchungen | Tischplaner, Excel, Google Tabelle | Löscht das Team selbst |
+
+Nach 24 Stunden löscht der nächste Aufruf des Dienstes eine Testbuchung. Für echte Buchungen muss dieser Ablauf vorher entfernt werden.
+
+## Welche Datei was macht
+
+| Datei | Aufgabe |
+|---|---|
+| [js/booking.js](../js/booking.js) | Formular, Anzeige und Absenden |
+| [js/hall.js](../js/hall.js) | Bereichswahl im Saal |
+| [js/gaesteliste.js](../js/gaesteliste.js) | Bereich und Wünsche in das Textfeld schreiben und wieder lesen |
+| [backend/worker.mjs](../backend/worker.mjs) | Prüfen, zählen, speichern, stornieren |
+| [backend/outbox.mjs](../backend/outbox.mjs) | Warteschlange, Wiederholung und Grenzen für E-Mails |
+| [backend/gmx.mjs](../backend/gmx.mjs) | Verbindung zu GMX |
+| [js/receipt.mjs](../js/receipt.mjs) | Text und Gestaltung der Bestätigung, Stornofrist |
+| [backend/supabase.sql](../backend/supabase.sql) | Tabellen der Datenbank |
+
+Änderungen an `backend/` oder `js/receipt.mjs` wirken erst, wenn der Dienst mit `tools/Supabase-Einrichten.ps1 -NurFunktion` neu veröffentlicht wurde. Alles andere aktualisiert sich mit dem Hochladen auf GitHub.

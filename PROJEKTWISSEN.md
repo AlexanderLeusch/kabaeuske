@@ -55,6 +55,8 @@ Ohne WebGL steht der zweidimensionale Plan bereit. Original-Logo, Violetttöne, 
 
 ## 5. Technik und Verantwortung
 
+Den Weg einer Buchung vom Klick bis zur E-Mail erklärt [So funktioniert eine Buchung technisch](docs/BUCHUNGSABLAUF.md). Die laufenden Kosten und den Vergleich mit Eventfrog zeigt der [Kostenvergleich](docs/KOSTEN.md).
+
 | Dateien | Aufgabe |
 | --- | --- |
 | `index.html`, `js/booking.js`, `js/guide.js`, `js/season.js` | Besucherseiten, Formular, Anleitung und Spielplan |

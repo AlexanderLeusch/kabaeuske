@@ -48,6 +48,8 @@ Im Standardsaal öffnet sich bei WebGL-Unterstützung die **3D-Ansicht**. Besuch
 
 ## Technischer Aufbau
 
+Den Weg einer Buchung erklärt [So funktioniert eine Buchung technisch](BUCHUNGSABLAUF.md), die Kosten der [Kostenvergleich](KOSTEN.md).
+
 ```text
 GitHub Pages
   └─ Öffentliche Buchung und Anleitung
