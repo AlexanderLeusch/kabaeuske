@@ -65,7 +65,7 @@ Den Weg einer Buchung vom Klick bis zur E-Mail erklärt [So funktioniert eine Bu
 | `js/auditorium.js`, `js/viewer.js`, `js/hall.js`, `js/furniture.js` | 3D-Geometrie, Kamera, Auswahl und Plan |
 | `css/`, `images/` | Gestaltung, Logo und Bildvorlagen |
 | `backend/worker.mjs` | Verfügbarkeit, Reservierung, Fristen und Verwaltung |
-| `backend/supabase.sql`, `backend/supabase.mjs`, `backend/postgres.mjs` | Tabellen, Einstieg der Edge Function und Verbindung zu Postgres |
+| `backend/supabase.sql`, `backend/ansichten.sql`, `backend/supabase.mjs`, `backend/postgres.mjs` | Tabellen, lesbare Ansichten je Spielwochenende, Einstieg der Edge Function und Verbindung zu Postgres |
 | `js/receipt.mjs`, `backend/confirmation.mjs` | Gemeinsame deutschsprachige Vorlage für Download und Mail |
 | `backend/outbox.mjs`, `backend/gmx.mjs`, `tools/GMX-Start.ps1`, `tools/mail-pc.mjs` | Geschützte Warteschlange, Versand direkt aus Supabase und Reserve auf dem Windows-PC |
 

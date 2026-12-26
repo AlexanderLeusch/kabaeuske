@@ -86,7 +86,7 @@ Ein Push auf GitHub aktualisiert nur die Webseite. Den Buchungsdienst veröffent
 
 | Aufruf | Wann |
 |---|---|
-| `.\tools\Supabase-Einrichten.ps1` | Ersteinrichtung: Anmeldung, Schlüssel und Dienst. Vorher für eine neue Datenbank [supabase.sql](backend/supabase.sql) im SQL-Editor ausführen. |
+| `.\tools\Supabase-Einrichten.ps1` | Ersteinrichtung: Anmeldung, Schlüssel und Dienst. Vorher für eine neue Datenbank [supabase.sql](backend/supabase.sql) und [ansichten.sql](backend/ansichten.sql) im SQL-Editor ausführen. |
 | `.\tools\Supabase-Einrichten.ps1 -NurFunktion` | Nach Änderungen an `backend/` oder `js/receipt.mjs` |
 | `.\tools\Supabase-Einrichten.ps1 -Mail` | Einmalig, damit Bestätigungen ohne laufenden PC hinausgehen. Fragt verdeckt nach dem GMX-App-Passwort und prüft die Anmeldung. |
 

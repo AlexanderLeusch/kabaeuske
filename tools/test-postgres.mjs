@@ -13,6 +13,9 @@ const pg = new PGlite();
 const schema = readFileSync(new URL('../backend/supabase.sql', import.meta.url), 'utf8');
 await pg.exec(schema);
 await pg.exec(schema); // zweite Ausführung ohne Fehler
+const views = readFileSync(new URL('../backend/ansichten.sql', import.meta.url), 'utf8');
+await pg.exec(views);
+await pg.exec(views);
 await pg.exec('SET search_path = kabaeuske');
 const env = {
   BOOKING_ADMIN: crypto.randomUUID(), MAIL_BRIDGE_TOKEN: crypto.randomUUID(),
@@ -60,6 +63,18 @@ const job = await (await bridge()).json();
 assert.equal(job.to, first.data.email);
 assert.ok(job.html.includes(first.data.id));
 assert.deepEqual(await (await bridge()).json(), {});
+
+// Ansichten: lesbare Spalten, jeder Termin in genau einer Woche, Zeilen ohne JSON stören nicht
+const seasonDays = ['2026-09-25','2026-09-26','2026-09-27','2026-09-28','2026-10-02','2026-10-03','2026-10-04','2026-10-08','2026-10-09','2026-10-10','2026-10-11','2026-10-15','2026-10-16','2026-10-17','2026-10-18'];
+assert.deepEqual((await pg.query('SELECT * FROM woche_1_25_bis_28_september')).rows.map(({ 'Gebucht am': at, ...x }) => (assert.ok(at), Object.values(x))),
+  [['2026-09-25', 'Anna Becker', 2, 'Gast Nummera', 'Parkett', '4-5', 'Wünsche: vorne'], ['2026-09-25', 'Anna Becker', 2, 'Gast Nummerb', 'Parkett', '4-6', 'Wünsche: vorne']]);
+for (const day of seasonDays) await pg.query("INSERT INTO bookings(id,name,show_id,terms) VALUES ($1,'Test',$1,$2)", [day, day < '2026-10-01' ? 'reservation-only-test' : JSON.stringify({ size: 1, note: 'Wünsche: Bereich Empore 2; vorne', booker: 'Ben' })]);
+const weeks = (await pg.query("SELECT table_name AS n FROM information_schema.views WHERE table_name LIKE 'woche%' ORDER BY 1")).rows.map(r => r.n);
+const inWeeks = await Promise.all(weeks.map(async n => (await pg.query(`SELECT * FROM ${n} WHERE "Gast"='Test'`)).rows));
+assert.deepEqual(inWeeks.map(x => x.length), [4, 3, 4, 4]);
+assert.deepEqual(inWeeks.flat().map(x => x.Vorstellung), seasonDays);
+assert.deepEqual([inWeeks[0][0].Bereich, inWeeks[1][0].Bereich, inWeeks[1][0]['Gebucht von']], [null, 'Empore 2', 'Ben']);
+await pg.exec("DELETE FROM bookings WHERE name='Test'");
 
 // Stornierung entfernt Plätze und wartende Mail
 const second = await book([null, null, null]);
@@ -137,7 +152,7 @@ assert.deepEqual(gone, crowd);
 // Öffentliche Rollen kommen nicht an die Daten
 await pg.exec('CREATE ROLE anon');
 await pg.exec('SET ROLE anon');
-await assert.rejects(pg.query('SELECT * FROM kabaeuske.bookings'), /permission denied/);
+for (const n of ['bookings', 'alle_buchungen', ...weeks]) await assert.rejects(pg.query('SELECT * FROM kabaeuske.' + n), /permission denied/);
 await pg.exec('RESET ROLE');
 Date.now = realNow;
 console.log('Buchungsdienst mit Postgres geprüft.');

@@ -153,7 +153,19 @@ Soll die Kopie an eine andere Adresse gehen, in Supabase unter **Edge Functions 
 
 ### Buchungen einer Vorstellung in Supabase ansehen
 
-Unterordner gibt es in der Datenbank nicht. Alle Buchungen stehen in der Tabelle `bookings`, der Termin in der Spalte `show_id`. Im **Table Editor** über **Filter** `show_id` gleich `2026-09-25` wählen. Zum Arbeiten ist die Google Tabelle besser, sie hat je buchbarer Vorstellung ein eigenes Blatt.
+Unterordner gibt es in der Datenbank nicht. Dafür stehen im **Table Editor** im Schema `kabaeuske` fertige Ansichten mit lesbaren Spalten, eine Zeile je Gast:
+
+| Ansicht | Inhalt |
+|---|---|
+| `alle_buchungen` | Alle Vorstellungen |
+| `woche_1_25_bis_28_september` | 25. bis 28.09.2026 |
+| `woche_2_02_bis_04_oktober` | 2. bis 4.10.2026 |
+| `woche_3_08_bis_11_oktober` | 8. bis 11.10.2026 |
+| `woche_4_15_bis_18_oktober` | 15. bis 18.10.2026 |
+
+Eine einzelne Vorstellung zeigt der **Filter** `Vorstellung` gleich `2026-09-25`. Die Ansichten speichern nichts und sind deshalb **keine Sicherung**. Verschwindet eine Buchung aus `bookings`, fehlt sie auch hier. Zum Arbeiten ist die Google Tabelle besser, sie hat je buchbarer Vorstellung ein eigenes Blatt.
+
+Angelegt werden sie einmalig mit [backend/ansichten.sql](../backend/ansichten.sql) im SQL-Editor. Für neue Termine die Daten dort anpassen und die Datei noch einmal ausführen.
 
 ### Was den Versand anstößt
 
@@ -241,5 +253,6 @@ Nach 24 Stunden löscht der nächste Aufruf des Dienstes eine Testbuchung. Für 
 | [backend/gmx.mjs](../backend/gmx.mjs) | Verbindung zu GMX |
 | [js/receipt.mjs](../js/receipt.mjs) | Text und Gestaltung der Bestätigung, Stornofrist |
 | [backend/supabase.sql](../backend/supabase.sql) | Tabellen der Datenbank |
+| [backend/ansichten.sql](../backend/ansichten.sql) | Lesbare Ansichten je Spielwochenende |
 
 Änderungen an `backend/` oder `js/receipt.mjs` wirken erst, wenn der Dienst mit `tools/Supabase-Einrichten.ps1 -NurFunktion` neu veröffentlicht wurde. Alles andere aktualisiert sich mit dem Hochladen auf GitHub.
