@@ -16,7 +16,7 @@ Für Gäste gilt der [Reservierungslink](https://alexanderleusch.github.io/kabae
 | Excel importieren, Saal ändern und Gäste verteilen | Nein | Ja |
 | Tischplan exportieren und drucken | Nein | Ja |
 
-Der Buchungsdienst prüft den Masterschlüssel vor der Ausgabe personenbezogener Daten. Der Schlüssel gehört weder in das Repository noch in Screenshots oder Nachrichten. Nach der Arbeit abmelden. Wer den Stornocode kennt, kann die zugehörige Buchung aufheben.
+Der Buchungsdienst prüft den Masterschlüssel vor der Ausgabe personenbezogener Daten. Die Google Tabelle hat einen eigenen Schlüssel. Über eine E-Mail-Adresse lassen sich je Vorstellung höchstens 20 Personen anmelden. Der Schlüssel gehört weder in das Repository noch in Screenshots oder Nachrichten. Nach der Arbeit abmelden. Wer den Stornocode kennt, kann die zugehörige Buchung aufheben.
 
 ## 2. Buchung und Kapazität
 

@@ -15,17 +15,24 @@ async function testBackend() {
   const { DatabaseSync } = await import('node:sqlite');
   const { default: worker } = await import('../backend/worker.mjs');
   const db = new DatabaseSync(':memory:');
-  for (const file of ['schema.sql', '0001_terms.sql', '0002_outbox.sql']) db.exec(fs.readFileSync(path.join(home, 'backend', file), 'utf8'));
+  for (const file of ['schema.sql', '0001_terms.sql', '0002_outbox.sql', '0003_schutz.sql']) db.exec(fs.readFileSync(path.join(home, 'backend', file), 'utf8'));
   const prepare = sql => {
     const stmt = db.prepare(sql);
     let params = [];
     return { bind(...values) { params = values; return this; }, run: () => ({ meta: stmt.run(...params) }), all: () => ({ results: stmt.all(...params) }), first: () => stmt.get(...params) };
   };
+  const settings = { BOOKING_ADMIN: 'test', BOOKING_PEPPER: crypto.randomUUID() };
+  // --captcha: Bot-Prüfung mit den öffentlichen Testschlüsseln von Cloudflare, die immer bestehen.
+  if (process.argv.includes('--captcha')) Object.assign(settings, {
+    TURNSTILE_SITE: '1x00000000000000000000AA', TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', TURNSTILE_HOST: 'localhost',
+    // Cloudflare meldet zu Testschlüsseln weder den echten Host noch die Aktion.
+    fetch: async (...args) => Response.json({ ...await (await fetch(...args)).json(), hostname: 'localhost', action: 'buchung' })
+  });
   return async (req, res) => {
     const chunks = [];
     for await (const chunk of req) chunks.push(chunk);
     const headers = { 'Content-Type': req.headers['content-type'] || '', 'X-Booking-Key': req.headers['x-booking-key'] || '' };
-    const reply = await worker.fetch(new Request('http://localhost' + req.url, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined }), { BOOKING_ADMIN: 'test', DB: { prepare } });
+    const reply = await worker.fetch(new Request('http://localhost' + req.url, { method: req.method, headers, body: chunks.length ? Buffer.concat(chunks) : undefined }), { ...settings, DB: { prepare } });
     res.writeHead(reply.status, Object.fromEntries(reply.headers));
     res.end(Buffer.from(await reply.arrayBuffer()));
   };

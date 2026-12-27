@@ -2,7 +2,7 @@
   "name": "kabaeuske-reservierung",
   "private": true,
   "scripts": {
-    "test": "node tools/test-schnittstelle.mjs && node tools/test-bookings.mjs && node tools/test-outbox.mjs && node tools/test-postgres.mjs && node tools/test-google.mjs && node tools/gemeinsam.mjs"
+    "test": "node tools/test-schnittstelle.mjs && node tools/test-bookings.mjs && node tools/test-outbox.mjs && node tools/test-schutz.mjs && node tools/test-postgres.mjs && node tools/test-google.mjs && node tools/gemeinsam.mjs"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

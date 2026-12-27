@@ -25,7 +25,7 @@ Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner l
 1. Unter [sheets.new](https://sheets.new) eine leere Tabelle anlegen und **Erweiterungen → Apps Script** öffnen.
 2. Den vorhandenen Text löschen, den Inhalt von [Buchungsliste-Google.gs](../tools/Buchungsliste-Google.gs) vollständig einfügen und speichern.
 3. Die Tabelle neu laden. Nach einigen Sekunden erscheint das Menü **Kabäuske**. Dort **Einrichten** wählen, den Zugriff erlauben und nochmals **Einrichten** wählen, falls keine Eingabe erscheint. Google warnt bei selbst eingefügten Skripten, dass die App nicht überprüft ist.
-4. Den Masterschlüssel eingeben. Er liegt danach in den Nutzereinstellungen des eigenen Google-Kontos und nicht in der Tabelle.
+4. Den Schlüssel für die Google Tabelle eingeben. `tools\Supabase-Einrichten.ps1 -Tabelle` erzeugt ihn und legt ihn in die Zwischenablage. Er liegt danach in den Nutzereinstellungen des eigenen Google-Kontos und nicht in der Tabelle.
 
 **Gut zu wissen**
 
@@ -35,7 +35,7 @@ Eine Google Tabelle kann alle Buchungen selbst abholen, auch wenn kein Rechner l
 - Die Blätter der Vorstellungen werden überschrieben. Eigene Notizen gehören in ein eigenes Blatt.
 - Die Tabelle enthält Namen und Wünsche. Nur gezielt im Team freigeben, nie über einen öffentlichen Link. Nach der Saison löschen.
 - Bei einer Störung bleiben die alten Daten stehen, die Übersicht nennt den Grund.
-- Nach einem Wechsel des Masterschlüssels erneut **Einrichten** wählen. **Automatik ausschalten** löscht den gespeicherten Schlüssel.
+- Die Tabelle hat einen eigenen Schlüssel, getrennt vom Masterschlüssel des Tischplaners. Nach einem Wechsel erneut **Einrichten** wählen. **Automatik ausschalten** löscht den gespeicherten Schlüssel.
 
 ## Saalansicht
 
@@ -71,7 +71,7 @@ GitHub Pages
 | [furniture.js](../js/furniture.js) | Gemeinsame SVG-Möbel |
 | [gaesteliste.js](../js/gaesteliste.js) und [parse.js](../js/parse.js) | Gemeinsam mit dem Tischplaner: Wünsche im Hinweisfeld, Standardtische |
 
-**Gemeinsamer Speicher** · GET /tickets liefert nur verfügbare Anzahl, vergebene Sitzcodes und Versandstatus. POST /tickets speichert eine Buchung oder hebt sie mit dem passenden Code auf. Der Parameter show enthält das Datum im Format JJJJ-MM-TT. Die Datenbank lässt jeden festen Sitz pro Termin einmal zu. Ein flexibles Ticket hat einen leeren Sitzwert. Die Kapazitätsprüfung erfolgt beim selben Schreibvorgang. GET /admin prüft den Masterschlüssel und liefert die Liste der ausgewählten Vorstellung.
+**Gemeinsamer Speicher** · GET /tickets liefert nur verfügbare Anzahl, vergebene Sitzcodes und Versandstatus. POST /tickets speichert eine Buchung oder hebt sie mit dem passenden Code auf. Der Parameter show enthält das Datum im Format JJJJ-MM-TT. Die Datenbank lässt jeden festen Sitz pro Termin einmal zu. Ein flexibles Ticket hat einen leeren Sitzwert. Die Kapazitätsprüfung erfolgt beim selben Schreibvorgang. Vor dem Speichern gelten [Grenzen und die Bot-Prüfung](BUCHUNGSABLAUF.md#schutz-vor-automatischen-buchungen). GET /admin prüft den Masterschlüssel oder den Schlüssel der Google Tabelle und liefert die Liste der ausgewählten Vorstellung.
 
 ## Zusammenspiel mit dem Tischplaner
 

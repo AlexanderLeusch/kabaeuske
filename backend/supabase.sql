@@ -37,6 +37,18 @@ CREATE TABLE IF NOT EXISTS bridge_history (
 );
 CREATE INDEX IF NOT EXISTS bridge_history_time ON bridge_history (created);
 
+-- Zähler für den Schutz vor automatischen Buchungen, siehe schutz.mjs. Enthält nur Prüfwerte.
+CREATE TABLE IF NOT EXISTS guard_log (
+  booking TEXT PRIMARY KEY,
+  show_id TEXT NOT NULL,
+  person TEXT NOT NULL,
+  line TEXT NOT NULL,
+  size INTEGER NOT NULL,
+  created INTEGER NOT NULL DEFAULT kabaeuske.unixepoch()
+);
+CREATE INDEX IF NOT EXISTS guard_log_time ON guard_log (created);
+CREATE INDEX IF NOT EXISTS guard_log_person ON guard_log (person, show_id);
+
 CREATE OR REPLACE FUNCTION kabaeuske.bridge_track() RETURNS TRIGGER
   LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
@@ -63,4 +75,5 @@ ALTER TABLE bookings ENABLE ROW LEVEL SECURITY;
 ALTER TABLE bridge_heartbeat ENABLE ROW LEVEL SECURITY;
 ALTER TABLE bridge_jobs ENABLE ROW LEVEL SECURITY;
 ALTER TABLE bridge_history ENABLE ROW LEVEL SECURITY;
+ALTER TABLE guard_log ENABLE ROW LEVEL SECURITY;
 RESET search_path;

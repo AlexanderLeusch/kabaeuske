@@ -8,7 +8,7 @@
  *  1. Neue Google Tabelle anlegen, Erweiterungen > Apps Script öffnen.
  *  2. Den vorhandenen Text löschen, dieses Skript vollständig einfügen und speichern.
  *  3. Die Tabelle neu laden. Im Menü "Kabäuske" auf "Einrichten" klicken, Zugriff erlauben
- *     und den Masterschlüssel eingeben.
+ *     und den Schlüssel für die Google Tabelle eingeben. Den erzeugt Supabase-Einrichten.ps1 -Tabelle.
  *
  * Der Schlüssel gehört nur in dieses Eingabefeld, niemals in den Text des Skripts.
  *
@@ -33,7 +33,7 @@ function onOpen() {
 
 function einrichten() {
   const ui = SpreadsheetApp.getUi();
-  const answer = ui.prompt('Kabäuske einrichten','Masterschlüssel des Tischplaners:',ui.ButtonSet.OK_CANCEL);
+  const answer = ui.prompt('Kabäuske einrichten','Schlüssel für die Google Tabelle:',ui.ButtonSet.OK_CANCEL);
   if (answer.getSelectedButton() !== ui.Button.OK) return;
   const key = answer.getResponseText().trim();
   if (!key) return;
@@ -102,7 +102,7 @@ function laden_(key,days) {
     })));
   } catch (error) { return {fehler:'Der Buchungsdienst ist nicht erreichbar.'}; }
   const codes = answers.map(a => a.getResponseCode());
-  if (codes.includes(403)) return {fehler:'Der Masterschlüssel wurde abgelehnt. Bitte neu einrichten.'};
+  if (codes.includes(403)) return {fehler:'Der Schlüssel wurde abgelehnt. Bitte neu einrichten.'};
   if (codes.some(code => code !== 200)) return {fehler:'Der Buchungsdienst antwortet gerade nicht.'};
   try {
     const listen = answers.map(a => JSON.parse(a.getContentText()));

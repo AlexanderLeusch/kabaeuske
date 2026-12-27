@@ -12,11 +12,11 @@ assert.equal(deadline('2026-09-25').until,limit);
 assert.equal(deadline('2026-10-18').until,Date.parse('2026-10-04T15:00:00Z'));
 Date.now = () => limit-1;
 const db = new DatabaseSync(':memory:');
-for (const file of ['schema.sql','0001_terms.sql']) {
+for (const file of ['schema.sql','0001_terms.sql','0003_schutz.sql']) {
   db.exec(readFileSync(new URL('../backend/'+file,import.meta.url),'utf8'));
 }
 const env = {
-  BOOKING_ADMIN: crypto.randomUUID(),
+  BOOKING_ADMIN: crypto.randomUUID(), BOOKING_SHEET: crypto.randomUUID(), BOOKING_PEPPER: crypto.randomUUID(),
   DB: { prepare(sql) {
     const stmt = db.prepare(sql);
     let params = [];
@@ -55,7 +55,7 @@ const call = (data, show='2026-09-25', admin) => worker.fetch(
 // Bereichswahl: eigene Obergrenze je Bereich, ohne Tisch und Stuhl
 {
   const show = '2026-10-02';
-  const area = (zone,n,rest='') => ({email:'bereich@example.invalid',id:crypto.randomUUID(),terms:'reservation-only-test',seat:null,seats:Array(n).fill(null),note:'Wünsche: Bereich '+zone+rest});
+  const area = (zone,n,rest='') => ({email:crypto.randomUUID()+'@example.invalid',id:crypto.randomUUID(),terms:'reservation-only-test',seat:null,seats:Array(n).fill(null),note:'Wünsche: Bereich '+zone+rest});
   const zones = async () => (await (await call(undefined,show)).json()).zones;
   const first = area('Empore 2',10,'; mit Gabi Roth | Torte');
   const answer = await call(first,show);
@@ -80,7 +80,7 @@ const call = (data, show='2026-09-25', admin) => worker.fetch(
   assert.equal((await zones())['Empore 2'],10);
   db.exec("DELETE FROM bookings WHERE show_id='"+show+"'");
 }
-const ticket = seat => ({email:'guest@example.invalid',id:crypto.randomUUID(),terms:'reservation-only-test',name:'<Test>',seat});
+const ticket = seat => ({email:crypto.randomUUID()+'@example.invalid',id:crypto.randomUUID(),terms:'reservation-only-test',name:'<Test>',seat});
 const t = ticket('4-6');
 assert.equal((await call({...t,terms:null})).status,400);
 for (const email of [undefined,'','keine-adresse']) assert.equal((await call({...t,email})).status,400);
@@ -100,8 +100,10 @@ assert.match(result.html,/Testgast [A-F0-9]{8}/);
 assert.equal((await call(t)).status,201);
 assert.equal((await call(ticket(t.seat))).status,409);
 assert.equal((await call(ticket(t.seat),'2026-09-26')).status,201);
-assert.deepEqual(await (await call()).json(),{groups:true,maxGroup:10,shortCodes:true,free:135,zones:{'Parkett':39,'Empore 1':40,'Empore 2':28,'Empore 3':28},mail:false,taken:['4-6']});
+assert.deepEqual(await (await call()).json(),{groups:true,maxGroup:10,shortCodes:true,free:135,zones:{'Parkett':39,'Empore 1':40,'Empore 2':28,'Empore 3':28},mail:false,captcha:null,taken:['4-6']});
 assert.equal((await call(undefined,undefined,'wrong')).status,403);
+assert.equal((await call(undefined,undefined,env.BOOKING_SHEET)).status,200);
+assert.equal((await worker.fetch(new Request('https://example.test/admin?show=2026-09-25'),{...env,BOOKING_ADMIN:undefined,BOOKING_SHEET:undefined})).status,403);
 const adminRow = (await (await call(undefined,undefined,env.BOOKING_ADMIN)).json())[0];
 assert.notEqual(adminRow.id,t.id);
 assert.match(adminRow.name,/^Testgast [A-F0-9]{8}$/);

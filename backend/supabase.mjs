@@ -16,6 +16,10 @@ const DB = postgresDB(work => sql.begin(tx => work(async (text, values) => {
 const env = {
   DB,
   BOOKING_ADMIN:Deno.env.get('BOOKING_ADMIN'),
+  BOOKING_SHEET:Deno.env.get('BOOKING_SHEET'),
+  BOOKING_PEPPER:Deno.env.get('BOOKING_PEPPER'),
+  TURNSTILE_SITE:Deno.env.get('TURNSTILE_SITE'),
+  TURNSTILE_SECRET:Deno.env.get('TURNSTILE_SECRET'),
   MAIL_BRIDGE_TOKEN:Deno.env.get('MAIL_BRIDGE_TOKEN')
 };
 // Mit hinterlegtem GMX-Zugang verschickt der Server die Bestätigungen selbst, ohne Versand-PC.

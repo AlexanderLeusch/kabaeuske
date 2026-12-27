@@ -89,10 +89,14 @@ Ein Push auf GitHub aktualisiert nur die Webseite. Den Buchungsdienst veröffent
 | `.\tools\Supabase-Einrichten.ps1` | Ersteinrichtung: Anmeldung, Schlüssel und Dienst. Vorher für eine neue Datenbank [supabase.sql](backend/supabase.sql) und [ansichten.sql](backend/ansichten.sql) im SQL-Editor ausführen. |
 | `.\tools\Supabase-Einrichten.ps1 -NurFunktion` | Nach Änderungen an `backend/` oder `js/receipt.mjs` |
 | `.\tools\Supabase-Einrichten.ps1 -Mail` | Einmalig, damit Bestätigungen ohne laufenden PC hinausgehen. Fragt verdeckt nach dem GMX-App-Passwort und prüft die Anmeldung. |
+| `.\tools\Supabase-Einrichten.ps1 -Tabelle` | Eigenen Schlüssel für die Google Tabelle erzeugen oder austauschen |
+| `.\tools\Supabase-Einrichten.ps1 -Turnstile` | Bot-Prüfung einschalten, mit `-Aus` abschalten |
+
+**Schutz vor automatischen Buchungen.** Grenzen je E-Mail-Adresse und Internetanschluss, eine Notbremse und auf Wunsch Cloudflare Turnstile. [Werte und Einrichtung](docs/BUCHUNGSABLAUF.md#schutz-vor-automatischen-buchungen).
 
 **Mailversand.** Mit hinterlegtem GMX-Zugang verschickt der Buchungsdienst die Bestätigungen selbst. Bei einer Störung bleiben sie bis zu 24 Stunden verschlüsselt in der Warteschlange und werden erneut versucht. Ohne diesen Zugang muss der Versand-PC laufen. In zehn Minuten gehen höchstens drei Nachrichten je Adresse und 30 insgesamt hinaus. Bei großem Andrang warten die übrigen und folgen danach. Die Seite kündigt dafür bis zu 60 Minuten an. Eine Störung macht die Buchung nicht rückgängig. [Einrichtung und Fehlerhilfe](backend/GMX.md). Ein Versand über [Resend](https://resend.com/docs/api-reference/emails/send-email) ist im Code vorbereitet, aber nicht eingerichtet.
 
-**Schlüssel.** `BOOKING_ADMIN`, `MAIL_BRIDGE_TOKEN` und `GMX_APP_PASSWORD` liegen nur als Geheimnisse in Supabase, nie in diesem Repository. Der Masterschlüssel verschlüsselt auch den lokalen Plan. Vor einem Wechsel deshalb lokale Pläne exportieren.
+**Schlüssel.** `BOOKING_ADMIN` (Tischplaner), `BOOKING_SHEET` (Google Tabelle), `BOOKING_PEPPER` (Prüfwerte, nie ersetzen), `MAIL_BRIDGE_TOKEN`, `GMX_APP_PASSWORD` und `TURNSTILE_SECRET` liegen nur als Geheimnisse in Supabase, nie in diesem Repository. Der Masterschlüssel verschlüsselt auch den lokalen Plan. Vor einem Wechsel deshalb lokale Pläne exportieren.
 
 **Pause.** Das kostenlose Supabase-Projekt pausiert nach etwa sieben Tagen ohne Nutzung. Dann stehen Buchung und Versand still, bis es im Dashboard wieder gestartet wird. Was der Tarif ohne Pause kostet, steht im [Kostenvergleich](docs/KOSTEN.md).
 

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://uefttrpgvbsfykjagcqg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://uefttrpgvbsfykjagcqg.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://challenges.cloudflare.com">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kabäuske · Platz reservieren</title>
   <meta name="description" content="Einen Platz beim Theaterkreis Kabäuske reservieren.">
@@ -127,6 +127,7 @@
           <textarea id="note" rows="2" maxlength="180" disabled placeholder="z. B. Geburtstag oder Kinderstuhl"></textarea>
           <div class="ticket"><strong id="checkout-total"></strong><p id="checkout-deadline"></p></div>
           <p class="small"><b>Verbindliche Reservierung:</b> Du zahlst den Eintritt für alle Plätze vor Ort. Nichterscheinen ohne rechtzeitige Stornierung wird als No-Show vermerkt. Im Testbetrieb zahlst du nichts. Die Testdaten verfallen nach 24 Stunden. <a href="datenschutz.html" target="_blank" rel="noopener">Datenschutz</a></p>
+          <div id="captcha" hidden></div>
           <p id="checkout-error" role="alert"></p>
           <div class="checkout-actions"><button type="button" class="btn ghost" id="back-pick">Zurück zur Auswahl</button>
           <button class="btn" id="finish">Zahlungspflichtig reservieren</button></div>
@@ -153,7 +154,7 @@
   <script src="js/furniture.js?v=20261226a"></script>
   <script src="js/season.js?v=20261226a"></script>
   <script src="js/gaesteliste.js?v=20261226d"></script>
-  <script src="js/booking.js?v=20261226c"></script>
+  <script src="js/booking.js?v=20261227a"></script>
   <script src="js/hall.js?v=20261226a"></script>
   <script src="js/guide.js?v=20261226c"></script>
 </body>

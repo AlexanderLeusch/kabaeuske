@@ -185,8 +185,40 @@ Nach 24 Stunden verfällt eine nicht verschickte Nachricht. Wird vorher stornier
 | `GMX_APP_PASSWORD` | Eigenes App-Passwort nur für diesen Dienst, nicht das normale Kennwort |
 | `MAIL_COPY` | Freiwillig: andere Adresse für die Sicherungskopie |
 | `MAIL_BRIDGE_TOKEN` | Verschlüsselung der Warteschlange und Zugang für den Reserve-PC |
+| `BOOKING_ADMIN` | Masterschlüssel für den Tischplaner |
+| `BOOKING_SHEET` | Eigener Schlüssel nur für die Google Tabelle, einzeln austauschbar |
+| `BOOKING_PEPPER` | Prüfwerte für Stornocodes und Grenzen. Entsteht beim Veröffentlichen von selbst, nie ersetzen. |
+| `TURNSTILE_SITE`, `TURNSTILE_SECRET` | Bot-Prüfung von Cloudflare |
 
 Alle liegen als Geheimnisse bei Supabase und nie auf GitHub. `MAIL_BRIDGE_TOKEN` entsteht bei der Ersteinrichtung, Absender und App-Passwort setzt `tools/Supabase-Einrichten.ps1 -Mail`. Mehr dazu unter [Versand über GMX](../backend/GMX.md).
+
+## Schutz vor automatischen Buchungen
+
+Der Dienst prüft jede Buchung in dieser Reihenfolge, bevor er sie speichert. Der Code steht in [backend/schutz.mjs](../backend/schutz.mjs).
+
+| Prüfung | Grenze | Meldung an den Gast |
+|---|---|---|
+| Bot-Prüfung mit Cloudflare Turnstile, sobald sie eingeschaltet ist | Ein gültiges Ergebnis je Buchung | Prüfung abgelaufen, noch einmal versuchen |
+| E-Mail-Adresse | 20 Personen je Vorstellung. Zusätze wie `anna+test@…` zählen zur selben Adresse. | In einer Stunde erneut versuchen oder beim Theaterkreis melden |
+| Internetanschluss | 60 Personen in einer Stunde, über alle Vorstellungen | Wie bei der E-Mail-Adresse |
+| Notbremse | 500 Personen in zehn Minuten insgesamt | In zehn Minuten erneut versuchen |
+| Falsche Stornocodes | 20 je Internetanschluss und Stunde | In einer Stunde erneut versuchen |
+
+- **Die Werte** stehen am Anfang der Datei unter `limits`. Nach einer Änderung den Dienst neu veröffentlichen.
+- **Warum der Anschluss so viel darf:** Viele Handys teilen sich eine Internetadresse. Eine enge Grenze würde am ersten Verkaufstag echte Gäste treffen.
+- **Notbremse:** Sie löst sich von selbst. Im Protokoll von Supabase steht dann `Notbremse`.
+- **Gespeichert** werden E-Mail- und Internetadresse nur als Prüfwerte. Der Prüfwert des Anschlusses verschwindet nach etwa einer Stunde.
+- **Stornocodes** liegen als Prüfwert vor, der vom Geheimnis `BOOKING_PEPPER` abhängt. Eine gestohlene Datenbank genügt deshalb nicht, um Codes zurückzurechnen. **Dieses Geheimnis nie ersetzen,** sonst lassen sich bestehende Buchungen nicht mehr stornieren.
+- **Kein vollständiger Schutz:** Wer viele Adressen und Anschlüsse nutzt, umgeht die Grenzen. Deshalb gehören sie mit der Bot-Prüfung zusammen. Falsche E-Mail-Adressen verhindert nur eine Bestätigung per Link, die es noch nicht gibt.
+
+### Bot-Prüfung einschalten
+
+1. Kostenloses Konto bei [Cloudflare](https://dash.cloudflare.com/sign-up) anlegen und dort **Turnstile → Widget hinzufügen** wählen.
+2. Als Hostnamen `alexanderleusch.github.io` eintragen und den Modus **Verwaltet** (Managed) wählen.
+3. `tools\Supabase-Einrichten.ps1 -Turnstile` ausführen und beide Schlüssel eingeben. Das Skript prüft den geheimen Schlüssel bei Cloudflare und schaltet die Prüfung ein.
+4. Eine Testbuchung machen. Klappt etwas nicht, schaltet `-Turnstile -Aus` die Prüfung wieder ab.
+
+Die Buchungsseite lädt Turnstile erst im letzten Schritt. Ist Cloudflare nicht erreichbar, nimmt der Dienst keine Buchung an. Zieht die Seite auf eine andere Adresse um, muss der Hostname bei Cloudflare und in `backend/worker.mjs` angepasst werden.
 
 ## Technische Grenzen
 
@@ -199,7 +231,8 @@ Alle liegen als Geheimnisse bei Supabase und nie auf GitHub. `MAIL_BRIDGE_TOKEN`
 | GMX schränkt den Versand ein, wenn viele E-Mails in kurzer Zeit hinausgehen. Eine Zahl nennt GMX nicht. | Bestätigungen kommen verspätet oder gar nicht | Mit GMX klären oder zu einem Versanddienst wie Resend wechseln |
 | GitHub Pages ist nicht für Seiten gedacht, die vor allem Verkäufe abwickeln | Die Seite könnte gesperrt werden. Ob eine Reservierung mit Zahlung vor Ort darunter fällt, ist offen. | Klären oder die Seite auf den Webspace von kabaeuske.de legen |
 | Testbuchungen verfallen nach 24 Stunden | Echte Reservierungen wären am nächsten Tag weg | Ablauf entfernen |
-| Kein Schutz vor automatischen Buchungen | Ein Programm könnte den Saal leer buchen | Schutz einbauen, zum Beispiel eine Bestätigung per E-Mail-Link |
+| Bot-Prüfung muss eingeschaltet sein | Sonst bremsen nur die Grenzen ein Programm, das den Saal leer bucht | [Turnstile einrichten](#bot-prüfung-einschalten) |
+| E-Mail-Adressen werden nicht bestätigt | Jemand kann eine fremde Adresse eintragen | Entscheiden, ob eine Buchung erst nach einem Klick in der E-Mail gilt |
 | Termine 2026 stehen fest im Code | Neue Vorstellungen werden abgelehnt | Termine in Seite, Dienst und Google-Skript gemeinsam ändern |
 
 **Schon gelöst:** Der Dienst verschickt höchstens 30 E-Mails in zehn Minuten, das sind bis zu 180 in der Stunde. Überzählige warten in der Warteschlange. Der Wert steht als `sendLimit` in [backend/outbox.mjs](../backend/outbox.mjs) und lässt sich senken, falls GMX bremst.
@@ -234,6 +267,8 @@ Welche Tarife daraus folgen, steht im [Kostenvergleich](KOSTEN.md#welche-tarife-
 |---|---|---|
 | Namen, Termin, Bereich, Wünsche | Datenbank bei Supabase in Frankfurt | Im Testbetrieb 24 Stunden |
 | Stornocode | Dort nur als Prüfwert, nicht im Klartext | Wie die Buchung |
+| Prüfwert der E-Mail-Adresse | Datenbank, Tabelle `guard_log` | Wie die Buchung, mindestens eine Stunde |
+| Prüfwert des Internetanschlusses | Datenbank, Tabelle `guard_log` | Etwa eine Stunde |
 | E-Mail-Adresse und fertige E-Mail | Verschlüsselt in der Warteschlange, nicht bei der Buchung | Bis zum Versand, höchstens 24 Stunden |
 | Zugänge zu GMX und Masterschlüssel | Geheimnisse bei Supabase | Bis sie ersetzt werden |
 | Sicherungskopie jeder Bestätigung | GMX-Postfach des Theaterkreises | Löscht das Team selbst, spätestens nach der Saison |
@@ -251,6 +286,7 @@ Nach 24 Stunden löscht der nächste Aufruf des Dienstes eine Testbuchung. Für 
 | [backend/worker.mjs](../backend/worker.mjs) | Prüfen, zählen, speichern, stornieren |
 | [backend/outbox.mjs](../backend/outbox.mjs) | Warteschlange, Wiederholung und Grenzen für E-Mails |
 | [backend/gmx.mjs](../backend/gmx.mjs) | Verbindung zu GMX |
+| [backend/schutz.mjs](../backend/schutz.mjs) | Grenzen, Notbremse und Bot-Prüfung |
 | [js/receipt.mjs](../js/receipt.mjs) | Text und Gestaltung der Bestätigung, Stornofrist |
 | [backend/supabase.sql](../backend/supabase.sql) | Tabellen der Datenbank |
 | [backend/ansichten.sql](../backend/ansichten.sql) | Lesbare Ansichten je Spielwochenende |

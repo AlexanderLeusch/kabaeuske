@@ -10,9 +10,9 @@ const require = createRequire(import.meta.url);
 const { packNote, unpackNote, splitName, NOTE_LIMIT } = require('../js/gaesteliste.js');
 
 const db = new DatabaseSync(':memory:');
-for (const file of ['schema.sql', '0001_terms.sql', '0002_outbox.sql']) db.exec(readFileSync(new URL('../backend/' + file, import.meta.url), 'utf8'));
+for (const file of ['schema.sql', '0001_terms.sql', '0002_outbox.sql','0003_schutz.sql']) db.exec(readFileSync(new URL('../backend/' + file, import.meta.url), 'utf8'));
 const env = {
-  BOOKING_ADMIN: 'test',
+  BOOKING_ADMIN:'test', BOOKING_PEPPER:crypto.randomUUID(),
   DB: { prepare(sql) {
     const stmt = db.prepare(sql);
     let params = [];

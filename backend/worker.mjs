@@ -2,6 +2,7 @@ import {deadline,shortCode,readZone} from '../js/receipt.mjs';
 import {bridge,bridgeActive,directActive,enqueue,mailTest} from './outbox.mjs';
 import {mailEnabled,confirmation,sendReceipt} from './confirmation.mjs';
 import {validMailbox} from './gmx.mjs';
+import {captcha,captchaKey,guardCleanup,guessing,missed,pepperReady,release,reserve,secretHash} from './schutz.mjs';
 const planner = 'https://alexanderleusch.github.io';
 const headers = {
   'Access-Control-Allow-Origin': planner,
@@ -31,7 +32,9 @@ function validSeat(seat) {
   const [table, number] = seat.split('-').map(Number);
   return table <= 10 || number <= 7;
 }
-async function bookingKey(code) {
+const bookingKey = async (env,code) => 'code-' + await secretHash(env,'code',code);
+// Prüfwert der Buchungen vor dem 27. Dezember 2026, nur noch zum Stornieren
+async function oldKey(code) {
   const digest = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));
   return 'hash-' + Array.from(new Uint8Array(digest), b=>b.toString(16).padStart(2,'0')).join('');
 }
@@ -50,7 +53,10 @@ export default {
     // Der Testbestand läuft nach 24 Stunden ab. Beim nächsten Zugriff bereinigen.
     await db.prepare('DELETE FROM bookings WHERE created <= unixepoch() - 86400').run();
     if (path === '/admin' && req.method === 'GET') {
-      if (!env.BOOKING_ADMIN || req.headers.get('X-Booking-Key') !== env.BOOKING_ADMIN) return reply({},403);
+      // Tischplaner und Google Tabelle haben eigene Schlüssel und lassen sich einzeln sperren.
+      const given = req.headers.get('X-Booking-Key');
+      if (!given || ![env.BOOKING_ADMIN,env.BOOKING_SHEET].includes(given)) return reply({},403);
+      await guardCleanup(db);
       const rows = await db.prepare('SELECT id,name,seat,terms,created FROM bookings WHERE show_id=? ORDER BY created,id').bind(show).all();
       const groups = new Map();
       return reply(rows.results.map(({id,name,seat,terms,created})=>{
@@ -65,17 +71,25 @@ export default {
       const rows = (await db.prepare('SELECT seat,terms FROM bookings WHERE show_id=?').bind(show).all()).results;
       const free = capacity-rows.length, zones = {};
       for (const area of Object.keys(areas)) zones[area] = Math.max(0,Math.min(free,areaSize(area)-rows.filter(r=>rowArea(r)===area).length));
-      return reply({groups:true,maxGroup,shortCodes:true,mail:mailEnabled(env) || await directActive(env) || await bridgeActive(env),free, zones, taken:rows.map(r=>r.seat).filter(Boolean)});
+      return reply({groups:true,maxGroup,shortCodes:true,mail:mailEnabled(env) || await directActive(env) || await bridgeActive(env),captcha:captchaKey(env),free, zones, taken:rows.map(r=>r.seat).filter(Boolean)});
     }
     if (req.method !== 'POST' || !req.headers.get('content-type')?.startsWith('application/json')) return reply({},405);
+    if (!pepperReady(env)) { console.error('BOOKING_PEPPER fehlt'); return reply({},503); }
     if (Number(req.headers.get('content-length')) > 8192) return reply({},413);
-    const data = await req.json().catch(()=>null);
+    const raw = await req.text();
+    if (raw.length > 8192) return reply({},413);
+    let data = null;
+    try { data = JSON.parse(raw); } catch {}
     if (!data || typeof data.id !== 'string' ||
         !(shortCode.test(data.id) || /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(data.id))) return reply({},400);
-    const key = await bookingKey(data.id);
+    const key = await bookingKey(env,data.id);
     if (data.cancel === true) {
       if (Date.now() > deadline(show).until) return reply({error:'cancellation_closed'},403);
-      await db.prepare('DELETE FROM bookings WHERE (id IN (?,?) OR id LIKE ?) AND show_id=?').bind(key,data.id,key+':%',show).run();
+      if (await guessing(env,req)) return reply({},429);
+      const old = await oldKey(data.id);
+      const gone = await db.prepare('DELETE FROM bookings WHERE (id IN (?,?,?) OR id LIKE ? OR id LIKE ?) AND show_id=?')
+        .bind(key,old,data.id,key+':%',old+':%',show).run();
+      if (!gone.meta.changes) await missed(env,req);
       return reply({cancelled:true});
     }
     const {id,seat} = data;
@@ -104,6 +118,14 @@ export default {
     // Einstellige Endungen (2 bis 9, dann a), damit die Reihenfolge der Gäste beim Sortieren stimmt.
     const rows = seats.map((s,i)=>[i ? key + ':' + (i+1).toString(36) : key,
       names?.[i] ?? (seats.length > 1 ? name + ' · ' + (i+1) : name),s]);
+    // Eine Wiederholung nach abgebrochener Verbindung braucht keine zweite Bot-Prüfung.
+    if (captchaKey(env) && !await db.prepare('SELECT 1 AS known FROM bookings WHERE id=?').bind(key).first()) {
+      const human = await captcha(env,data.captcha,env.TURNSTILE_HOST || new URL(planner).hostname);
+      if (human !== 'ok') return reply({},human === 'down' ? 502 : 403);
+    }
+    const slot = await reserve(env,req,{key,show,email:data.email,size:seats.length});
+    if (slot === 'rush') console.warn('Notbremse', 'zu viele Buchungen in zehn Minuten');
+    if (!['new','known'].includes(slot)) return reply({},slot === 'rush' ? 503 : 429);
     // One statement, one snapshot. Never skip individual rows on a conflict.
     const values = rows.map(()=>'(?,?,?)').join(',');
     // Auch der Bereich darf nicht überbucht werden. Tickets ohne Bereich zählen nur zum ganzen Saal.
@@ -121,7 +143,10 @@ export default {
       const prior = await db.prepare('SELECT seat,name,terms FROM bookings WHERE (id=? OR id LIKE ?) AND show_id=? ORDER BY id')
         .bind(key,key+':%',show).all();
       if (prior.results.length !== rows.length || prior.results.some((r,i)=>
-        r.name !== rows[i][1] || r.seat !== seats[i] || r.terms !== terms)) return reply({},409);
+        r.name !== rows[i][1] || r.seat !== seats[i] || r.terms !== terms)) {
+        if (slot === 'new') await release(db,key);
+        return reply({},409);
+      }
     }
     const receipt = confirmation({id,name:booker || name,seat,seats,names,zone},show);
     let mail = 'duplicate';

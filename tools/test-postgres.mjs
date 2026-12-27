@@ -18,7 +18,7 @@ await pg.exec(views);
 await pg.exec(views);
 await pg.exec('SET search_path = kabaeuske');
 const env = {
-  BOOKING_ADMIN: crypto.randomUUID(), MAIL_BRIDGE_TOKEN: crypto.randomUUID(),
+  BOOKING_ADMIN: crypto.randomUUID(), BOOKING_PEPPER: crypto.randomUUID(), MAIL_BRIDGE_TOKEN: crypto.randomUUID(),
   DB: postgresDB(work => pg.transaction(tx => work(async (text, values) => {
     const r = await tx.query(text, values);
     return { rows: r.rows, count: r.affectedRows };
@@ -36,7 +36,7 @@ const book = (seats, extra = {}) => {
 const state = async () => (await call('/tickets')).json();
 const bridge = token => call('/bridge', { method: 'POST', headers: { Authorization: 'Bearer ' + (token || env.MAIL_BRIDGE_TOKEN) } });
 
-assert.deepEqual(await state(), { groups: true, maxGroup: 10, shortCodes: true, mail: false, free: 136, zones: { 'Parkett': 40, 'Empore 1': 40, 'Empore 2': 28, 'Empore 3': 28 }, taken: [] });
+assert.deepEqual(await state(), { groups: true, maxGroup: 10, shortCodes: true, mail: false, captcha: null, free: 136, zones: { 'Parkett': 40, 'Empore 1': 40, 'Empore 2': 28, 'Empore 3': 28 }, taken: [] });
 assert.equal((await bridge('falsch')).status, 403);
 assert.deepEqual(await (await bridge()).json(), {});
 assert.deepEqual(await (await bridge()).json(), {}); // zweites Lebenszeichen

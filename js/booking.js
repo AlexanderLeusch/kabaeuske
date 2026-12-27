@@ -184,6 +184,31 @@
     zone = button.dataset.zone; message(''); render();
     el('mini-room').querySelector('[aria-pressed=true]').focus({preventScroll:true});
   };
+  // Bot-Prüfung (Cloudflare Turnstile). Wird erst bei Schritt 3 geladen und nur, wenn der Buchungsdienst sie verlangt.
+  let robot = null, proof = '', loading = null;
+  const stillChecking = 'Die Sicherheitsprüfung läuft noch. Bitte warte einen Moment und versuche es dann erneut.';
+  function checkHuman() {
+    if (!inventory?.captcha || robot !== null || loading) return;
+    el('captcha').hidden = false;
+    loading = new Promise((done,failed) => {
+      const script = document.createElement('script');
+      script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+      script.onload = done;
+      script.onerror = () => { script.remove(); failed(); };
+      document.head.append(script);
+    }).then(() => {
+      robot = turnstile.render('#captcha',{sitekey:inventory.captcha,action:'buchung',language:'de',theme:'light',size:'flexible',
+        callback:token=>{
+          proof = token;
+          if (el('checkout-error').textContent === stillChecking) el('checkout-error').textContent = '';
+        }, 'expired-callback':()=>{ proof = ''; }, 'error-callback':()=>{ proof = ''; }});
+    }).catch(() => {
+      loading = null;
+      el('checkout-error').textContent = 'Die Sicherheitsprüfung konnte nicht geladen werden. Bitte Internetverbindung und Werbeblocker prüfen und erneut versuchen.';
+    });
+  }
+  // Jedes Ergebnis gilt nur einmal.
+  function renewCheck() { proof = ''; if (robot !== null) turnstile.reset(robot); }
   const checkout=el('checkout-form');
   function page() {
     if (location.hash!=='#angaben') ready=false;
@@ -193,6 +218,7 @@
     el('checkout').hidden=!details;
     el('success-page').hidden=!done;
     render();
+    if (details) checkHuman();
     window.scrollTo(0,0);
   }
   window.addEventListener('hashchange',page);
@@ -257,6 +283,11 @@
       el('checkout-error').textContent='Bitte gib für jede Person Vor- und Nachnamen ein.';
       return;
     }
+    if (inventory?.captcha && !proof) {
+      el('checkout-error').textContent=stillChecking;
+      checkHuman();
+      return;
+    }
     // Einzelne Stühle vergibt das Team. Der Bereich steht im Hinweis und wird vom Dienst geprüft.
     const seats = Array(Number(quantity.value)).fill(null);
     const hint = fullNote();
@@ -275,7 +306,7 @@
     const info = date()+' · '+el('summary').textContent;
     message('');
     try {
-      const result = await post({id:pending.id,email,booker,names,terms:"reservation-only-test",seat:null,seats,note:hint});
+      const result = await post({id:pending.id,email,booker,names,terms:"reservation-only-test",seat:null,seats,note:hint,captcha:proof || undefined});
       el('confirmation').textContent = info;
       el('receipt').hidden = false;
       el('booking-id').textContent = el('code').value = result.id;
@@ -294,14 +325,21 @@
       page();
     } catch (err) {
       // Abgelehnte Buchungen sind nicht gespeichert.
-      if (['400','409'].includes(err.message)) pending = null;
+      if (['400','403','409','429','502'].includes(err.message)) pending = null;
       if (err.message==='409') {
         message(fixed ? 'Im gewählten Bereich sind nicht mehr genug Plätze frei. Bitte prüfe die Auswahl.' : 'Es sind nicht mehr genug Plätze frei. Bitte prüfe die Auswahl.');
         ready=false; location.hash=fixed?'platz':'buchung';
       } else {
-        el('checkout-error').textContent=err.message==='400'?'Bitte prüfe die Namen und die E-Mail-Adresse.':'Keine Bestätigung erhalten. Bitte mit denselben Daten erneut versuchen.';
+        el('checkout-error').textContent={
+          400:'Bitte prüfe die Namen und die E-Mail-Adresse.',
+          403:'Die Sicherheitsprüfung ist abgelaufen. Bitte versuche es gleich noch einmal.',
+          429:'Über diese E-Mail-Adresse oder diesen Internetanschluss wurden schon sehr viele Plätze reserviert. Bitte versuche es in einer Stunde erneut oder melde dich beim Theaterkreis.',
+          502:'Die Sicherheitsprüfung ist gerade nicht erreichbar. Bitte versuche es in einigen Minuten erneut.',
+          503:'Gerade kommen sehr viele Reservierungen an. Bitte versuche es in zehn Minuten mit denselben Daten erneut.'
+        }[err.message] || 'Keine Bestätigung erhalten. Bitte mit denselben Daten erneut versuchen.';
       }
     } finally {
+      renewCheck();
       checkout.inert=false;
       sending = event.disabled = el('refresh').disabled = false;
       document.querySelectorAll('[name=choice]').forEach(input=>input.disabled=false);
@@ -320,7 +358,7 @@
       el('code').value = '';
       message('Falls der Code zum gewählten Termin passt, wurde die Reservierung aufgehoben.');
       refresh();
-    } catch (err) { message(err.message==='403'?'Die Stornofrist ist abgelaufen.':'Stornierung fehlgeschlagen.'); }
+    } catch (err) { message({403:'Die Stornofrist ist abgelaufen.',429:'Es wurden zu viele falsche Codes eingegeben. Bitte versuche es in einer Stunde erneut.'}[err.message] || 'Stornierung fehlgeschlagen.'); }
   };
 
   el('code').onkeydown = e => { if (e.key === 'Enter') {e.preventDefault(); el('undo').click();} };
