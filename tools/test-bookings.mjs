@@ -91,7 +91,7 @@ assert.equal(result.mail,'failed'); // ohne eingerichteten Versand bleibt die Bu
 assert.match(result.html,/images\/kabaeuske.png/);
 assert.match(result.html,/<img src="[^"]*images\/mail-kopf\.jpg"/);
 assert.doesNotMatch(result.html,/url\(|background="/); // GMX verwirft die Größe von Hintergrundbildern
-assert.match(result.html,/DATUM<.*>(So|Mo|Di|Mi|Do|Fr|Sa)\. \d\d\.\d\d\.2026<.*BEGINN<.*Uhr<.*PERSONEN<.*>1</);
+assert.match(result.html,/EINTRITT FÜR 1<[\s\S]*DATUM<.*>(So|Mo|Di|Mi|Do|Fr|Sa)\. \d\d\.\d\d\.2026<.*BEGINN<.*Uhr<[\s\S]*>PERSON<[\s\S]*>1<[\s\S]*>12,00 €</);
 assert.match(result.html,/24 Stunden/);
 assert.match(result.html,/Tisch 4 · Platz 6/);
 assert.match(result.html,/Ihre Reservierung ist verbindlich/);

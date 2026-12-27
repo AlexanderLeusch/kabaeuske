@@ -42,9 +42,9 @@ Ein Klick auf ein Bild startet das Video. Beide laufen ohne Ton mit Text im Bild
 
 ## Bestätigung per E-Mail
 
-<img src="docs/bilder/mail.jpg" alt="Bestätigung mit Saalbild, Datum, Beginn, Personenzahl und Stornocode" width="420">
+<img src="docs/bilder/mail.jpg" alt="Bestätigung als Eintrittskarte mit Saalbild, Datum, Beginn, Bereich und Personenzahl, darunter der Stornocode" width="420">
 
-Unter dem Bild des Saals stehen Datum, Beginn, Personenzahl und Stornocode. Danach folgen Gäste mit ihrem Bereich, Adresse, Preis, Zahlungspflicht und Stornofrist. Dieselbe Bestätigung lässt sich nach der Buchung als Datei speichern. Manche Mailprogramme laden Bilder erst nach einem Klick, der Kopf bleibt dann lila und lesbar.
+Die E-Mail sieht aus wie eine Eintrittskarte in den Farben von Kabäuske: Unter dem Bild des Saals liegt ein Ticket mit Datum, Beginn, Bereich und Abriss mit Personenzahl und Preis. Der Stornocode steht bewusst darunter und nicht auf dem Ticket, damit ein weitergeschicktes Foto des Tickets ihn nicht verrät. Danach folgen Gäste, Adresse, Zahlungspflicht und Stornofrist. Dieselbe Bestätigung lässt sich nach der Buchung als Datei speichern. Manche Mailprogramme laden Bilder erst nach einem Klick, das Ticket bleibt trotzdem vollständig lesbar.
 
 Vorschau: [mit gewähltem Bereich](https://alexanderleusch.github.io/kabaeuske/docs/bestaetigung.html) · [mit späterer Zuteilung](https://alexanderleusch.github.io/kabaeuske/docs/zuteilung.html)
 

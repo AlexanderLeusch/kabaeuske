@@ -35,35 +35,52 @@ export function confirmation({name, seat, seats = [seat], names, id, zone}, show
   const {time,label} = deadline(show);
   const count = seats.length;
   const place = seat ? seats.map(key=>'Tisch '+key.split('-')[0]+' · Platz '+key.split('-')[1]).join(', ') : zone ? zone+' · Tisch folgt' : 'Zuteilung durch das Theater';
+  const area = zone ? zone+' · Tisch folgt' : !seat ? 'Platz folgt' : count===1 ? place : count+' Wunschplätze';
   const cards = count === 1 ? '1 Karte' : count+' Karten';
   const weekday = ['So.','Mo.','Di.','Mi.','Do.','Fr.','Sa.'][new Date(show+'T12:00Z').getUTCDay()];
-  const fact = (title,value,width) => `<td width="${width}" valign="top" style="padding:0 8px 0 0;color:#fff"><div style="font-size:11px;letter-spacing:1px;color:#f5d399;font-weight:bold">${title}</div><div style="font-size:18px;line-height:1.35;font-weight:bold;white-space:nowrap">${value}</div></td>`;
+  const fact = (title,value,width) => `<td width="${width}" valign="top" style="padding:0 6px 0 0"><div style="font-size:10px;line-height:1.5;letter-spacing:1px;color:#922366;font-weight:bold">${title}</div><div style="font-size:14px;line-height:1.3;font-weight:bold;color:#481737;white-space:nowrap">${value}</div></td>`;
+  // Gezackter Rand der Eintrittskarte: Löcher in der Farbe des Untergrunds. Nur Formen, keine Bilder,
+  // damit die Karte auch in Postfächern vollständig ist, die Bilder blockieren.
+  const edge = side => `<td width="9" valign="middle" style="width:9px;padding:0;font-size:0;line-height:0">${`<div style="width:8px;height:14px;margin:4px 0;background:#481737;border-radius:${side==='left'?'0 8px 8px 0':'8px 0 0 8px'};${side==='left'?'':'margin-left:1px'}"></div>`.repeat(12)}</td>`;
+  const ticket = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ecd0e2" style="background:#ecd0e2;border-collapse:separate"><tr>${edge('left')}
+<td valign="middle" style="padding:10px 8px 10px 6px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background:#ffffff;border-collapse:separate;border-radius:12px">
+<tr><td align="center" bgcolor="#922366" style="background:#922366;border-radius:12px 12px 0 0;padding:7px 4px;color:#fff;font:bold 21px/1.2 'Times New Roman',Times,serif;letter-spacing:1px;white-space:nowrap">EINTRITT FÜR ${count}</td></tr>
+<tr><td style="padding:8px 10px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+<td width="64" style="width:64px;padding:0"><img src="https://alexanderleusch.github.io/kabaeuske/images/kabaeuske.png" alt="" width="64" height="64" style="display:block;border:0"></td>
+<td align="center" style="padding:0 0 0 6px"><div style="background:#481737;border:4px dotted #f5d399;border-radius:10px;padding:7px 2px;color:#fff;font:bold 20px/1.15 'Times New Roman',Times,serif;letter-spacing:2px">THEATER</div></td>
+</tr></table></td></tr>
+<tr><td style="padding:6px 4px 0 10px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>${fact('DATUM',weekday+' '+date,'60%')}${fact('BEGINN',time+' Uhr','40%')}</tr></table></td></tr>
+<tr><td style="padding:6px 10px 10px;font-size:12px;line-height:1.45;color:#481737"><b>${escapeHTML(area)}</b><br>Pastor-Bouwmans-Haus, Neuss<br><span style="font-size:10px;color:#922366;font-weight:bold">TESTBETRIEB · KEINE GÜLTIGE EINTRITTSKARTE</span></td></tr>
+</table></td>
+<td width="24%" align="center" valign="middle" style="padding:10px 4px 10px 6px;border-left:3px dashed #481737"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="#ffffff" style="background:#ffffff;border-collapse:separate;border-radius:12px"><tr><td align="center" style="padding:20px 2px;color:#481737">
+<div style="font-size:10px;letter-spacing:1px;color:#922366;font-weight:bold">${count===1?'PERSON':'PERSONEN'}</div>
+<div style="font:bold 50px/1.1 'Times New Roman',Times,serif;color:#922366">${count}</div>
+<div style="border-top:1px solid #ddb5cf;margin:12px 8px 10px;font-size:0;line-height:0">&nbsp;</div>
+<div style="font-size:15px;font-weight:bold;white-space:nowrap">${12*count},00 €</div><div style="font-size:11px;line-height:1.4">vor Ort zahlen</div>
+</td></tr></table></td>
+${edge('right')}</tr></table>`;
   const subject = 'Kabäuske · Ihre Testreservierung für den '+date;
   // Das Saalbild ist ein normales Bild. GMX und andere Postfächer entfernen die Größe von Hintergrundbildern.
   const html = `<!doctype html>
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><title>${escapeHTML(subject)}</title></head>
 <body style="margin:0;padding:20px 10px;background:#f7f3f6;color:#382431;font:16px/1.55 Arial,sans-serif">
 <table role="presentation" width="100%" align="center" cellpadding="0" cellspacing="0" style="max-width:580px;margin:auto;background:#fff;border:1px solid #e8dae4;border-radius:20px;overflow:hidden">
-<tr><td align="center" style="padding:0 12px">
-<img src="https://alexanderleusch.github.io/kabaeuske/images/kabaeuske.png" alt="Theaterkreis Kabäuske" width="146" height="146" style="display:block;color:#9e226f;font-weight:bold">
-</td></tr>
 <tr><td bgcolor="#481737" style="padding:0;background:#481737;color:#f5d399;font-size:0;line-height:0"><img src="https://alexanderleusch.github.io/kabaeuske/images/mail-kopf.jpg" alt="" width="580" style="display:block;width:100%;max-width:100%;height:auto;border:0"></td></tr>
-<tr><td bgcolor="#481737" style="padding:8px 24px 24px;color:#fff;background:#481737;border-bottom:4px solid #b13983">
-<strong style="font-size:11px;letter-spacing:1px;color:#f5d399">THEATERKREIS KABÄUSKE · SAISON 2026</strong>
-<h1 style="font:normal 30px/1.2 Georgia,serif;margin:8px 0 0">Ihre Reservierung ist bestätigt</h1>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:16px"><tr>${fact('DATUM',weekday+' '+date,'44%')}${fact('BEGINN',time+' Uhr','28%')}${fact('PERSONEN',count,'28%')}</tr></table>
-<div style="margin-top:18px;padding:12px 16px;background:#5f2149;border:1px solid #d469a8;border-radius:12px">
-<div style="font-size:12px;letter-spacing:1px;color:#f5d399;font-weight:bold">IHR STORNOCODE</div>
-<div style="font:bold ${id.length>12?16:28}px/1.35 'Courier New',monospace;letter-spacing:${id.length>12?0:3}px;color:#fff;word-break:break-word">${escapeHTML(id)}</div>
-</div>
+<tr><td bgcolor="#481737" style="padding:4px 12px 24px;color:#fff;background:#481737;border-bottom:4px solid #b13983">
+<div align="center" style="text-align:center"><strong style="font-size:11px;letter-spacing:1px;color:#f5d399">THEATERKREIS KABÄUSKE · SAISON 2026</strong>
+<h1 style="font:normal 28px/1.2 Georgia,serif;margin:6px 0 18px">Ihre Reservierung ist bestätigt</h1></div>
+${ticket}
 </td></tr>
 <tr><td style="padding:24px">
-<strong style="color:#922366">Testbetrieb · Keine gültige Eintrittskarte</strong>
+<div style="padding:12px 16px;background:#fbf2f8;border:1px solid #d469a8;border-radius:12px">
+<div style="font-size:12px;letter-spacing:1px;color:#922366;font-weight:bold">IHR STORNOCODE</div>
+<div style="font:bold ${id.length>12?16:28}px/1.35 'Courier New',monospace;letter-spacing:${id.length>12?0:3}px;color:#481737;word-break:break-word">${escapeHTML(id)}</div>
+</div>
 <p>Guten Tag${name?' '+escapeHTML(name.trim()):''},</p>
 <p>vielen Dank für Ihre Reservierung beim Kabäuske! ${seat ? (count===1?'Wir haben Ihren Wunschplatz für Sie vorgemerkt.':'Wir haben Ihre Wunschplätze für Sie vorgemerkt.') : 'Wir haben '+cards+(zone ? (zone==='Parkett' ? ' im Parkett' : ' auf der '+zone) : '')+' für Sie vorgemerkt. '+(zone ? 'Unser Team teilt Ihnen dort den Tisch zu.' : 'Unser Team übernimmt die Platzvergabe.')}</p>
 <div style="background:#fbf2f8;border:1px solid #ead3e3;border-radius:14px;padding:18px">
-<strong style="color:#762155;font-size:19px">${escapeHTML(date)} · ${time} Uhr</strong>
-<div style="font-size:18px;font-weight:bold;margin:5px 0 12px">${names ? names.map((guest,i)=>escapeHTML(guest)+' · '+(seats[i]?'Tisch '+escapeHTML(seats[i].replace('-',' · Platz ')):zone ? zone+' · Tisch folgt' : 'Platz folgt')).join('<br>') : escapeHTML(place)}</div>
+<strong style="color:#762155;font-size:18px">${count===1?'Ihr Platz':'Ihre Plätze'}</strong>
+<div style="font-size:16px;font-weight:bold;margin:5px 0 12px">${names ? names.map((guest,i)=>escapeHTML(guest)+' · '+(seats[i]?'Tisch '+escapeHTML(seats[i].replace('-',' · Platz ')):zone ? zone+' · Tisch folgt' : 'Platz folgt')).join('<br>') : escapeHTML(place)}</div>
 Pastor-Bouwmans-Haus<br>Pastor-Doppelfeld-Platz 3, 41466 Neuss
 <div style="border-top:1px dashed #bb93ae;margin-top:14px;padding-top:12px">${cards} für Erwachsene · <b>${12*count},00 €</b></div>
 </div>
